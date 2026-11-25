@@ -1,0 +1,125 @@
+html body footer.dalp-public-footer {
+  display: block;
+  box-sizing: border-box;
+  background: var(--dl-brand-secondary, #183047) !important;
+  color: #fff !important;
+  padding: 0;
+  margin: 0;
+  font: 14px/1.55 system-ui, sans-serif;
+}
+footer.dalp-public-footer * { box-sizing: border-box; }
+footer.dalp-public-footer .dlx-v5-footer-container { max-width: 1200px; margin: auto; padding: 35px 24px 22px; }
+html body footer.dalp-public-footer.dlx-v5-footer .dlx-v5-footer-banner {
+  display: flex;
+  justify-content: space-between;
+  gap: 25px;
+  align-items: center;
+  padding: 25px 28px;
+  background: var(--dl-brand-primary, #123b4a) !important;
+  border-radius: 18px;
+  margin-bottom: 30px;
+}
+html body footer.dalp-public-footer.dlx-v5-footer :is(a, p, h2, h3, em, strong, small, span) {
+  color: #fff !important;
+  opacity: 1;
+}
+footer.dalp-public-footer .dlx-v5-overline { font-size: 11px; letter-spacing: .12em; font-weight: 800; }
+footer.dalp-public-footer h2 { font-size: clamp(22px, 2.8vw, 32px); line-height: 1.2; margin: 6px 0; }
+footer.dalp-public-footer p { margin: 6px 0; }
+footer.dalp-public-footer a { text-decoration: none; }
+footer.dalp-public-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
+footer.dalp-public-footer .dlx-v5-footer-banner-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+footer.dalp-public-footer :is(.dlx-v5-footer-primary, .dlx-v5-footer-secondary) {
+  display: inline-block;
+  padding: 11px 15px;
+  border-radius: 10px;
+  font-weight: 800;
+}
+html body footer.dalp-public-footer.dlx-v5-footer .dlx-v5-footer-primary {
+  background: #172B3A !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border: 1px solid #172B3A !important;
+}
+html body footer.dalp-public-footer.dlx-v5-footer .dlx-v5-footer-secondary {
+  background: transparent !important;
+  border: 1px solid #fff;
+}
+footer.dalp-public-footer .dlx-v5-footer-body { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 28px; margin-bottom: 28px; }
+footer.dalp-public-footer .dlx-v5-footer-brand { display: flex; align-items: center; gap: 10px; font-size: 19px; }
+footer.dalp-public-footer .dlx-v5-footer-brand small { display: block; font-size: 9px; letter-spacing: .13em; }
+html body footer.dalp-public-footer.dlx-v5-footer .dlx-v5-footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: transparent !important;
+  padding: 0;
+}
+footer.dalp-public-footer .dlx-v5-footer-col h3 { font-size: 13px; margin: 0 0 5px; }
+footer.dalp-public-footer .dlx-v5-footer-col a { font-size: 12px; }
+footer.dalp-public-footer .dlx-v5-footer-base { border-top: 1px solid #fff4; padding-top: 18px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; font-size: 12px; }
+footer.dalp-public-footer .dlx-v5-footer-base > div { display: flex; gap: 16px; flex-wrap: wrap; }
+html body footer.dalp-public-footer.dlx-v5-footer a:focus-visible { outline: 2px solid #fff !important; outline-offset: 3px; }
+@media (max-width: 900px) {
+  footer.dalp-public-footer .dlx-v5-footer-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  html body footer.dalp-public-footer.dlx-v5-footer .dlx-v5-footer-banner { display: block; padding: 20px; }
+  footer.dalp-public-footer .dlx-v5-footer-banner-actions { margin-top: 18px; }
+  footer.dalp-public-footer .dlx-v5-footer-body { gap: 23px; }
+  footer.dalp-public-footer .dlx-v5-footer-identity { grid-column: 1/-1; }
+  footer.dalp-public-footer .dlx-v5-footer-container { padding: 25px 18px; }
+}
+
+html body footer.dl-footer-learner .dlx-v5-footer-col h3 { font-size: 15px; }
+html body footer.dl-footer-learner .dlx-v5-footer-col a { font-size: 14px; }
+html body footer.dalp-public-footer.dlx-v5-footer .dlx-v5-footer-col { min-height: 0; max-width: none; margin: 0; align-items: stretch; justify-content: flex-start; }
+/* Public and learner footers use the same responsive content measure. */
+html body footer.dalp-public-footer.dlx-v5-footer {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html body footer.dalp-public-footer .dlx-v5-footer-container {
+  width: min(100% - 32px, 1180px);
+  max-width: none;
+  margin: auto;
+  padding: clamp(24px, 4vw, 46px) 0 20px;
+}
+html body footer.dalp-public-footer .dlx-v5-footer-body {
+  grid-template-columns: minmax(0,1.2fr) repeat(3,minmax(0,1fr));
+  padding: 0 0 24px;
+  margin: 0;
+  gap: clamp(15px, 3vw, 36px);
+}
+html body footer.dl-footer-learner .dlx-v5-footer-container { width: min(100% - 40px, 1490px); }
+html body footer.dl-footer-learner .dlx-v5-footer-body { grid-template-columns: repeat(5,minmax(0,1fr)); }
+html body footer.dalp-public-footer .dlx-v5-footer-col a { font-size: .94rem; padding: 4px 0; }
+html body footer.dalp-public-footer .dlx-v5-footer-col a:hover { text-decoration: underline !important; }
+html body footer.dalp-public-footer .dlx-v5-footer-brand img { border-radius: 9px; }
+html body footer.dalp-public-footer .dlx-v5-footer-base { padding-inline: 0; }
+@media (max-width: 900px) {
+  html body footer.dalp-public-footer .dlx-v5-footer-body { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  html body footer.dl-footer-learner .dlx-v5-footer-body { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  html body footer.dalp-public-footer .dlx-v5-footer-identity { grid-column: 1/-1; }
+}
+@media (max-width: 650px) {
+  html body footer.dalp-public-footer .dlx-v5-footer-body { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  html body footer.dl-footer-visitor .dlx-v5-footer-col:last-child { grid-column: 1/-1; }
+}
+
+
+@media (max-width: 650px) {
+  html body footer.dl-footer-visitor .dlx-v5-footer-banner-actions,
+  html body footer.dl-footer-visitor.dlx-v5-footer .dlx-v5-footer-col:last-child {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 8px;
+    width: 100%;
+    max-width: none;
+  }
+  html body footer.dl-footer-visitor .dlx-v5-footer-banner-actions a {
+    white-space: normal;
+    text-align: center;
+  }
+  html body footer.dl-footer-visitor .dlx-v5-footer-col:last-child h3 { grid-column: 1/-1; }
+}
