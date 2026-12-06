@@ -17,7 +17,7 @@ export function bundlePageStyles(output) {
     const relative = path.relative(output, file).split(path.sep).join('/');
     const page = new URL(relative, 'https://local.invalid/');
     let html = fs.readFileSync(file, 'utf8');
-    if (relative === 'account.html' || relative.startsWith('courses/')) {
+    if (relative.startsWith('courses/')) {
       html = html.replace('</head>', '<link rel="stylesheet" href="/assets/styles/learner-journey.css">\n</head>');
     }
     html = html.replace(links, group => {
