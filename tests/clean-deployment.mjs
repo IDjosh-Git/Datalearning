@@ -11,3 +11,10 @@ for(const file of walk('dist').filter(f=>f.endsWith('.html'))){const html=fs.rea
  assert(fs.existsSync('dist'+decodeURIComponent(url.pathname))||redirects.has(url.pathname),`${file}: missing deployment resource ${raw}`);refs++;
 }}
 console.log(`PASS clean deployment excludes duplicate views and development files; ${refs} published resource references resolve`);
+
+for(const file of ['index.html','account.html','courses/excel.html']){
+ const source=fs.readFileSync(file,'utf8'),published=fs.readFileSync('dist/'+file,'utf8');
+ const count=html=>[...html.matchAll(/rel=["']stylesheet["']/g)].length;
+ assert(count(published)<count(source),file+' should ship fewer stylesheet links');
+ assert(published.includes('/assets/styles/route-'),file+' must link the generated bundle');
+}

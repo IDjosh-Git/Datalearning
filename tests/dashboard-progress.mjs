@@ -14,5 +14,9 @@ const rows=[...Array.from({length:3},(_,i)=>({course_slug:'ai',week_no:i+1,compl
 context.rows=rows;vm.runInNewContext('renderProgress(rows)',context);
 assert.equal(values.aiPercent,'30%');assert.equal(values.pythonPercent,'20%');assert.equal(values.excelPercent,'0%','newest record wins over stale completion');
 assert.equal(values.dashUnitCount,5);assert.equal(values.dashHeroCompletion,'17%');assert.equal(values.dashHeroUnits,'5 of 30 enrolled learning weeks');assert.equal(values.dashCourseCount,3);
+assert.equal(bars.dashContinueLink.href,'courses/excel.html?week=1');
+assert.equal(values.dashContinueDetail,'Week 1');
+context.enrolledSlugs.clear();vm.runInNewContext('renderProgress([])',context);
+assert.equal(bars.dashContinueLink.href,'/start-here');
 assert(!html.includes('localStorage'),'remove conflicting persistent progress snapshot');
 console.log('PASS dashboard counts enrolled courses only, Python and AI progress, duplicate resolution and invalid-week rejection');

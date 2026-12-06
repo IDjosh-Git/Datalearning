@@ -277,6 +277,9 @@
         python:[['F04','Python fundamentals'],['I04','pandas analysis'],['A05','Machine learning']],
         ai:[['A05','Machine learning'],['E05','Deep learning'],['E06','Data governance']]
       };
+      const practiceLink=['sql','excel','python'].includes(slug)?`<a class="za-btn za-btn-line" href="${base}practice.html?tool=${encodeURIComponent(slug)}&week=${week}&lesson=${encodeURIComponent(record.title)}&return=${encodeURIComponent(courseHref(slug)+'?week='+week+'#zaExercise')}" aria-label="Practise ${safe(path.title)} in the Practice Arena">Practice Arena ↗</a>`:'';
+      const tutorContext=new URLSearchParams({course:path.title,week:String(week),lesson:record.title});
+      const learningActions=`<div class="dl-lesson-next">${practiceLink}<a class="za-btn za-btn-line" href="${base}tutor.html?${safe(tutorContext.toString())}">Ask the tutor</a><a class="za-btn za-btn-primary" href="${quizHref(slug,week)}">Questions to Try ↗</a></div>`;
       const deepDive = `<section class="za-lesson-block za-career-bridge" id="zaCareerBridge" aria-label="Continue learning at higher proficiency levels">
           <span class="za-block-kicker">WHAT COMES NEXT</span><h2>Explore specialist learning after this course</h2>
           <p>You have reached the final week of this course. The Advanced Learning Library offers optional specialist modules, worked examples and challenges to help you explore the next level. These modules do not award course completion or certification.</p>
@@ -351,16 +354,15 @@
           <details class="za-exercise-solution"><summary>Show solution and explanation — open after your attempt</summary><div class="za-solution">${safe(record.solution)}</div><p><strong>Why a common approach fails:</strong> ${safe(record.pitfall)}</p><p>${safe(coach.mistake)} Compare the method, intermediate steps and final interpretation with your own work.</p></details>
           ${educator ? `<div class="za-practice-transfer"><h3>Apply the skill to a new situation</h3><p>${safe(educator.extension)}</p><p><strong>Success check:</strong> ${safe(educator.evidence)}</p></div>` : ''}
           <div class="za-practice-support"><h3>If you are stuck</h3><p>Review the worked example and guided steps above, try the hint, then compare your attempt with the solution. Revisit the practice file and relevant reference material before continuing.</p>${formulaHref ? `<a href="${formulaHref}">Open the verified formula and code reference for this week</a>` : ''}</div></section>
-        <section class="za-lesson-block za-lesson-recap" id="zaRecap"><div class="za-block-head"><span class="za-block-ico" aria-hidden="true">✓</span><div><span class="za-block-kicker">LEARNING RECAP</span><h2>Check your understanding</h2></div></div><p class="za-recap-lead">Before you move on, explain the main idea in your own words and confirm that your calculations or decisions can be checked independently.</p><div class="za-recap-card"><strong>What a correct result should show</strong><p>${safe(guide?.verify || record.outcome)}</p></div><div class="za-recap-card za-recap-warning"><strong>Remember this limitation</strong><p>${safe(record.pitfall)}.</p></div><p class="za-recap-next">When you are ready, select <b>Questions to Try</b> below. Questions open on a separate assessment page; completing the lesson and submitting a quiz remain separate actions.</p></section>${capstoneProjectHtml}${week===path.weeks.length?deepDive:''}`;
+        <section class="za-lesson-block za-lesson-recap" id="zaRecap"><div class="za-block-head"><span class="za-block-ico" aria-hidden="true">✓</span><div><span class="za-block-kicker">LEARNING RECAP</span><h2>Check your understanding</h2></div></div><p class="za-recap-lead">Before you move on, explain the main idea in your own words and confirm that your calculations or decisions can be checked independently.</p><div class="za-recap-card"><strong>What a correct result should show</strong><p>${safe(guide?.verify || record.outcome)}</p></div><div class="za-recap-card za-recap-warning"><strong>Remember this limitation</strong><p>${safe(record.pitfall)}.</p></div><p class="za-recap-next">Try the exercise, ask the tutor if you get stuck, then check your understanding with this week’s questions.</p>${learningActions}</section>${capstoneProjectHtml}${week===path.weeks.length?deepDive:''}`;
       all('.za-lesson-sections button',one('#zaLessonBody')).forEach(button=>button.addEventListener('click',()=>{
         const section=document.getElementById(button.dataset.jump);
         section?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
       }));
       const next=path.weeks[week]?`${courseHref(slug)}?week=${week+1}`:base+'capstone.html?course='+encodeURIComponent(slug);
       const done=!!readProgress(slug)[String(week)];
-      const practiceLink=['sql','excel','python'].includes(slug)?`<a class="za-btn za-btn-line" href="${base}practice.html?tool=${encodeURIComponent(slug)}&week=${week}&lesson=${encodeURIComponent(record.title)}&return=${encodeURIComponent(courseHref(slug)+'?week='+week+'#zaExercise')}" aria-label="Practise ${safe(path.title)} in the Practice Arena">Practice Arena ↗</a>`:'';
       const roadmapLink=``;
-      one('#zaLessonActions').innerHTML=`<button id="zaMarkWeek" type="button" class="za-btn za-btn-line">${done?'✓ Previously completed':'Check completion eligibility'}</button><a class="za-btn za-btn-primary" href="${quizHref(slug,week)}">Questions to Try ↗</a><a class="za-btn za-btn-line" href="${next}">${week===path.weeks.length?'Capstone project ↗':'Next week →'}</a>${practiceLink}${roadmapLink}${week===path.weeks.length?`<a class="za-btn za-btn-mastery" href="${masteryHref(slug)}">✦ Mastery Assessment · ${masteryCount(path)} Questions ↗</a>`:''}<span class="za-save-status" id="zaSaveStatus" role="status" aria-live="polite"></span>`;
+      one('#zaLessonActions').innerHTML=`<button id="zaMarkWeek" type="button" class="za-btn za-btn-line">${done?'✓ Previously completed':'Check completion eligibility'}</button><a class="za-btn za-btn-primary" href="${quizHref(slug,week)}">Questions to Try ↗</a><a class="za-btn za-btn-line" href="${next}">${week===path.weeks.length?'Capstone project ↗':'Next week →'}</a>${roadmapLink}${week===path.weeks.length?`<a class="za-btn za-btn-mastery" href="${masteryHref(slug)}">✦ Mastery Assessment · ${masteryCount(path)} Questions ↗</a>`:''}<span class="za-save-status" id="zaSaveStatus" role="status" aria-live="polite"></span>`;
       const completionButton=one('#zaMarkWeek');
       const completionStatus=one('#zaSaveStatus');
       async function refreshCompletionEligibility(){
@@ -471,13 +473,22 @@
       next.textContent=index===total-1?'Finish assessment ✓':'Next question →';
       retry.hidden=true;
     }
+    const retryCloud=document.createElement('button');
+    retryCloud.type='button';retryCloud.className='za-btn za-btn-line';retryCloud.textContent='Retry saving result';retryCloud.hidden=true;
+    message.after(retryCloud);
+    let savingResult=false;
+    const resultScore=()=>questions.reduce((sum,q,i)=>sum+Number(answers[i]===q.answer),0);
     async function saveMastery(score){
+      if(savingResult)return;
+      savingResult=true;retry.disabled=true;retryCloud.hidden=true;
+      message.textContent='Saving your 50-question result…';
+      try {
       const u=await user();
       try{const key=`dalp-academy-quiz:${u?.id||'guest'}:${slug}:mastery`;
         const prior=JSON.parse(window.DALP_STORAGE.getItem(key)||'{}');
         window.DALP_STORAGE.setItem(key,JSON.stringify({best:Math.max(prior.best||0,score),latest:score,total,percentage:percentage(score),at:new Date().toISOString()}));
       }catch(_) {/* Storage is optional. */}
-      if(!u||!window.ZAH_DB?.client){message.textContent='Sign in to save your result to your DataLearning account. Unsaved results disappear when you close this page.';return;}
+      if(!u||!window.ZAH_DB?.client){message.textContent='Sign in to sync your result to your DataLearning account.';retryCloud.hidden=false;return;}
       try {
         // Existing mastery_results schema requires an integer 0–10 score and total=10.
         // Keep the accurate 50-item percentage; normalize the stored legacy score only.
@@ -487,8 +498,11 @@
         },{onConflict:'user_id,course_slug'});
         if(error)throw error;
         message.textContent='Your 50-question mastery result has been synced to your DataLearning account.';
-      }catch(error){console.warn('Mastery sync unavailable:',error?.message||error);message.textContent='Cloud save failed. Your result is only held in memory; retry when your connection returns.';}
+      try{window.DALP_STORAGE.removeItem(draftKey);}catch(_){}
+      }catch(error){console.warn('Mastery sync unavailable:',error?.message||error);message.textContent='Sync pending. Retry to save your completed attempt to your account.';retryCloud.hidden=false;}
+      } finally {savingResult=false;retry.disabled=false;}
     }
+    retryCloud.addEventListener('click',()=>void saveMastery(resultScore()));
     async function finish(){
       if(!reviewed.every(Boolean))return;
       finished=true;
@@ -499,8 +513,7 @@
       one('#zaQuizProgressFill').style.width='100%';
       result.hidden=false;result.className='za-quiz-result za-mastery-summary';
       result.innerHTML=`<span class="za-mastery-kicker">MASTERY ASSESSMENT COMPLETED</span><h2>${score} / ${total} correct · ${percentage(score)}%</h2><p>${score>=40?'Strong result. Use your explanations to consolidate the remaining gaps.':'You completed the exam. Review the weaker weeks below and study the worked solutions before trying again.'}</p><h3>Performance by learning week</h3><div class="za-mastery-breakdown">${rows.map(row=>`<div><span>Week ${num(row.week)}</span><strong>${row.score} / 5</strong><span class="za-mastery-mini-bar" aria-label="${row.score} of 5 correct"><i style="width:${row.score*20}%"></i></span></div>`).join('')}</div><p class="za-mastery-summary-note">Each question was checked with a worked explanation. Your course mastery percentage is calculated from all 50 questions.</p>`;
-      try{window.DALP_STORAGE.removeItem(draftKey);}catch(_){}
-      message.textContent='Saving your 50-question result…';
+      remember();
       result.scrollIntoView({block:'start',behavior:'smooth'});
       await saveMastery(score);
     }
@@ -519,7 +532,7 @@
     next.addEventListener('click',()=>{if(!reviewed[index])return;if(index===total-1){finish();return;}index++;remember();paint();one('#za-mastery-question-heading')?.focus({preventScroll:true});form.scrollIntoView({block:'start'});});
     retry.addEventListener('click',()=>{
       finished=false;answers=Array(total).fill(null);reviewed=Array(total).fill(false);index=0;
-      check.hidden=false;previous.hidden=false;next.hidden=false;retry.hidden=true;result.hidden=true;message.textContent='';
+      check.hidden=false;previous.hidden=false;next.hidden=false;retry.hidden=true;retryCloud.hidden=true;result.hidden=true;message.textContent='';
       remember();paint();form.scrollIntoView({block:'start'});
     });
     // Restore an interrupted attempt after authenticated cloud state finishes hydrating.
@@ -529,10 +542,10 @@
         if(draft?.version===2&&Array.isArray(draft.answers)&&draft.answers.length===total&&Array.isArray(draft.reviewed)&&draft.reviewed.length===total){
           answers=draft.answers.map((a,i)=>Number.isInteger(a)&&a>=0&&a<questions[i].choices.length?a:null);
           reviewed=draft.reviewed.map((v,i)=>v===true&&answers[i]!==null);
-          index=Math.max(0,Math.min(total-1,Number(draft.index)||0));paint();}
+          index=Math.max(0,Math.min(total-1,Number(draft.index)||0));if(reviewed.every(Boolean))void finish();else paint();}
       }catch(_){}
     },{once:true});
-    paint();
+    if(reviewed.every(Boolean))void finish();else paint();
   }
   function masteryCourseSelection(){
     const pageRoot=one('.za-quiz-page');
