@@ -18,3 +18,19 @@ for(const file of ['index.html','account.html','courses/excel.html']){
  assert(count(published)<count(source),file+' should ship fewer stylesheet links');
  assert(published.includes('/assets/styles/route-'),file+' must link the generated bundle');
 }
+
+const { createHash } = await import('node:crypto');
+const { cleanStylesheet } = await import('../tools-clean-deployment-styles.mjs');
+const rules = '.a{color:red}.b{color:green}.a{color:red}@media (width>600px){.a{color:red}}';
+const cleaned = cleanStylesheet(rules);
+assert.equal(cleaned.duplicates, 1);
+assert.equal(cleaned.css, '.b{color:green}.a{color:red}@media (width>600px){.a{color:red}}');
+for (const file of fs.readdirSync('dist/assets/styles').filter(name => /^route-[a-f0-9]{16}\.css$/.test(name))) {
+ const digest = createHash('sha256').update(fs.readFileSync('dist/assets/styles/'+file)).digest('hex').slice(0,16);
+ assert.equal(file, 'route-'+digest+'.css', 'immutable CSS name must match its final content');
+}
+for (const file of ['public-pages/start-here.html','course-info/catalog.html','course-info/excel.html']) {
+ const html = fs.readFileSync('dist/'+file,'utf8');
+ assert.equal((html.match(/href="\/public-course-guide\.css"/g)||[]).length, 1);
+ assert(!html.includes('id="public-critical-styles"'),file+' must not repeat the full guide stylesheet');
+}

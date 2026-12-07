@@ -490,9 +490,6 @@ body:has(#loginBtn) button.secondary,body:has(#loginBtn) .btn.secondary{backgrou
 .cap-outline:hover{background:var(--surface-alt)}
 .certificate-paper{width:100%;aspect-ratio:1.414;max-width:100%;background:var(--bw-ivory);box-shadow:0 10px 35px rgba(2,48,72,.14);border:1px solid var(--bw-sand);overflow:hidden;color:var(--bw-midnight);--cert-accent:var(--ui-primary);container-type:inline-size}
 .certificate-paper h3{color:var(--bw-midnight);font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:5.4cqw;letter-spacing:-.065em;line-height:1.1;margin:1.4% 0 2.1%}
-.certificate-paper[data-course="excel"]{--cert-accent:var(--bw-burgundy)}
-.certificate-paper[data-course="sql"]{--cert-accent:var(--bw-burgundy)}
-.certificate-paper[data-course="powerbi"]{--cert-accent:var(--bw-burgundy)}
 @media(max-width:1050px){.cap-layout{grid-template-columns:1fr}
 .cap-side{grid-template-columns:repeat(2,1fr)}
 .cap-side-panel:last-child{grid-column:1/-1}}
