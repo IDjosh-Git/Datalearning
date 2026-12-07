@@ -1,0 +1,50 @@
+import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
+const config=JSON.parse(fs.readFileSync('vercel.json','utf8'));assert.equal(config.outputDirectory,'dist');
+const redirects=new Map(config.redirects.map(r=>[r.source,r.destination]));
+for(const file of ['catalog.html','overview.html','progress.html']){assert(!fs.existsSync('dist/'+file),file+' duplicate must not deploy');assert(redirects.has('/'+file),'old links keep a compatible redirect');}
+for(const file of ['tests','docs','database','lib','package.json','assets/scripts/progress-admin.js','assets/styles/progress.css'])assert(!fs.existsSync('dist/'+file),file+' must not be in the static deployment');
+let refs=0;const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)]);
+for(const file of walk('dist').filter(f=>f.endsWith('.html'))){const html=fs.readFileSync(file,'utf8');for(const m of html.matchAll(/(?:href|src)="([^"]+)"/g)){
+ const raw=m[1];if(/^(?:https?:|\/\/|data:|mailto:|tel:|#)/.test(raw))continue;
+ const url=new URL(raw,'https://app.test/'+path.relative('dist',file).replaceAll('\\','/'));
+ if(!path.extname(url.pathname))continue;
+ assert(fs.existsSync('dist'+decodeURIComponent(url.pathname))||redirects.has(url.pathname),`${file}: missing deployment resource ${raw}`);refs++;
+}}
+console.log(`PASS clean deployment excludes duplicate views and development files; ${refs} published resource references resolve`);
+
+for(const file of ['index.html','account.html','courses/excel.html']){
+ const source=fs.readFileSync(file,'utf8'),published=fs.readFileSync('dist/'+file,'utf8');
+ const count=html=>[...html.matchAll(/rel=["']stylesheet["']/g)].length;
+ assert(count(published)<count(source),file+' should ship fewer stylesheet links');
+ assert(published.includes('/assets/styles/route-'),file+' must link the generated bundle');
+}
+
+const { createHash } = await import('node:crypto');
+const { restrictedKind } = await import('../lib/server-auth.js');
+const { cleanStylesheet } = await import('../tools-clean-deployment-styles.mjs');
+const rules = '.a{color:red}.b{color:green}.a{color:red}@media (width>600px){.a{color:red}}';
+const cleaned = cleanStylesheet(rules);
+assert.equal(cleaned.duplicates, 1);
+assert.equal(cleaned.css, '.b{color:green}.a{color:red}@media (width>600px){.a{color:red}}');
+for (const file of fs.readdirSync('dist/assets/styles').filter(name => /^route-(public|app|admin)-[a-f0-9]{16}\.css$/.test(name))) {
+ const digest = createHash('sha256').update(fs.readFileSync('dist/assets/styles/'+file)).digest('hex').slice(0,16);
+ const scope = file.split('-')[1];
+ assert.equal(file, 'route-'+scope+'-'+digest+'.css', 'CSS bundle name must match its final content');
+ assert.equal(restrictedKind('/assets/styles/'+file), { public:'public', app:'appAsset', admin:'adminAsset' }[scope]);
+
+}
+for (const file of ['public-pages/start-here.html','course-info/catalog.html','course-info/excel.html']) {
+ const html = fs.readFileSync('dist/'+file,'utf8');
+ assert.equal((html.match(/href="\/public-course-guide\.css"/g)||[]).length, 1);
+ assert(!html.includes('id="public-critical-styles"'),file+' must not repeat the full guide stylesheet');
+}
+
+for (const file of ['public-pages/landing.html','public-pages/start-here.html','course-info/catalog.html','course-info/excel.html']) {
+ const html = fs.readFileSync('dist/'+file,'utf8');
+ for (const tag of html.matchAll(/<link\b[^>]*>/gi)) {
+  if (!/rel=["']stylesheet["']/i.test(tag[0])) continue;
+  const href = tag[0].match(/href=["']([^"']+)["']/i)?.[1];
+  const url = new URL(href, 'https://app.test/'+file);
+  if (url.origin === 'https://app.test') assert.equal(restrictedKind(url.pathname), 'public', file+' visitor stylesheet '+url.pathname);
+ }
+}

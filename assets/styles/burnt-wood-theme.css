@@ -1,0 +1,284 @@
+/* DataLearning Burnt Wood · 2026-11-13 · single app-wide visual authority */
+:root{--ui-night:#0B0909;--ui-deep:#023048;--ui-ink:#023048;--ui-accent:#770101;--ui-accent-strong:#770101;--ui-blue:#023048;--ui-green:#C58A69;--ui-gold:#D9BFA4;--ui-paper:#F0EDDE;--ui-surface:#FFFFFF;--ui-muted:#675D58;--ui-line:#E2DCD3;--ui-gradient:linear-gradient(116deg,#0B0909 0%,#023048 58%,#770101 140%);--brand-navy:#023048;--brand-blue:#023048;--brand-orange:#770101;--brand-accent:#C58A69;--auth-navy:#023048;--auth-deep:#0B0909;--auth-coral:#770101;--accent:#770101;--primary:#023048;--ink:#023048;--navy:#023048;--mint:#D9BFA4;--gold:#C58A69;--paper:#F0EDDE;--stroke:#E2DCD3;}
+html,body{background-color:#F0EDDE;color:#023048}
+/* Shared navigation and authenticated page banners */
+.admin-header,.admin-hero,.admin-page-header,.private-page-header,.private-hero,.page-hero,.dashboard-hero,.course-hero,.academy-hero,.dlx-private-hero,.admin-banner,.profile-hero,.tutor-hero,.progress-hero{background:linear-gradient(118deg,#0B0909 0%,#023048 62%,#770101 145%);color:#F0EDDE}
+.admin-header h1,.admin-hero h1,.admin-page-header h1,.private-page-header h1,.private-hero h1,.page-hero h1,.dashboard-hero h1,.course-hero h1,.academy-hero h1,.dlx-private-hero h1,.admin-banner h1,.profile-hero h1,.tutor-hero h1,.progress-hero h1{color:#F0EDDE}
+.dalp-admin-link,.admin-access-badge,.admin-access-pill{background:#023048!important;color:#F0EDDE!important;border-color:#C58A69!important}
+/* Buttons and interactive accents */
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline-color:#C58A69}
+/* Page loader keeps its soft translucent backdrop rather than an opaque overlay */
+#page-loader,.page-loader,.dalp-page-loader,.loading-overlay{background:linear-gradient(135deg,rgba(11,9,9,.22),rgba(2,48,72,.26) 52%,rgba(119,1,1,.21))!important;backdrop-filter:blur(9px)}
+/* Prevent wide outer decorative frames on administrative pages */
+body.admin-page main,body[data-page*="admin"] main{border-color:transparent}
+/* Burnt red primary action; midnight-blue secondary actions. */
+.btn-primary,.button-primary,.primary-btn,.auth-submit,.btn--primary,button[type="submit"]:not(.icon-button):not(.search-trigger){background:linear-gradient(115deg,#770101 0%,#770101 100%);color:#FFFFFF;border-color:#770101}
+.btn-primary:hover,.button-primary:hover,.primary-btn:hover,.auth-submit:hover{background:linear-gradient(115deg,#770101,#770101)}
+/* The navigation uses the image's midnight-blue and charcoal palette. */
+.site-header,.top-nav,.app-header,.private-header,.admin-topbar{background:linear-gradient(110deg,#0B0909,#023048);color:#F0EDDE}
+
+/* Burnt Wood v2 · unified administration navigation and icon hierarchy.
+   Scoped to admin shell; never modifies learner editor controls or JS behavior. */
+:root {
+  --bw-charcoal:#0B0909;--bw-midnight:#023048;--bw-burgundy:#770101;
+  --bw-ivory:#F0EDDE;--bw-copper:#C58A69;--bw-sand:#D9BFA4;
+  --bw-nav-gradient:linear-gradient(145deg,#0B0909 0%,#023048 55%,#770101 145%);
+  --bw-top-gradient:linear-gradient(105deg,#0B0909 0%,#023048 58%,#770101 150%);
+}
+html[data-theme] body.ac-ready .ac-sidebar {
+  background:radial-gradient(circle at 100% 0%,rgba(197,138,105,.15),transparent 43%),
+    linear-gradient(159deg,#0B0909 0%,#023048 57%,#0B0909 100%)!important;
+  color:#F0EDDE!important;
+  border-right:1px solid rgba(217,191,164,.22)!important;
+  box-shadow:8px 0 26px rgba(11,9,9,.14)!important;
+}
+html[data-theme] body.ac-ready .ac-topbar {
+  background:var(--bw-top-gradient)!important;
+  color:#F0EDDE!important;
+  border-bottom:1px solid rgba(217,191,164,.28)!important;
+  box-shadow:0 8px 24px rgba(11,9,9,.16)!important;
+}
+html[data-theme] body.ac-ready .ac-topbar :is(.ac-breadcrumb,.ac-breadcrumb strong,.ac-breadcrumb-prefix) {
+  color:#F0EDDE!important;-webkit-text-fill-color:#F0EDDE!important;
+}
+html[data-theme] body.ac-ready .ac-side-link {
+  color:#F0EDDE!important;-webkit-text-fill-color:#F0EDDE!important;
+  border:1px solid transparent!important; border-radius:13px!important;
+}
+html[data-theme] body.ac-ready .ac-side-link:is(:hover,.ac-selected,[aria-current="page"]) {
+  background:linear-gradient(105deg,rgba(119,1,1,.62),rgba(197,138,105,.20))!important;
+  border-color:rgba(217,191,164,.38)!important;
+  box-shadow:inset 3px 0 0 #C58A69,0 5px 16px rgba(11,9,9,.18)!important;
+}
+html[data-theme] body.ac-ready :is(.ac-side-icon,.ac-kpi-icon,.ac-insights-icon,.ac-action-icon,.ac-stat-icon,.ac-metric-icon) {
+  display:inline-grid;place-items:center;flex-shrink:0;
+  width:42px;min-width:42px;height:42px;
+  border-radius:13px!important;
+  background:linear-gradient(145deg,#023048 0%,#0B0909 100%)!important;
+  color:#F0EDDE!important;
+  border:1px solid rgba(197,138,105,.50)!important;
+  box-shadow:0 5px 14px rgba(11,9,9,.17),inset 0 1px 0 rgba(240,237,222,.10)!important;
+  font-weight:900!important;
+}
+html[data-theme] body.ac-ready .ac-side-icon {width:37px;min-width:37px;height:37px}
+html[data-theme] body.ac-ready :is(.ac-side-icon,.ac-kpi-icon,.ac-insights-icon,.ac-action-icon,.ac-stat-icon,.ac-metric-icon) :is(svg,i) {
+  width:21px;height:21px;stroke-width:2.4;flex-shrink:0;color:inherit!important;
+}
+html[data-theme] body.ac-ready :is(.ac-side-icon,.ac-kpi-icon,.ac-insights-icon,.ac-action-icon,.ac-stat-icon,.ac-metric-icon) svg {
+  stroke:currentColor!important;fill:none;stroke-linecap:round;stroke-linejoin:round;
+}
+html[data-theme] body.ac-ready .ac-side-link:is(:hover,.ac-selected,[aria-current="page"]) .ac-side-icon {
+  background:linear-gradient(140deg,#770101,#0B0909)!important;
+  border-color:#C58A69!important;
+}
+html[data-theme] body.ac-ready .ac-secure {
+  background:rgba(11,9,9,.55)!important;color:#F0EDDE!important;
+  border:1px solid rgba(217,191,164,.5)!important;
+}
+html[data-theme] body.ac-ready .ac-topbar-link {
+  color:#F0EDDE!important;background:rgba(11,9,9,.28)!important;
+  border-color:rgba(217,191,164,.42)!important;
+}
+html[data-theme] body.ac-ready .ac-topbar-link:hover {
+  background:rgba(119,1,1,.45)!important;
+}
+html[data-theme] body.ac-ready .ac-mobile-menu {
+  background:#F0EDDE!important;color:#023048!important;
+  border-color:#D9BFA4!important;
+}
+@media(max-width:540px){
+  html[data-theme] body.ac-ready .ac-topbar {padding-inline:14px!important}
+  html[data-theme] body.ac-ready .ac-side-icon {width:35px;min-width:35px;height:35px}
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-theme] body.ac-ready .ac-side-link {transition:none!important}
+}
+
+/* Additive, course-agnostic teaching scaffold; existing lesson styles remain intact. */
+.za-teaching-hint,.za-practice-check,.za-practice-transfer,.za-practice-support{margin:1rem 0;padding:1rem 1.15rem;border:1px solid var(--line, var(--dl-border, currentColor));border-radius:14px;background:var(--surface,rgba(255,255,255,.055));line-height:1.65}
+.za-teaching-hint summary{cursor:pointer;font-weight:750;min-height:44px;display:list-item;padding:.55rem 0}
+.za-teaching-hint summary:focus-visible,.za-exercise-solution summary:focus-visible,.za-practice-support a:focus-visible{outline:3px solid var(--dl-accent, currentColor);outline-offset:4px;border-radius:4px}
+.za-practice-check h3,.za-practice-transfer h3,.za-practice-support h3{font-size:1.1rem;line-height:1.4;margin:0 0 .5rem}
+.za-practice-check p,.za-practice-transfer p,.za-practice-support p{margin:.45rem 0}
+.za-practice-support a{display:inline-block;margin-top:.5rem;text-underline-offset:3px}
+@media(max-width:600px){.za-teaching-hint,.za-practice-check,.za-practice-transfer,.za-practice-support{padding:.85rem;overflow-wrap:anywhere}}
+
+/* Shared premium finish — 2026-11-14. Uses canonical Burnt Wood tokens only.
+   Intentionally additive: existing page-specific components keep their layouts. */
+html[data-theme] {
+  --dl-polish-line:rgba(217,191,164,.42);
+  --dl-polish-ring:rgba(197,138,105,.24);
+  --dl-polish-shadow:0 12px 34px rgba(11,9,9,.12);
+}
+html[data-theme] :is(.course-card,.course-tile,.dashboard-card,.stat-card,.metric-card,.feature-card,.lesson-card,.resource-card,.tool-card,.panel,.surface-card) {
+  border-radius:18px;
+  border-color:var(--dl-polish-line);
+  box-shadow:var(--dl-polish-shadow);
+  transition:box-shadow .22s ease,border-color .22s ease,transform .22s ease;
+}
+@media(hover:hover) and (pointer:fine){
+  html[data-theme] :is(.course-card,.course-tile,.dashboard-card,.feature-card,.lesson-card,.resource-card,.tool-card):hover {
+    border-color:#C58A69;
+    box-shadow:0 17px 42px rgba(11,9,9,.17);
+    transform:translateY(-2px);
+  }
+}
+html[data-theme] :is(input:not([type="checkbox"]):not([type="radio"]),textarea,select) {
+  border-radius:12px;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+html[data-theme] :is(input:not([type="checkbox"]):not([type="radio"]),textarea,select):focus-visible {
+  border-color:#C58A69;
+  box-shadow:0 0 0 4px var(--dl-polish-ring);
+  outline:2px solid #C58A69;
+  outline-offset:1px;
+}
+html[data-theme] :is(button,.btn,[role="button"]):not(:disabled):not([aria-disabled="true"]) {
+  transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+html[data-theme] :is(button,.btn,[role="button"]):focus-visible {
+  outline:3px solid #C58A69;
+  outline-offset:3px;
+}
+html[data-theme] :is(.dropdown-menu,.profile-dropdown,.menu-panel,[role="menu"]) {
+  border-radius:16px;
+  border-color:var(--dl-polish-line);
+  box-shadow:0 20px 48px rgba(11,9,9,.2);
+}
+html[data-theme] :is(.dropdown-menu,.profile-dropdown,.menu-panel,[role="menu"]) :is(a,button,[role="menuitem"]):focus-visible {
+  outline:2px solid #C58A69;
+  outline-offset:-2px;
+  border-radius:9px;
+}
+html[data-theme] :is(table,.data-table) {border-collapse:separate;border-spacing:0}
+html[data-theme] :is(table,.data-table) :is(th,td) {border-bottom-color:var(--dl-polish-line)}
+html[data-theme] :is(table,.data-table) thead th {font-weight:750;letter-spacing:.015em}
+html[data-theme] :is(progress,[role="progressbar"]) {accent-color:#770101}
+html[data-theme] :is(.modal,.dialog-panel,[role="dialog"]) {border-radius:20px;border-color:var(--dl-polish-line)}
+@media(max-width:600px){
+  html[data-theme] :is(.course-card,.course-tile,.dashboard-card,.stat-card,.feature-card,.lesson-card,.resource-card,.tool-card,.panel,.surface-card) {border-radius:15px}
+  html[data-theme] :is(.dropdown-menu,.profile-dropdown,.menu-panel,[role="menu"]) {max-width:min(92vw,360px)}
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-theme] :is(.course-card,.course-tile,.dashboard-card,.stat-card,.metric-card,.feature-card,.lesson-card,.resource-card,.tool-card,.panel,.surface-card,button,.btn,[role="button"],input,textarea,select){transition:none!important;transform:none!important}
+}
+
+
+/* Consistent, visible, light premium canvas on every application page.
+   Stronger blue/copper bands are deliberate: previous 7%-16% overlays were imperceptible. */
+:root { --dl-page-canvas: radial-gradient(ellipse 95% 78% at 0% 0%,rgba(197,138,105,.32) 0%,rgba(197,138,105,0) 72%), radial-gradient(ellipse 95% 78% at 100% 34%,rgba(2,48,72,.19) 0%,rgba(2,48,72,0) 75%), radial-gradient(ellipse 105% 80% at 14% 96%,rgba(217,191,164,.44) 0%,rgba(217,191,164,0) 76%), linear-gradient(135deg,#FFFFFF 0%,#F7F3EA 42%,#E9DDD0 100%); }
+html,html body,html[data-theme] body {
+  background-color:#F7F3EA!important;
+  background-image:var(--dl-page-canvas)!important;
+  background-repeat:no-repeat!important;
+  background-size:cover!important;
+  background-attachment:fixed!important;
+  min-height:100%;
+}
+/* A full-page solid main container can conceal the body canvas entirely. */
+html body > main, html body > #main-content,
+html body > .app-shell,html body > .page-shell,
+html body > .ac-main,html body > .ac-layout,
+html body > .dashboard-layout {
+  background-color:transparent!important;
+  background-image:none!important;
+}
+@media(max-width:700px){html,html body,html[data-theme] body{background-attachment:scroll!important}}
+test
+/* Capstone Studio: premium visual system, without changing functional hooks. */
+html[data-theme] body[data-responsive-page="capstone"] .cap-hero.dalp-themed-hero{background-image:radial-gradient(ellipse at 84% 12%,rgba(197,138,105,.35),transparent 38%),radial-gradient(ellipse at 10% 96%,rgba(119,1,1,.30),transparent 45%),linear-gradient(124deg,#023048 0%,#0B0909 100%)!important;border-bottom:3px solid #C58A69!important}
+html[data-theme] body[data-responsive-page="capstone"] .cap-hero h1{max-width:820px;text-wrap:balance;letter-spacing:-.055em!important}
+html[data-theme] body[data-responsive-page="capstone"] .capstone-path-v74{background:linear-gradient(120deg,#FFFFFF 0%,#F7F3EA 68%,#F1E3D0 100%)!important;border-left:5px solid #C58A69!important;box-shadow:0 18px 42px rgba(2,48,72,.12)!important}
+html[data-theme] body[data-responsive-page="capstone"] .cap-layout{align-items:start}
+html[data-theme] body[data-responsive-page="capstone"] .cap-panel{position:relative;box-shadow:0 14px 38px rgba(2,48,72,.09)!important;border:1px solid #E9DDD0!important}
+html[data-theme] body[data-responsive-page="capstone"] .cap-panel::before{content:"";position:absolute;top:0;left:24px;right:24px;height:3px;border-radius:0 0 8px 8px;background:linear-gradient(90deg,#C58A69,#770101,#023048)}
+html[data-theme] body[data-responsive-page="capstone"] .cap-panel-title{padding-bottom:19px;border-bottom:1px solid #E9DDD0}
+html[data-theme] body[data-responsive-page="capstone"] .cap-kicker{display:inline-block;color:#770101!important;letter-spacing:.14em;font-weight:850}
+html[data-theme] body[data-responsive-page="capstone"] .cap-track{position:relative;border-radius:16px!important;background:linear-gradient(145deg,#FFFFFF,#F7F3EA)!important;box-shadow:0 4px 14px rgba(2,48,72,.045)!important}
+html[data-theme] body[data-responsive-page="capstone"] .cap-track[aria-pressed="true"]{border-color:#770101!important;background:linear-gradient(140deg,#F7F2EA,#F1E3D0)!important;box-shadow:0 0 0 3px rgba(119,1,1,.10)!important}
+html[data-theme] body[data-responsive-page="capstone"] .za-cap-icon{background:#F1E3D0;border:1px solid #E9DDD0;border-radius:10px}
+html[data-theme] body[data-responsive-page="capstone"] .cap-course-status{background:linear-gradient(120deg,#F7F3EA,#F1E3D0)!important}
+html[data-theme] body[data-responsive-page="capstone"] .cap-progress-track>div{background:linear-gradient(90deg,#023048,#C58A69)!important}
+html[data-theme] body[data-responsive-page="capstone"] .cap-input:focus-visible,html[data-theme] body[data-responsive-page="capstone"] :is(.cap-track,.cap-choose,.lp-primary,.cap-outline):focus-visible{outline:3px solid #C58A69!important;outline-offset:3px}
+html[data-theme] body[data-responsive-page="capstone"] .cap-drop{background:linear-gradient(135deg,#FFFFFF,#F7F3EA 55%,#F1E3D0)!important;border:2px dashed #C58A69!important}
+html[data-theme] body[data-responsive-page="capstone"] .cap-drop:focus-within{box-shadow:0 0 0 4px rgba(197,138,105,.18)}
+html[data-theme] body[data-responsive-page="capstone"] .cap-actions .lp-primary:not(:disabled){background:linear-gradient(115deg,#023048,#770101)!important;box-shadow:0 12px 24px rgba(2,48,72,.20)!important}
+html[data-theme] body[data-responsive-page="capstone"] .cap-side-panel{background:linear-gradient(155deg,#FFFFFF 0%,#F7F3EA 100%)!important;border-top:3px solid #C58A69!important;box-shadow:0 10px 30px rgba(2,48,72,.07)!important}
+html[data-theme] body[data-responsive-page="capstone"] .cap-rubric>div{border-bottom:1px solid #E9DDD0}
+html[data-theme] body[data-responsive-page="capstone"] .cap-rubric b{color:#770101;font-variant-numeric:tabular-nums}
+html[data-theme] body[data-responsive-page="capstone"] .cap-cert-controls{gap:12px;flex-wrap:wrap}
+@media(max-width:760px){html[data-theme] body[data-responsive-page="capstone"] .cap-panel::before{left:18px;right:18px}html[data-theme] body[data-responsive-page="capstone"] .cap-panel-title{padding-bottom:14px}html[data-theme] body[data-responsive-page="capstone"] .cap-side-panel{padding:20px!important}}
+
+/* CAPSTONE VISUAL RELEASE 20261114-v2: intentionally distinct editorial layout */
+html body[data-responsive-page="capstone"] main#main-content>.cap-hero.dalp-themed-hero {
+  min-height:350px!important;display:flex!important;align-items:center!important;
+  background:radial-gradient(circle at 85% 12%,rgba(197,138,105,.45),transparent 38%),linear-gradient(122deg,#023048 4%,#0B0909 72%,#770101 115%)!important;
+  border-bottom:6px solid #C58A69!important;border-radius:0 0 38px 38px!important;
+  box-shadow:0 25px 48px rgba(2,48,72,.18)!important;padding:58px 0 70px!important;
+}
+html body[data-responsive-page="capstone"] .cap-hero .cap-hero-copy h1 {font-size:clamp(2.6rem,5vw,5rem)!important;line-height:1.07!important;letter-spacing:-.055em!important;max-width:850px!important;color:#FFFFFF!important}
+html body[data-responsive-page="capstone"] .cap-hero .cap-hero-copy p {font-size:1.1rem!important;max-width:690px!important;color:#F0EDDE!important}
+html body[data-responsive-page="capstone"] .cap-hero .lp-eyebrow {display:inline-flex!important;padding:9px 15px!important;border:1px solid #C58A69!important;border-radius:999px!important;background:rgba(197,138,105,.18)!important;color:#F0EDDE!important;letter-spacing:.16em!important}
+html body[data-responsive-page="capstone"] .cap-content {margin-top:32px!important}
+html body[data-responsive-page="capstone"] .cap-layout {gap:28px!important}
+html body[data-responsive-page="capstone"] .cap-main>.cap-panel {background:#FFFFFF!important;border:1px solid #E9DDD0!important;border-radius:24px!important;padding:clamp(20px,3vw,36px)!important;margin-bottom:26px!important;box-shadow:0 16px 44px rgba(2,48,72,.11)!important}
+html body[data-responsive-page="capstone"] .cap-main>.cap-panel .cap-panel-title h2 {color:#023048!important;font-size:clamp(1.55rem,2.7vw,2.2rem)!important;letter-spacing:-.035em!important}
+html body[data-responsive-page="capstone"] .cap-main>.cap-panel .cap-kicker {color:#770101!important;font-size:.8rem!important;letter-spacing:.17em!important}
+html body[data-responsive-page="capstone"] .cap-track-picker {gap:12px!important}
+html body[data-responsive-page="capstone"] button.cap-track {border:1px solid #E9DDD0!important;background:linear-gradient(145deg,#FFFFFF,#F7F3EA)!important;border-radius:16px!important;padding:16px!important;min-height:76px!important;box-shadow:0 6px 15px rgba(2,48,72,.06)!important}
+html body[data-responsive-page="capstone"] button.cap-track[aria-pressed="true"] {background:linear-gradient(130deg,#023048,#0B0909)!important;border-color:#C58A69!important;color:#FFFFFF!important;box-shadow:0 12px 26px rgba(2,48,72,.2)!important}
+html body[data-responsive-page="capstone"] button.cap-track[aria-pressed="true"] .za-cap-icon {color:#F0EDDE!important;background:rgba(197,138,105,.22)!important}
+html body[data-responsive-page="capstone"] .cap-drop {border:2px dashed #C58A69!important;border-radius:22px!important;padding:32px!important;background:linear-gradient(125deg,#FFFFFF,#F7F3EA 70%,#F1E3D0)!important}
+html body[data-responsive-page="capstone"] .cap-side-panel {border-radius:22px!important;border-top:5px solid #C58A69!important;background:#FFFFFF!important;box-shadow:0 14px 35px rgba(2,48,72,.09)!important}
+@media(max-width:700px){html body[data-responsive-page="capstone"] main#main-content>.cap-hero.dalp-themed-hero{min-height:0!important;padding:42px 0 52px!important;border-radius:0 0 24px 24px!important}html body[data-responsive-page="capstone"] .cap-content{margin-top:20px!important}html body[data-responsive-page="capstone"] button.cap-track{min-height:62px!important;padding:12px!important}}
+
+/* Capstone navigation refinement */
+/* Focused Capstone navigation — isolated to Capstone Studio and Project Guide. */
+/* Capstone and Guide use the shared learner navigation without route-specific overrides. */
+
+/* Compact Capstone hero: premium editorial split layout with a real dashboard preview. */
+html body[data-responsive-page="capstone"] main#main-content > .cap-hero.dalp-themed-hero,
+html body.capstone-studio-r3 main#main-content > .cap-hero.dalp-themed-hero {
+ min-height:0!important; padding:34px 0 42px!important;
+ border-radius:0 0 26px 26px!important;
+ background:radial-gradient(ellipse at 82% 10%,rgba(197,138,105,.22),transparent 43%),linear-gradient(116deg,#023048 0%,#0B0909 100%)!important;
+}
+html body[data-responsive-page="capstone"] .cap-hero>.wrap{width:min(1180px,calc(100% - 48px))!important;max-width:1180px!important}
+html body[data-responsive-page="capstone"] .cap-hero-layout{display:grid!important;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)!important;align-items:center!important;gap:clamp(24px,4vw,56px)!important}
+html body[data-responsive-page="capstone"] .cap-hero-copy{max-width:520px!important}
+html body[data-responsive-page="capstone"] .cap-hero .cap-hero-copy h1{font-size:clamp(32px,3.45vw,52px)!important;line-height:1.08!important;letter-spacing:-.045em!important;margin:14px 0!important;max-width:520px!important}
+html body[data-responsive-page="capstone"] .cap-hero .cap-hero-copy h1 em{display:block!important;color:#D9BFA4!important}
+html body[data-responsive-page="capstone"] .cap-hero .cap-hero-copy>p{font-size:clamp(13px,1.05vw,15px)!important;line-height:1.65!important;max-width:470px!important;margin:0!important;color:#F0EDDE!important}
+html body[data-responsive-page="capstone"] .cap-hero .lp-eyebrow{font-size:10px!important;padding:7px 12px!important}
+html body[data-responsive-page="capstone"] .cap-dashboard-preview{position:relative;min-width:0;padding:7px;background:rgba(255,255,255,.11);border:1px solid rgba(217,191,164,.45);border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.24);transform:rotate(-1deg)}
+html body[data-responsive-page="capstone"] .cap-dashboard-preview img{display:block;width:100%;height:auto;aspect-ratio:1.68;object-fit:cover;object-position:center;border-radius:12px;background:#F0EDDE}
+html body[data-responsive-page="capstone"] .cap-dashboard-caption{position:absolute;bottom:14px;left:16px;right:16px;width:fit-content;max-width:calc(100% - 32px);padding:6px 10px;border-radius:8px;background:#023048;color:#FFFFFF;font-size:10px;font-weight:700;box-shadow:0 3px 12px rgba(0,0,0,.22)}
+html body[data-responsive-page="capstone"] .cap-hero:after{display:none!important}
+@media(max-width:850px){html body[data-responsive-page="capstone"] .cap-hero-layout{grid-template-columns:1fr!important;gap:20px!important}html body[data-responsive-page="capstone"] .cap-hero-copy{max-width:700px!important}html body[data-responsive-page="capstone"] .cap-dashboard-preview{max-width:650px;transform:none}html body[data-responsive-page="capstone"] main#main-content>.cap-hero.dalp-themed-hero{padding:28px 0 35px!important}}
+@media(max-width:560px){html body[data-responsive-page="capstone"] .cap-hero>.wrap{width:calc(100% - 32px)!important}html body[data-responsive-page="capstone"] .cap-hero .cap-hero-copy h1{font-size:clamp(30px,8vw,42px)!important}html body[data-responsive-page="capstone"] .cap-dashboard-caption{font-size:9px;bottom:11px;left:11px}html body[data-responsive-page="capstone"] main#main-content>.cap-hero.dalp-themed-hero{padding:24px 0 28px!important}}
+
+/* Compact, side-by-side Capstone hero and performance improvements */
+html[data-theme] body[data-responsive-page="capstone"] main#main-content>.cap-hero.dalp-themed-hero{min-height:0!important;height:auto!important;padding:26px 0 30px!important;border-radius:0 0 20px 20px!important;background:linear-gradient(112deg,#023048,#0B0909)!important}
+html[data-theme] body[data-responsive-page="capstone"] .cap-hero .cap-hero-layout{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr)!important;align-items:center!important;gap:clamp(20px,3vw,44px)!important;max-width:1120px!important}
+html[data-theme] body[data-responsive-page="capstone"] .cap-hero .cap-hero-copy{max-width:590px!important}
+html[data-theme] body[data-responsive-page="capstone"] .cap-hero .cap-hero-copy h1{font-size:clamp(31px,3.3vw,48px)!important;line-height:1.08!important;margin:10px 0 12px!important;max-width:590px!important}
+html[data-theme] body[data-responsive-page="capstone"] .cap-hero .cap-hero-copy>p{font-size:clamp(13px,1.1vw,15px)!important;line-height:1.55!important;max-width:480px!important;color:#F0EDDE!important}
+html[data-theme] body[data-responsive-page="capstone"] .cap-hero .cap-dashboard-preview{width:100%!important;max-width:330px!important;justify-self:end!important;padding:5px!important;border-radius:12px!important;transform:none!important;box-shadow:0 8px 22px rgba(0,0,0,.18)!important}
+html[data-theme] body[data-responsive-page="capstone"] .cap-hero .cap-dashboard-preview img{width:100%!important;height:auto!important;aspect-ratio:1.68!important;object-fit:cover!important;border-radius:8px!important}
+html[data-theme] body[data-responsive-page="capstone"] .cap-dashboard-caption,html[data-theme] body[data-responsive-page="capstone"] .cap-hero:before,html[data-theme] body[data-responsive-page="capstone"] .cap-hero:after{display:none!important}
+html[data-theme] body[data-responsive-page="capstone"] .cap-rebuild-submission-tip{background:#023048!important;color:#FFFFFF!important;box-shadow:none!important}
+html[data-theme] body[data-responsive-page="capstone"] .cap-rebuild-submission-tip strong,html[data-theme] body[data-responsive-page="capstone"] .cap-rebuild-submission-tip p{color:#FFFFFF!important;opacity:1!important}
+html[data-theme] body[data-responsive-page="capstone"] .cap-hero,html[data-theme] body[data-responsive-page="capstone"] .cap-dashboard-preview,html[data-theme] body[data-responsive-page="capstone"] .cap-panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;animation:none!important;will-change:auto!important}
+@media(max-width:700px){html[data-theme] body[data-responsive-page="capstone"] .cap-hero .cap-hero-layout{grid-template-columns:1fr!important;gap:16px!important}html[data-theme] body[data-responsive-page="capstone"] .cap-hero .cap-dashboard-preview{justify-self:start!important;max-width:260px!important}html[data-theme] body[data-responsive-page="capstone"] main#main-content>.cap-hero.dalp-themed-hero{padding:22px 0 24px!important}}
+
+/* Capstone readability hotfix: both guidance surfaces use high-contrast light text. */
+html[data-theme] body[data-responsive-page="capstone"] .cap-hero .dalp-context-note {
+  background:#023048!important; color:#FFFFFF!important; border-left:3px solid #C58A69!important;
+  box-shadow:none!important; opacity:1!important; text-shadow:none!important;
+}
+html[data-theme] body[data-responsive-page="capstone"] #submissionSection .cap-rebuild-submission-tip {
+  background:#023048!important; color:#FFFFFF!important; border:1px solid #C58A69!important;
+}
+html[data-theme] body[data-responsive-page="capstone"] #submissionSection .cap-rebuild-submission-tip :is(strong,p,span) {
+  color:#FFFFFF!important; opacity:1!important; -webkit-text-fill-color:#FFFFFF!important;
+}

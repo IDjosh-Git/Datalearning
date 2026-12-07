@@ -1,0 +1,27 @@
+
+/* Learner dashboard and lesson actions share the same spacing and surface language. */
+.mld-resume {
+  gap: clamp(12px, 2vw, 24px) !important;
+  padding: clamp(16px, 3vw, 28px) !important;
+  border: 1px solid color-mix(in srgb, currentColor 12%, transparent) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 30px color-mix(in srgb, currentColor 5%, transparent) !important;
+}
+.mld-resume-intro { min-inline-size: 0; }
+.mld-resume p { overflow-wrap: anywhere; }
+.mld-resume .mld-btn { min-block-size: 44px; align-self: center; }
+.dl-lesson-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+  margin-top: .9rem;
+  padding-top: .9rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 13%, transparent);
+}
+.dl-lesson-next a { min-block-size: 44px; }
+@media (max-width: 600px) {
+  .mld-resume { flex-wrap: wrap !important; }
+  .mld-resume .mld-btn,
+  .dl-lesson-next a { width: 100%; justify-content: center; }
+}
