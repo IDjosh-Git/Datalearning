@@ -1,7 +1,7 @@
 /* Authentication is required for every DataLearning route other than sign-in and its minimal assets. */
 import { next } from '@vercel/functions';
 import { rewrite } from '@vercel/functions';
-import { restrictedKind,readServerToken,verifyAccount,verifyAdmin,PRIVATE_HEADERS,readRefreshCookie,tokenSecondsLeft } from './lib/server-auth.js';
+import { isPublicStyleBundle,restrictedKind,readServerToken,verifyAccount,verifyAdmin,PRIVATE_HEADERS,readRefreshCookie,tokenSecondsLeft } from './lib/server-auth.js';
 
 // Vercel invokes this at the edge before serving public and private static HTML and bundles.
 export const config = { matcher: ['/:path*'] };
@@ -37,7 +37,7 @@ export default async function middleware(request){
  }
  const kind=restrictedKind(url.pathname);
  if(kind==='deny')return fail(404,'Not found');
- if(kind==='public')return next({headers:{'Cache-Control':'no-store, max-age=0'}});
+ if(kind==='public')return next({headers:{'Cache-Control':isPublicStyleBundle(url.pathname)?'public, max-age=31536000, immutable':'no-store, max-age=0'}});
  const cookies=request.headers.get('cookie')||'';
  const token=readServerToken(cookies);
  const canRenew=!!readRefreshCookie(cookies) && (kind==='appPage'||kind==='adminPage');
