@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { cleanStylesheet } from './tools-clean-deployment-styles.mjs';
 
 // Combine only consecutive, ordinary first-party links. The output lives beside
 // the sources so relative CSS URLs keep resolving to the same assets.
@@ -12,11 +13,22 @@ export function bundlePageStyles(output) {
     const file = path.join(dir, entry.name);
     return entry.isDirectory() ? (entry.name === 'assets' || entry.name === 'downloads' ? [] : walk(file)) : [file];
   });
+  const guideCss = fs.readFileSync(path.join(output, 'public-course-guide.css'), 'utf8');
   let removedLinks = 0;
+  let duplicateRules = 0;
+  let duplicateBytes = 0;
+  const bundles = new Map();
   for (const file of walk(output).filter(name => name.endsWith('.html'))) {
     const relative = path.relative(output, file).split(path.sep).join('/');
     const page = new URL(relative, 'https://local.invalid/');
     let html = fs.readFileSync(file, 'utf8');
+    const guideLink = '<link rel="stylesheet" href="/public-course-guide.css">';
+    const inlineGuide = html.match(/<style id="public-critical-styles">([\s\S]*?)<\/style>/);
+    const externalGuide = html.match(/<link\b(?=[^>]*\bhref=["']\/public-course-guide\.css["'])(?=[^>]*\brel=["']stylesheet["'])[^>]*>/i);
+    if (inlineGuide?.[1] === guideCss && externalGuide) {
+      // The same sheet appeared twice. Keep its later position in the cascade.
+      html = html.replace(externalGuide[0], '').replace(inlineGuide[0], guideLink);
+    }
     if (relative.startsWith('courses/')) {
       html = html.replace('</head>', '<link rel="stylesheet" href="/assets/styles/learner-journey.css">\n</head>');
     }
@@ -28,9 +40,16 @@ export function bundlePageStyles(output) {
         if (run.length < 2) {
           outputTags.push(...run.map(item => item.tag));
         } else {
-          const css = run.map(item => item.css).join('\n');
-          const filename = 'route-' + createHash('sha256').update(css).digest('hex').slice(0, 16) + '.css';
-          fs.writeFileSync(path.join(output, 'assets/styles', filename), css);
+          const combined = run.map(item => item.css).join('\n');
+          let filename = bundles.get(combined);
+          if (!filename) {
+            const { css, duplicates } = cleanStylesheet(combined, file);
+            duplicateRules += duplicates;
+            duplicateBytes += Buffer.byteLength(combined) - Buffer.byteLength(css);
+            filename = 'route-' + createHash('sha256').update(css).digest('hex').slice(0, 16) + '.css';
+            fs.writeFileSync(path.join(output, 'assets/styles', filename), css);
+            bundles.set(combined, filename);
+          }
           outputTags.push('<link rel="stylesheet" href="/assets/styles/' + filename + '">');
           removedLinks += run.length - 1;
         }
@@ -54,5 +73,5 @@ export function bundlePageStyles(output) {
     });
     fs.writeFileSync(file, html);
   }
-  console.log('Consolidated ' + removedLinks + ' stylesheet links across the deployment.');
+  console.log(`Consolidated ${removedLinks} stylesheet links and removed ${duplicateRules} repeated bundle rules (${duplicateBytes} bytes).`);
 }

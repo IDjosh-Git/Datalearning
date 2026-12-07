@@ -72,6 +72,15 @@
       ]
     },
     {
+      "source": "/assets/styles/route-([a-f0-9]{16})\\.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
       "source": "/(auth|account|profile|admin|reviewer|progress|capstone|certificate|verify|practice).html",
       "headers": [
         {
