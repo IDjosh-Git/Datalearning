@@ -62,7 +62,7 @@ export function cleanDeploymentStyles(output) {
       removedBytes += Buffer.byteLength(source);
       continue;
     }
-    if (/^route-[a-f0-9]{16}\.css$/.test(name)) continue;
+    if (/^route-(?:public|app|admin)-[a-f0-9]{16}\.css$/.test(name)) continue;
     const result = cleanStylesheet(source, file);
     if (result.duplicates) fs.writeFileSync(file, result.css);
     duplicates += result.duplicates;

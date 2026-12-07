@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { cleanStylesheet } from './tools-clean-deployment-styles.mjs';
+import { restrictedKind } from './lib/server-auth.js';
 
 // Combine only consecutive, ordinary first-party links. The output lives beside
 // the sources so relative CSS URLs keep resolving to the same assets.
@@ -41,14 +42,16 @@ export function bundlePageStyles(output) {
           outputTags.push(...run.map(item => item.tag));
         } else {
           const combined = run.map(item => item.css).join('\n');
-          let filename = bundles.get(combined);
+          const scope = run[0].scope;
+          const key = scope + ':' + combined;
+          let filename = bundles.get(key);
           if (!filename) {
             const { css, duplicates } = cleanStylesheet(combined, file);
             duplicateRules += duplicates;
             duplicateBytes += Buffer.byteLength(combined) - Buffer.byteLength(css);
-            filename = 'route-' + createHash('sha256').update(css).digest('hex').slice(0, 16) + '.css';
+            filename = 'route-' + scope + '-' + createHash('sha256').update(css).digest('hex').slice(0, 16) + '.css';
             fs.writeFileSync(path.join(output, 'assets/styles', filename), css);
-            bundles.set(combined, filename);
+            bundles.set(key, filename);
           }
           outputTags.push('<link rel="stylesheet" href="/assets/styles/' + filename + '">');
           removedLinks += run.length - 1;
@@ -66,7 +69,10 @@ export function bundlePageStyles(output) {
         if (!fs.existsSync(source)) { flush(); outputTags.push(tag); continue; }
         const css = fs.readFileSync(source, 'utf8').replace(/^\uFEFF?@charset\s+"UTF-8";\s*/i, '').replace(/^@charset\s+"UTF-8";\s*/i, '');
         if (/@(?:import|namespace|charset)\b/i.test(css)) { flush(); outputTags.push(tag); continue; }
-        run.push({ tag, css });
+        const scope = { public: 'public', appAsset: 'app', adminAsset: 'admin' }[restrictedKind(url.pathname)];
+        if (!scope) { flush(); outputTags.push(tag); continue; }
+        if (run.length && run[0].scope !== scope) flush();
+        run.push({ tag, css, scope });
       }
       flush();
       return outputTags.join('\n') + '\n';

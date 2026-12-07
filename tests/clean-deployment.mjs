@@ -20,17 +20,31 @@ for(const file of ['index.html','account.html','courses/excel.html']){
 }
 
 const { createHash } = await import('node:crypto');
+const { restrictedKind } = await import('../lib/server-auth.js');
 const { cleanStylesheet } = await import('../tools-clean-deployment-styles.mjs');
 const rules = '.a{color:red}.b{color:green}.a{color:red}@media (width>600px){.a{color:red}}';
 const cleaned = cleanStylesheet(rules);
 assert.equal(cleaned.duplicates, 1);
 assert.equal(cleaned.css, '.b{color:green}.a{color:red}@media (width>600px){.a{color:red}}');
-for (const file of fs.readdirSync('dist/assets/styles').filter(name => /^route-[a-f0-9]{16}\.css$/.test(name))) {
+for (const file of fs.readdirSync('dist/assets/styles').filter(name => /^route-(public|app|admin)-[a-f0-9]{16}\.css$/.test(name))) {
  const digest = createHash('sha256').update(fs.readFileSync('dist/assets/styles/'+file)).digest('hex').slice(0,16);
- assert.equal(file, 'route-'+digest+'.css', 'immutable CSS name must match its final content');
+ const scope = file.split('-')[1];
+ assert.equal(file, 'route-'+scope+'-'+digest+'.css', 'CSS bundle name must match its final content');
+ assert.equal(restrictedKind('/assets/styles/'+file), { public:'public', app:'appAsset', admin:'adminAsset' }[scope]);
+
 }
 for (const file of ['public-pages/start-here.html','course-info/catalog.html','course-info/excel.html']) {
  const html = fs.readFileSync('dist/'+file,'utf8');
  assert.equal((html.match(/href="\/public-course-guide\.css"/g)||[]).length, 1);
  assert(!html.includes('id="public-critical-styles"'),file+' must not repeat the full guide stylesheet');
+}
+
+for (const file of ['public-pages/landing.html','public-pages/start-here.html','course-info/catalog.html','course-info/excel.html']) {
+ const html = fs.readFileSync('dist/'+file,'utf8');
+ for (const tag of html.matchAll(/<link\b[^>]*>/gi)) {
+  if (!/rel=["']stylesheet["']/i.test(tag[0])) continue;
+  const href = tag[0].match(/href=["']([^"']+)["']/i)?.[1];
+  const url = new URL(href, 'https://app.test/'+file);
+  if (url.origin === 'https://app.test') assert.equal(restrictedKind(url.pathname), 'public', file+' visitor stylesheet '+url.pathname);
+ }
 }
