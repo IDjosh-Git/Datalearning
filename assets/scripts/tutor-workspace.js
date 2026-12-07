@@ -10,6 +10,17 @@
     const closeButton=document.getElementById('tutorCloseSettings');
     if(!trigger || !drawer || !backdrop || !chat) return;
     const mobile=matchMedia('(max-width:900px)');
+    const viewport=window.visualViewport;
+    function updateComposerViewport(){
+      const keyboardOpen=mobile.matches && input===document.activeElement && viewport &&
+        window.innerHeight-viewport.height>100 && viewport.scale===1;
+      chat.classList.toggle('dl-tutor-keyboard',Boolean(keyboardOpen));
+      if(keyboardOpen)chat.style.setProperty('--dl-tutor-visible',viewport.height+'px');
+      else chat.style.removeProperty('--dl-tutor-visible');
+    }
+    viewport?.addEventListener('resize',updateComposerViewport,{passive:true});
+    input?.addEventListener('focus',updateComposerViewport);
+    input?.addEventListener('blur',updateComposerViewport);
     let opened=false;
     function sync(){
       const active=opened&&mobile.matches;

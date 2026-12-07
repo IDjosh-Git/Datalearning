@@ -4,7 +4,14 @@ const context = new URLSearchParams(location.search);
 const course = context.get('course')?.trim().slice(0, 100);
 const lesson = context.get('lesson')?.trim().slice(0, 160);
 const week = Number(context.get('week'));
-if(course && lesson && Number.isInteger(week) && week>=1 && week<=10 && input && !input.value) input.value = `I am studying ${course}, week ${week}: ${lesson}. Can you help me practise this lesson?`;
+if(course && lesson && Number.isInteger(week) && week>=1 && week<=10){
+ const contextLabel=document.getElementById('dlTutorLessonContext');
+ if(contextLabel){
+   contextLabel.textContent=`${course} · Week ${week} · ${lesson}`;
+   contextLabel.hidden=false;
+ }
+ if(input&&!input.value)input.value=`I am studying ${course}, week ${week}: ${lesson}. Can you help me practise this lesson?`;
+}
 const lessons=window.DALP_KNOWLEDGE||[], stop=new Set('what why how can could would should please explain give show tell help with about from into does work using use this that the are and for when where which between difference example formula query measure data analysis tutorial need want write create learn understand'.split(' '));
 const tokenize=s=>(String(s).toLowerCase().match(/[a-z][a-z0-9_]+|\b\d+\b/g)||[]).filter(t=>t.length>2&&!stop.has(t));
 const count=(()=>{try{return JSON.parse(window.DALP_STORAGE.getItem('dalp-tutor-stats')||'{}')}catch{return {}}})();let stats={completed:count.completed||{},answered:count.answered||0,correct:count.correct||0,streak:count.streak||0};
