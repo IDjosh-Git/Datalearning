@@ -16,7 +16,13 @@ assert.equal(values.aiPercent,'30%');assert.equal(values.pythonPercent,'20%');as
 assert.equal(values.dashUnitCount,5);assert.equal(values.dashHeroCompletion,'17%');assert.equal(values.dashHeroUnits,'5 of 30 enrolled learning weeks');assert.equal(values.dashCourseCount,3);
 assert.equal(bars.dashContinueLink.href,'courses/excel.html?week=1');
 assert.equal(values.dashContinueDetail,'Week 1');
+assert.equal(bars.dashContinueProgress.max,10);
+assert.equal(bars.dashContinueProgress.value,0);
+assert.equal(bars.dashContinueProgress.hidden,false);
+assert.equal(values.dashContinueProgressText,'0 of 10 weeks complete');
+assert(html.indexOf('class="mld-resume"')<html.indexOf('class="my-learning-tabs"'));
 context.enrolledSlugs.clear();vm.runInNewContext('renderProgress([])',context);
 assert.equal(bars.dashContinueLink.href,'/start-here');
+assert.equal(bars.dashContinueProgress.hidden,true);
 assert(!html.includes('localStorage'),'remove conflicting persistent progress snapshot');
 console.log('PASS dashboard counts enrolled courses only, Python and AI progress, duplicate resolution and invalid-week rejection');
