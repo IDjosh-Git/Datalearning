@@ -70,6 +70,7 @@
     <p class="mld-widget-caption" id="dashHeroUnits">Checking your 90 learning weeks</p>
   </aside>
 </section>
+<section class="mld-resume" aria-labelledby="dashContinueHeading"><div class="mld-resume-intro"><span class="mld-resume-icon"><svg class="dl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><div><span class="mld-overline">PICK UP WHERE YOU LEFT OFF</span><h2 id="dashContinueHeading">Continue learning</h2><p><strong id="dashContinueTitle">Introduction to Data</strong> <span class="mld-resume-divider" aria-hidden="true">·</span> <span id="dashContinueDetail">Your next lesson is ready</span></p><progress id="dashContinueProgress" aria-label="Current course progress" max="10" value="0" hidden></progress><small id="dashContinueProgressText"></small></div></div><a class="mld-btn mld-btn-primary" href="courses/introduction.html" id="dashContinueLink"><span id="dashContinueAction">Continue lesson</span> <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></section>
 <nav class="my-learning-tabs" aria-label="My Learning sections"><a href="#my-learning-overview">Overview</a><a href="#my-learning-courses">My Courses</a><a href="#my-learning-assessments">Assessments</a><a href="#certificates">Certificates</a><a href="#my-learning-activity">Learning Activity</a></nav>
 <section id="career-roadmap" class="dlc-panel" aria-labelledby="dlcRoadmapTitle"><p class="dlc-muted">YOUR CHOSEN CAREER PATH</p><h2 id="dlcRoadmapTitle">My career roadmap</h2><p id="dlcRoadmapIntro" role="status">Loading your career recommendations…</p><div id="dlcRoadmapContent"></div><div class="dlc-actions"><a class="dlc-link" href="career-setup.html">Change career goal</a><a class="dlc-link" href="career-path.html">Explore all specialist modules</a></div><p class="dlc-muted">Your course progress and certificates remain independent of your career selection. All nine Academy courses are available below.</p></section>
 <section class="mld-stat-grid" aria-label="Learning at a glance">
@@ -79,7 +80,6 @@
   <article class="mld-stat mld-stat-orange"><span class="mld-stat-icon"><svg class="dl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="m8.5 12-2 9 5.5-3 5.5 3-2-9"/></svg></span><span class="mld-stat-label">Certificates earned</span><strong id="dashCertificateCount">0</strong><small>Issued learning certificates</small></article>
 </section>
 <div class="mld-status mld-sync-banner" role="status" aria-live="polite"><span class="mld-status-icon"><svg class="dl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg></span><div><strong>Progress sync</strong><p id="accountSyncStatus">Checking your latest progress…</p></div><button id="accountSyncNow" class="mld-sync-action" type="button" aria-label="Sync learning progress from the cloud">Refresh progress <span aria-hidden="true">↻</span></button></div>
-<section class="mld-resume" aria-labelledby="dashContinueHeading"><div class="mld-resume-intro"><span class="mld-resume-icon"><svg class="dl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><div><span class="mld-overline">PICK UP WHERE YOU LEFT OFF</span><h2 id="dashContinueHeading">Continue learning</h2><p><strong id="dashContinueTitle">Introduction to Data</strong> <span aria-hidden="true">·</span> <span id="dashContinueDetail">Your next lesson is ready</span></p></div></div><a class="mld-btn mld-btn-primary" href="courses/introduction.html" id="dashContinueLink"><span id="dashContinueAction">Continue lesson</span> <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></section>
 <section aria-labelledby="course-progress-heading" id="my-learning-courses" class="progress-collection full mld-course-section">
  <div class="account-section-heading"><div><span class="mld-overline">MY COURSES</span><h2 id="course-progress-heading">My courses</h2><p>Keep your momentum going, one milestone at a time.</p></div><a href="index.html#zaDiscoverCards" class="mld-text-action">View course catalogue <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
  <div class="course-progress-grid"><article class="card progress-card" data-track="introduction">
@@ -222,7 +222,10 @@
    let resumeSlug=latestProgress.find(r=>enrolledSlugs.has(r.course_slug)&&(completedByCourse.get(r.course_slug)||0)<trackUnits[r.course_slug])?.course_slug;
    if(!resumeSlug)resumeSlug=[...enrolledSlugs].find(slug=>(completedByCourse.get(slug)||0)<trackUnits[slug])||[...enrolledSlugs][0];
    const continueLink=document.getElementById('dashContinueLink');
+   const courseProgress=document.getElementById('dashContinueProgress');
    if(!resumeSlug){
+     if(courseProgress)courseProgress.hidden=true;
+     updateText('dashContinueProgressText','');
      updateText('dashContinueHeading','Start learning');
      updateText('dashContinueTitle','Explore the beginner learning path');
      updateText('dashContinueDetail','Find your first course');
@@ -231,6 +234,12 @@
      return;
    }
    const complete=new Set(currentRows.filter(row=>row.course_slug===resumeSlug&&row.completed).map(row=>Number(row.week_no)));
+   if(courseProgress){
+     courseProgress.hidden=false;
+     courseProgress.max=trackUnits[resumeSlug];
+     courseProgress.value=complete.size;
+   }
+   updateText('dashContinueProgressText',`${complete.size} of ${trackUnits[resumeSlug]} weeks complete`);
    const week=Array.from({length:trackUnits[resumeSlug]},(_,i)=>i+1).find(w=>!complete.has(w));
    const title=globalThis.DALP_ACADEMY?.find(course=>course.slug===resumeSlug)?.weeks?.find(item=>item.week===week)?.title;
    updateText('dashContinueHeading',week?'Continue learning':'Review your learning');

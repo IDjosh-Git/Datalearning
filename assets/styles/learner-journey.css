@@ -25,3 +25,74 @@
   .mld-resume .mld-btn,
   .dl-lesson-next a { width: 100%; justify-content: center; }
 }
+
+/* Shared density for the core private learning journey. */
+:where(.mld-container, .za-course-main, #practiceDetail, .tutor-chat, .ac-roster-panel) {
+  --dl-journey-gap: clamp(.75rem, 2vw, 1.4rem);
+  --dl-journey-border: color-mix(in srgb, currentColor 14%, transparent);
+}
+.mld-resume #dashContinueProgress {
+  display: block;
+  width: min(14rem, 100%);
+  height: .45rem;
+  margin-block: .55rem .25rem;
+  accent-color: var(--primary, currentColor);
+}
+.mld-resume #dashContinueProgress[hidden],
+.dl-tutor-context[hidden] { display: none !important; }
+.mld-resume #dashContinueProgressText { display: block; font-size: .8rem; }
+.mld-resume .mld-resume-intro { flex: 1 1 14rem; }
+.mld-container .mld-stat-grid { gap: var(--dl-journey-gap) !important; }
+.mld-container .mld-stat { padding: clamp(.65rem, 1.5vw, 1rem) !important; min-height: 0 !important; }
+.mld-container .course-progress-grid { gap: var(--dl-journey-gap) !important; }
+.mld-container .course-progress-grid .progress-card { border-color: var(--dl-journey-border) !important; }
+.za-course-main .za-course-toolbar { margin-block-end: var(--dl-journey-gap); }
+.za-course-main #zaLessonBody :is(.za-lesson-block > p, .za-lesson-block > ul, .za-lesson-block > ol) { max-inline-size: 70ch; }
+.za-course-main #zaAsideOpen { min-block-size: 44px; }
+.za-course-main #zaLessonActions { gap: .65rem; }
+.za-course-main #zaLessonActions :is(button,a) { min-block-size: 44px; }
+body[data-responsive-page="practice"] #practiceDetail .arena-brief-header { border-color: var(--dl-journey-border); }
+html[data-theme] body[data-responsive-page="practice"] main #practiceDetail .ide-content {
+  gap: var(--dl-journey-gap) !important;
+  align-items: start;
+}
+html[data-theme] body[data-responsive-page="practice"] main #practiceDetail :is(.ide-primary,.ide-secondary) {
+  min-inline-size: 0;
+  border-color: var(--dl-journey-border) !important;
+}
+body[data-responsive-page="practice"] #practiceDetail :is(.ide-results-tabs,.ide-grid-scroll) {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+.tutor-chat .dl-tutor-context {
+  margin: .4rem .7rem;
+  padding: .45rem .65rem;
+  border-inline-start: 2px solid currentColor;
+  font-size: .78rem;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  html[data-theme] body .tutor-chat.dl-tutor-keyboard #chatMessages {
+    min-block-size: 0 !important;
+    max-block-size: max(72px, calc(var(--dl-tutor-visible) - 240px)) !important;
+    height: auto !important;
+  }
+  .tutor-chat #chatForm { padding-block-end: max(.45rem, env(safe-area-inset-bottom)); }
+}
+body[data-responsive-page="admin"] .ac-roster-panel .ac-roster-filters {
+  gap: .65rem var(--dl-journey-gap);
+  align-items: end;
+}
+body[data-responsive-page="admin"] .ac-roster-panel .ac-roster-filters :is(input,select) {
+  min-width: 0;
+  min-block-size: 42px;
+}
+body[data-responsive-page="admin"] .ac-roster-panel .dalp-admin-table :is(th,td) {
+  padding-block: .65rem !important;
+  border-block-end-color: var(--dl-journey-border) !important;
+  vertical-align: middle;
+}
+body[data-responsive-page="admin"] .ac-roster-panel .dalp-admin-table-wrap {
+  max-inline-size: 100%;
+  scrollbar-width: thin;
+}
