@@ -5,8 +5,12 @@
   "buildCommand": "npm run build",
   "cleanUrls": false,
   "functions": {
-    "api/assessment-grade.js": { "maxDuration": 60 },
-    "api/assessment-test.js": { "maxDuration": 45 }
+    "api/assessment-grade.js": {
+      "maxDuration": 60
+    },
+    "api/assessment-test.js": {
+      "maxDuration": 45
+    }
   },
   "headers": [
     {
@@ -117,6 +121,19 @@
         {
           "key": "Service-Worker-Allowed",
           "value": "/"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
         }
       ]
     }

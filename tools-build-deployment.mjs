@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { preparePwa } from './tools-prepare-pwa.mjs';
 import path from 'node:path';
 import { bundlePageStyles } from './tools-bundle-page-styles.mjs';
 import { cleanDeploymentStyles } from './tools-clean-deployment-styles.mjs';
@@ -13,7 +14,8 @@ for(const dir of ['assets','courses','downloads','course-info','public-pages'])f
 // Retire legacy standalone extension pages; the nine canonical course pages own these journeys.
 for(const old of ['ai-extension.html','python-extension.html'])fs.rmSync(path.join(output,'courses',old),{force:true});
 for(const file of ['assets/scripts/progress-admin.js','assets/styles/progress.css'])fs.rmSync(path.join(output,file));
-for(const file of ['favicon.ico','public-course-guide.css','service-worker.js'])fs.copyFileSync(path.join(root,file),path.join(output,file));
+for(const file of ['favicon.ico','public-course-guide.css','service-worker.js','manifest.webmanifest'])fs.copyFileSync(path.join(root,file),path.join(output,file));
 bundlePageStyles(output);
 cleanDeploymentStyles(output);
+await preparePwa(output);
 console.log('Built clean static deployment: duplicate catalogue and progress pages, source, tests, database scripts and release reports excluded.');
