@@ -1,0 +1,12 @@
+
+/* Published typography takes precedence on textual UI, while code, maths and icons retain their own typefaces. */
+html[data-brand-ready] body,
+html[data-brand-ready] body :is(main,header,footer,nav,aside,article,section,button,input,select,textarea,p,label,li,dt,dd,th,td,a,summary,small,strong,blockquote):not(:is(pre *,code *,kbd *,samp *,.monaco-editor *,.cm-editor *,.ace_editor *,.arena-editor textarea,.sql-editor-textarea,[class*="icon-font"],[class*="material-icons"],[class*="material-symbols"],.katex *,.mathjax *)){
+ font-family:var(--dl-font-body)!important;
+}
+html[data-brand-ready] body :is(h1,h2,h3,h4,h5,h6):not(:is(pre *,code *,.monaco-editor *,.cm-editor *,.ace_editor *,.katex *)){
+ font-family:var(--dl-font-heading)!important;
+}
+html[data-brand-ready] body :is(pre,code,kbd,samp,.arena-editor textarea,.sql-editor-textarea):not(.katex *){font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important}
+html[data-brand-ready] body #brandSettings #brandPreview :is(p,span){font-family:var(--brand-preview-font)!important}
+html[data-brand-ready] body #brandSettings #brandPreview .brand-preview-example strong{font-family:var(--brand-preview-heading)!important}

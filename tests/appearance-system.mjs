@@ -20,5 +20,11 @@ assert(!brand.resolve({...b,settings:{mode:'system'}},false).dark);
 assert.equal(brand.resolve({...b,settings:{radius:'rounded',width:'wide'}},false).values['--dl-layout-width'],'1600px');
 const luminance=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((s,c,i)=>s+c*[.2126,.7152,.0722][i],0);
 for(const theme of [light,dark])for(const [fg,bg] of [['--dl-text','--dl-brand-background'],['--dl-card-text','--dl-card-bg'],['--dl-action-text','--dl-action-bg'],['--dl-nav-active-text','--dl-nav-active-bg']]){const a=luminance(theme.values[fg]),b=luminance(theme.values[bg]);assert((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,fg);}
-const api=fs.readFileSync('api/branding.js','utf8');assert(api.includes('adminAccess(req)')&&api.includes('expectedVersion')&&api.includes('restoreVersion'));
+const api=fs.readFileSync('api/branding.js','utf8');assert(api.includes('adminAccess(req)')&&api.includes('expectedVersion')&&!api.includes('/rest/v1/app_branding_history'));assert(api.includes('Theme history has been retired'));
+const html=fs.readFileSync('admin.html','utf8');assert(!html.includes('id="brand-history"'));
+const adminJs=fs.readFileSync('assets/scripts/admin-brand-settings.js','utf8');const presetMatch=adminJs.match(/const presets=(\{[^\n]+\});/);const presets=JSON.parse(presetMatch[1]);assert.equal(Object.keys(presets).length,32);
+for(const [key,p] of Object.entries(presets)){for(const [a,b] of [[p.primary,'#FFFFFF'],[p.secondary,'#FFFFFF'],[p.background,p.secondary]]){const x=luminance(a),y=luminance(b);assert((Math.max(x,y)+.05)/(Math.min(x,y)+.05)>=4.5,key+' contrast')}assert(html.includes('data-theme-preset="'+key+'"'))}
+for(const key of ["dm","jakarta","inter","manrope","outfit","sora","space","source","work","lora","system"]){assert(validateAppearance({font:key,heading:key}));assert.notEqual(brand.resolve({...b,settings:{font:key,heading:key}}).values['--dl-font-body'],'');assert(html.includes('value="'+key+'"'))}
+for(const name of ['inter','manrope','outfit','sora','space-grotesk','source-sans-3','work-sans','lora']){assert(fs.existsSync('assets/fonts/'+name+'-latin-wght-normal.woff2'));assert(fs.existsSync('assets/fonts/'+name+'-OFL.txt'))}
+assert(fs.readFileSync('database/SINGLE_PUBLISHED_APPEARANCE_MIGRATION.sql','utf8').includes('DROP TABLE IF EXISTS public.app_branding_history'));
 console.log('PASS appearance enums, CSS token compiler, light/dark/system palettes, contrast, layout and secure history wiring');

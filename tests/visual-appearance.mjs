@@ -85,6 +85,14 @@ try{
    }
    if(name==='appearance'){
     const studio=page.locator('#brandSettings');await studio.waitFor({state:'visible'});
+    assert.equal(await studio.locator('[data-theme-preset]').count(),32);
+    assert.equal(await studio.locator('#brand-history').count(),0);
+    const gap=await studio.locator('.studio-hero').evaluate(el=>el.getBoundingClientRect().top-el.closest('#brandSettings').getBoundingClientRect().top);assert(gap>=18,'appearance hero clearance');
+    const swatch=await studio.locator('#brand-primary').evaluate(el=>({w:el.clientWidth,h:el.clientHeight}));assert(swatch.w>=70&&swatch.h>=60,'full size swatch');
+    await studio.locator('#brand-setting-font').selectOption('inter');await studio.locator('#brand-setting-heading').selectOption('lora');
+    await page.evaluate(async()=>{await document.fonts.load('400 16px "Inter Variable"');await document.fonts.load('600 16px "Lora Variable"')});
+    const font=await studio.locator('#brandPreviewCopy').evaluate(el=>getComputedStyle(el).fontFamily);assert(font.includes('Inter Variable'),'draft body font');
+    const heading=await studio.locator('#brandPreviewTitle').evaluate(el=>getComputedStyle(el).fontFamily);assert(heading.includes('Lora Variable'),'draft heading font');
     await studio.locator('[data-brand-device=mobile]').click();assert.equal(await studio.locator('#brandPreviewFrame').getAttribute('data-device'),'mobile');
     const original=await studio.locator('#brandAppIcon').getAttribute('src');const currentBackground=await studio.locator('#brand-background').inputValue();await studio.locator('#brand-background').fill(currentBackground.toUpperCase()==='#F0EDDE'?'#F8FAFC':'#F0EDDE');await studio.locator('#brand-background').dispatchEvent('input');
     assert.notEqual(await studio.locator('#brandAppIcon').getAttribute('src'),original,'draft icon follows background');

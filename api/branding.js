@@ -10,11 +10,6 @@ const key=()=>process.env.SUPABASE_SERVICE_ROLE_KEY;
 const db=async(method,body,query='')=>{const k=key();if(!k)throw Error('Branding database is not configured');const r=await fetch(AUTH_URL+'/rest/v1/app_branding?id=eq.1'+(method==='GET'?'&select=*':'')+query,{method,headers:{apikey:k,Authorization:'Bearer '+k,'Content-Type':'application/json',Prefer:'return=representation'},body:body?JSON.stringify(body):undefined,cache:'no-store',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('Branding database unavailable ('+r.status+')');return r.json()};
 const clean=x=>({name:x.name,primary:x.primary,secondary:x.secondary,accent:x.accent,background:x.background,logo:x.logo||null,version:x.version||0,settings:normalizeAppearance(x.settings)});
 const originOk=req=>{try{const u=new URL(req.headers.origin);return u.host===req.headers.host&&(u.protocol==='https:'||u.hostname==='localhost'||u.hostname==='127.0.0.1')}catch{return false}};
-async function history(query){
- const k=key();if(!k)throw Error('Branding database is not configured');
- const r=await fetch(AUTH_URL+'/rest/v1/app_branding_history?'+query,{headers:{apikey:k,Authorization:'Bearer '+k},cache:'no-store',signal:AbortSignal.timeout(8000)});
- if(!r.ok)throw Error('Theme history unavailable');return r.json();
-}
 async function adminAccess(req){
  const token=readServerToken(req.headers.cookie||'');const auth=await verifyAccount(token);
  if(!auth.ok)return {ok:false,status:auth.status||401,error:'Sign in required'};
@@ -30,11 +25,7 @@ export default async function handler(req,res){
   const size=Number(params.get('icon'));if(![32,180,192,512].includes(size))return reply(res,400,{error:'Unsupported icon size'});
   try{const png=await iconPng(b,size,params.get('maskable')==='1');res.statusCode=200;res.setHeader('Content-Type','image/png');return res.end(png)}catch{return reply(res,503,{error:'Icon unavailable'})}
  }
- if(req.method==='GET'&&params.get('history')==='1'){
-  const auth=await adminAccess(req);if(!auth.ok)return reply(res,auth.status,{error:auth.error});
-  try{return reply(res,200,{versions:await history('select=version,name,published_at&order=version.desc&limit=50')})}
-  catch{return reply(res,503,{error:'Theme history unavailable'})}
- }
+ if(req.method==='GET'&&params.get('history')==='1')return reply(res,410,{error:'Theme history has been retired; only the published theme is stored'});
  if(req.method==='GET'){
   try{const rows=await db('GET');return reply(res,200,{...DEFAULT,...(rows[0]?clean(rows[0]):{}),configured:true})}
   catch{return reply(res,503,{error:'Published branding is temporarily unavailable',defaults:DEFAULT})}
@@ -46,10 +37,7 @@ export default async function handler(req,res){
  const expected=data.expectedVersion;
  if(expected!==undefined&&(!Number.isSafeInteger(expected)||expected<0))return reply(res,400,{error:'Invalid expected version'});
  const filter=expected===undefined?'':'&version=eq.'+expected;
- if(data.restoreVersion!==undefined){
-  if(!Number.isSafeInteger(data.restoreVersion)||data.restoreVersion<0)return reply(res,400,{error:'Invalid history version'});
-  try{const rows=await history('select=snapshot&version=eq.'+data.restoreVersion+'&limit=1');if(!rows.length)return reply(res,404,{error:'Theme version not found'});data=rows[0].snapshot;}catch{return reply(res,503,{error:'Theme history unavailable'})}
- }
+ if(data.restoreVersion!==undefined)return reply(res,410,{error:'Theme history has been retired'});
  if(data.reset===true){try{const rows=await db('PATCH',{...DEFAULT,version:Date.now()},filter);if(!rows.length)return reply(res,409,{error:'Another administrator published a new version. Reload before publishing.'});return reply(res,200,clean(rows[0]))}catch{return reply(res,503,{error:'Unable to save branding; check database setup'})}}
  if(data.settings!==undefined&&!validateAppearance(data.settings))return reply(res,400,{error:'Invalid appearance settings'});
  const name=String(data.name||'').trim();if(name.length<2||name.length>48||/[<>\x00-\x1f]/.test(name))return reply(res,400,{error:'Name must contain 2–48 safe characters'});

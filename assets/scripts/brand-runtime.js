@@ -1,7 +1,7 @@
 /* DataLearning published design system. A single resolver owns light, dark and system palettes. */
 (()=>{'use strict';
  const fallback={name:'DataLearning',primary:'#123B4A',secondary:'#183047',accent:'#B66B42',background:'#F8FAFC',logo:null,version:0,settings:{"mode":"light","font":"dm","heading":"jakarta","scale":"standard","density":"comfortable","width":"standard","radius":"soft","navigation":"solid"}};
- const options={"mode":["light","dark","system"],"font":["dm","jakarta","system"],"heading":["jakarta","dm","system"],"scale":["small","standard","large"],"density":["compact","comfortable","spacious"],"width":["narrow","standard","wide"],"radius":["square","soft","rounded"],"navigation":["solid","gradient"]};
+ const options={"mode":["light","dark","system"],"font":["dm","jakarta","inter","manrope","outfit","sora","space","source","work","lora","system"],"heading":["jakarta","dm","inter","manrope","outfit","sora","space","source","work","lora","system"],"scale":["small","standard","large"],"density":["compact","comfortable","spacious"],"width":["narrow","standard","wide"],"radius":["square","soft","rounded"],"navigation":["solid","gradient"]};
  const normalize=input=>Object.fromEntries(Object.entries(options).map(([key,allowed])=>[key,allowed.includes(input?.[key])?input[key]:fallback.settings[key]]));
  const root=document.documentElement,media=window.matchMedia?.('(prefers-color-scheme: dark)');
  root.dataset.brandPending='';
@@ -19,7 +19,7 @@
  }
  const blendHex=(foreground,background,amount)=>{const f=[1,3,5].map(i=>parseInt(foreground.slice(i,i+2),16)),b=[1,3,5].map(i=>parseInt(background.slice(i,i+2),16));return'#'+f.map((c,i)=>Math.round(c*amount+b[i]*(1-amount)).toString(16).padStart(2,'0')).join('').toUpperCase()};
  const readableMuted=(background,foreground)=>{let low=0,high=.82,best=foreground;for(let i=0;i<20;i++){const mid=(low+high)/2,candidate=blendHex(foreground,background,mid);if(contrast(candidate,background)>=4.5){best=candidate;low=mid}else high=mid}return best};
- const fonts={dm:'"DM Sans", system-ui, sans-serif',jakarta:'"Plus Jakarta Sans", system-ui, sans-serif',system:'system-ui, sans-serif'};
+ const fonts={"dm":"\"DM Sans\", system-ui, sans-serif","jakarta":"\"Plus Jakarta Sans\", system-ui, sans-serif","inter":"\"Inter Variable\", system-ui, sans-serif","manrope":"\"Manrope Variable\", system-ui, sans-serif","outfit":"\"Outfit Variable\", system-ui, sans-serif","sora":"\"Sora Variable\", system-ui, sans-serif","space":"\"Space Grotesk Variable\", system-ui, sans-serif","source":"\"Source Sans 3 Variable\", system-ui, sans-serif","work":"\"Work Sans Variable\", system-ui, sans-serif","lora":"\"Lora Variable\", Georgia, serif","system":"system-ui, sans-serif"};
  function resolve(input,systemDark=Boolean(media?.matches)){
   const b={...fallback,...input,settings:normalize(input?.settings)};
   for(const key of ['primary','secondary','accent','background'])if(!validHex(b[key]))b[key]=fallback[key];
@@ -30,7 +30,7 @@
   const pageText=bestReadable(canvas,dark?'#FFFFFF':b.secondary),surfaceText=bestReadable(surface,pageText),muted=readableMuted(canvas,pageText),surfaceMuted=readableMuted(surface,surfaceText);
   const line=blendHex(pageText,canvas,dark?.27:.16),navActive=dark?blendHex('#FFFFFF',b.secondary,.22):blendHex('#FFFFFF',b.secondary,.94),navText=bestReadable(b.secondary,'#FFFFFF'),navActiveText=bestReadable(navActive,navText);
   const actionCandidate=dark?blendHex(b.primary,'#FFFFFF',.82):b.primary;const action=contrast(actionCandidate,'#FFFFFF')>=4.5?actionCandidate:b.primary,actionText='#FFFFFF';
-  const link=contrast(b.accent,canvas)>=4.5?b.accent:dark?blendHex('#FFFFFF',b.accent,.70):b.primary;
+  const linkCandidates=[b.accent,dark?blendHex('#FFFFFF',b.accent,.70):b.primary,pageText];const link=linkCandidates.find(c=>contrast(c,canvas)>=4.5)||pageText;
   const danger=dark?blendHex('#FFFFFF','#B42318',.66):'#B42318';
   const success=dark?blendHex('#FFFFFF',b.primary,.72):b.primary;
   const heroMuted=readableMuted(b.secondary,navText);
@@ -66,7 +66,7 @@
   const src=logoFor(b);
   document.querySelectorAll('img[src*="da-logo"],img[data-brand-logo],img[data-academy-logo],img[data-footer-logo],.dlp-brand img,.dlu-brand img,.ac-brand img').forEach(el=>{if(['brandPreviewLogo','brandAppIcon'].includes(el.id))return;el.dataset.brandLogo='';if(el.getAttribute('src')!==src)el.src=src;el.alt=name+' logo'});
   document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(el=>{const size=el.rel==='apple-touch-icon'?180:32;const href='/api/branding?icon='+size+'&v='+encodeURIComponent(b.version||0);if(el.getAttribute('href')!==href)el.href=href;el.type='image/png'});
-  let link=document.getElementById('dl-published-appearance');if(!link){link=document.createElement('link');link.id='dl-published-appearance';link.rel='stylesheet';link.href='/assets/styles/brand-runtime.css?v=unified-premium-3-scrollbars';}(document.body||document.head).append(link);
+  let link=document.getElementById('dl-published-appearance');if(!link){link=document.createElement('link');link.id='dl-published-appearance';link.rel='stylesheet';link.href='/assets/styles/brand-runtime.css?v=premium-single-theme-fonts';}(document.body||document.head).append(link);
   const art=document.querySelector('#dlxPageLoader .dlx-loader-art');if(art){art.classList.add('has-brand-logo');let img=art.querySelector('.dlx-loader-brand-logo');if(!img){img=document.createElement('img');img.className='dlx-loader-brand-logo';img.decoding='async';art.append(img)}img.src=src;img.alt=name+' logo'}
   window.dispatchEvent(new CustomEvent('datalearning:brand',{detail:{...b}}));
  }
