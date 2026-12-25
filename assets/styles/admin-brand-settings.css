@@ -74,3 +74,51 @@ body[data-admin-view="appearance"] .dalp-admin-main{min-width:0}
 #brandSettings .brand-preview-example :is(strong,p){color:var(--brand-preview-text,var(--brand-preview-secondary))!important;-webkit-text-fill-color:var(--brand-preview-text,var(--brand-preview-secondary))!important;font-size:calc(.92rem * var(--brand-preview-scale,1))}
 #brandSettings .brand-preview-example strong{font-family:var(--brand-preview-heading,var(--dl-font-heading))!important}
 #brandSettings .brand-chip{background:var(--brand-preview-action,var(--brand-preview-primary))!important;color:var(--brand-preview-action-text,var(--dl-action-text))!important}
+
+/* Studio 3 — deliberate information hierarchy, responsive editing and private live preview. */
+html[data-brand-ready] body #brandSettings[data-active]{max-width:var(--dl-layout-width)!important;width:100%!important;box-sizing:border-box!important;margin:0 auto 24px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:var(--dl-text)!important}
+html[data-brand-ready] body #brandSettings .studio-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding:clamp(22px,4vw,40px);background:var(--dl-nav-background)!important;color:var(--dl-nav-text)!important;border-radius:var(--dl-radius-card);border:1px solid var(--dl-nav-border)}
+html[data-brand-ready] body #brandSettings .studio-hero h1{margin:8px 0!important;letter-spacing:-.045em;line-height:1.1;color:var(--dl-nav-text)!important;-webkit-text-fill-color:var(--dl-nav-text)!important;font-size:clamp(1.65rem,4vw,2.6rem)!important}
+html[data-brand-ready] body #brandSettings .studio-hero p{color:var(--dl-nav-text)!important;-webkit-text-fill-color:var(--dl-nav-text)!important;opacity:.84;margin:0;max-width:58ch;font-size:.94rem}
+#brandSettings .studio-overline{font-size:.7rem;letter-spacing:.12em;font-weight:800;color:var(--dl-nav-text)}
+#brandSettings .studio-publish-state{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;min-width:140px;padding:12px 16px;border:1px solid var(--dl-nav-border);border-radius:var(--dl-radius-control);background:color-mix(in srgb,var(--dl-nav-text) 9%,transparent)}
+#brandSettings .studio-publish-state :is(strong,small){color:var(--dl-nav-text)!important;-webkit-text-fill-color:var(--dl-nav-text)!important}
+#brandSettings .studio-publish-state small{grid-column:2;opacity:.8;font-size:.72rem}
+#brandSettings .studio-state-dot{width:9px;height:9px;border-radius:50%;background:var(--dl-nav-text)}
+#brandSettings .studio-publish-state[data-dirty=true] .studio-state-dot{background:var(--dl-brand-accent)}
+html[data-brand-ready] body #brandSettingsForm{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:18px!important;margin-top:20px;align-items:start}
+#brandSettings .studio-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.85fr);align-items:start;gap:18px;min-width:0}
+#brandSettings .appearance-controls{display:grid;gap:18px!important;min-width:0}
+html[data-brand-ready] body #brandSettings .studio-card{display:grid;align-content:start;gap:16px;min-width:0;padding:clamp(16px,2.4vw,24px)!important;background:var(--dl-card-bg)!important;color:var(--dl-card-text)!important;border:1px solid var(--dl-card-border)!important;border-radius:var(--dl-radius-card)!important;box-shadow:0 5px 20px color-mix(in srgb,var(--dl-brand-secondary) 6%,transparent)}
+#brandSettings .studio-card-heading{display:flex;align-items:flex-start;gap:12px;border-bottom:1px solid var(--dl-card-border);padding-bottom:14px}
+#brandSettings .studio-step{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;font-size:.8rem;font-weight:800;background:var(--dl-soft);color:var(--dl-link)}
+html[data-brand-ready] body #brandSettings .studio-card h2{color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important;font-size:1.13rem!important;line-height:1.25;margin:0!important;letter-spacing:-.025em}
+html[data-brand-ready] body #brandSettings .studio-card p:not(#brandContrastStatus){font-size:.83rem;line-height:1.5;color:var(--dl-surface-muted)!important;-webkit-text-fill-color:var(--dl-surface-muted)!important;margin:4px 0 0!important}
+html[data-brand-ready] body #brandSettings .studio-card label{display:grid;gap:7px;font-size:.82rem;font-weight:700;color:var(--dl-card-text)!important;min-width:0}
+html[data-brand-ready] body #brandSettings .studio-card .brand-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+html[data-brand-ready] body #brandSettings .studio-card .brand-fields label{padding:0!important;border:0!important;background:transparent!important;border-radius:0!important}
+html[data-brand-ready] body #brandSettings .studio-card :is(input,select){min-height:46px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;background:var(--dl-brand-background)!important;color:var(--dl-text)!important;border:1px solid var(--dl-card-border)!important;border-radius:var(--dl-radius-control)!important;font-size:.86rem!important}
+#brandSettings .studio-swatch{display:flex;align-items:center;gap:9px;padding:7px;border:1px solid var(--dl-card-border);border-radius:var(--dl-radius-control);background:var(--dl-brand-background);min-width:0}
+html[data-brand-ready] body #brandSettings .studio-swatch input[type=color]{flex:none!important;width:42px!important;height:38px!important;min-height:38px!important;padding:2px!important;cursor:pointer}
+#brandSettings .studio-swatch output{font:600 .75rem ui-monospace,monospace;color:var(--dl-text);white-space:nowrap}
+#brandSettings .studio-logo-row{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:14px}
+#brandSettings .studio-app-icon{width:72px;height:72px;display:grid;place-items:center;border:1px solid var(--dl-card-border);border-radius:18px;overflow:hidden;box-shadow:0 5px 14px color-mix(in srgb,var(--dl-brand-secondary) 12%,transparent)}
+#brandSettings .studio-app-icon img{width:100%;height:100%;object-fit:contain}
+#brandSettings .studio-logo-row button{margin-top:8px;padding:8px 12px;min-height:38px}
+#brandSettings .studio-upload small{font-weight:400;color:var(--dl-surface-muted)}
+#brandSettings .studio-upload input[type=file]{min-height:52px!important;padding:9px!important}
+#brandSettings .appearance-preview{position:sticky;top:82px}
+#brandSettings #brandPreview{min-height:260px!important}
+#brandSettings #brandPreview .brand-preview-nav{gap:8px!important}
+#brandSettings #brandPreview .brand-preview-nav img{background:var(--brand-preview-background)!important;border-radius:9px!important}
+#brandSettings .studio-accessibility{border:1px solid var(--dl-card-border);border-radius:var(--dl-radius-control);padding:12px;background:var(--dl-brand-background)}
+#brandSettings .studio-accessibility strong{color:var(--dl-text)}
+#brandSettings .studio-hint{padding:10px 12px;border-inline-start:3px solid var(--dl-brand-accent);background:var(--dl-soft);border-radius:0 8px 8px 0}
+html[data-brand-ready] body #brandSettings .studio-publish-bar{display:grid;gap:12px;position:sticky;bottom:0;z-index:10;padding:14px;border:1px solid var(--dl-card-border);background:var(--dl-card-bg)!important;border-radius:var(--dl-radius-card);box-shadow:0 -5px 22px color-mix(in srgb,var(--dl-brand-secondary) 9%,transparent)}
+#brandSettings .studio-publish-bar .brand-actions{justify-content:flex-end}
+#brandSettings .studio-publish-bar button[type=submit]{background:var(--dl-action-bg)!important;color:var(--dl-action-text)!important;-webkit-text-fill-color:var(--dl-action-text)!important}
+#brandSettings #brandSettingsMessage{margin:0!important;min-height:0!important;background:var(--dl-brand-background)!important;color:var(--dl-text)!important;font-size:.82rem!important}
+#brandSettings #brandSettingsMessage[data-state=error]{color:var(--dl-danger)!important}
+@media(max-width:1050px){#brandSettings .studio-layout{grid-template-columns:minmax(0,1fr)}#brandSettings .appearance-preview{position:static}}
+@media(max-width:600px){html[data-brand-ready] body #brandSettings .studio-hero{padding:20px!important;gap:14px!important}#brandSettings .studio-publish-state{width:100%;box-sizing:border-box}#brandSettings .studio-card .brand-fields{gap:10px!important}#brandSettings .studio-swatch{gap:5px;padding:5px}html[data-brand-ready] body #brandSettings .studio-swatch input[type=color]{width:34px!important}#brandSettings .studio-publish-bar{position:static!important}#brandSettings .studio-publish-bar .brand-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}#brandSettings .studio-publish-bar button[type=submit]{grid-column:1/-1}#brandSettings .studio-card .brand-actions{grid-template-columns:1fr!important}}
+@media(max-width:350px){html[data-brand-ready] body #brandSettings .studio-card .brand-fields{grid-template-columns:1fr!important}}

@@ -13,7 +13,7 @@
  function preview(){
   const b={...getDraft(),settings:getSettings()},panel=get('brandPreview'),name=b.name.trim();
   get('brandPreviewName').textContent=name||'DataLearning';
-  get('brandPreviewLogo').src=draftLogo||'/assets/icons/da-logo.svg?v=unified-brand-1';
+  const logo=window.DataLearningBrand?.logoFor({...b,logo:draftLogo})||draftLogo||'/assets/icons/da-logo.svg';get('brandPreviewLogo').src=logo;get('brandAppIcon').src=logo;get('brandAppIcon').parentElement.style.backgroundColor=b.background;for(const key of ['primary','secondary','accent','background'])get('brand-hex-'+key).textContent=b[key].toUpperCase();
   for(const k of ['primary','secondary','accent','background'])panel.style.setProperty('--brand-preview-'+k,b[k]);
   const resolved=window.DataLearningBrand?.resolve(b);
   if(resolved){const v=resolved.values;panel.dataset.previewMode=resolved.dark?'dark':'light';panel.style.setProperty('--brand-preview-background',v['--dl-brand-background']);panel.style.setProperty('--brand-preview-card',v['--dl-card-bg']);panel.style.setProperty('--brand-preview-text',v['--dl-card-text']);panel.style.setProperty('--brand-preview-font',v['--dl-font-body']);panel.style.setProperty('--brand-preview-heading',v['--dl-font-heading']);panel.style.setProperty('--brand-preview-radius',v['--dl-radius-card']);panel.style.setProperty('--brand-preview-gap',v['--dl-space-unit']);panel.style.setProperty('--brand-preview-nav-bg',v['--dl-nav-background']);panel.style.setProperty('--brand-preview-action',v['--dl-action-bg']);panel.style.setProperty('--brand-preview-action-text',v['--dl-action-text']);panel.style.setProperty('--brand-preview-scale',v['--dl-font-scale']);}
@@ -23,6 +23,10 @@
   const pairs=[['Primary / white',ratio(b.primary,'#FFFFFF')],['Secondary / white',ratio(b.secondary,'#FFFFFF')],['Background / secondary',ratio(b.background,b.secondary)]],valid=pairs.every(x=>x[1]>=4.5);
   const note=get('brandContrastStatus');note.textContent=(valid?'Contrast passes WCAG AA for these text pairs. ':'Adjust colours before publishing. ')+pairs.map(([label,value])=>label+': '+value.toFixed(2)+':1').join(' · ');note.dataset.state=valid?'success':'error';
   get('brand-preset').value=Object.keys(presets).find(k=>Object.entries(presets[k]).every(([f,v])=>v.toLowerCase()===b[f].toLowerCase()))||'';
+  const dirty=Boolean(published&&(fields.some(k=>String(published[k]).toLowerCase()!==String(b[k]).toLowerCase())||settingKeys.some(k=>(published.settings?.[k]||settingDefaults[k])!==b.settings[k])||(published.logo||null)!==draftLogo));
+  get('brandDraftState').textContent=busy?'Publishing…':!published?'Loading published theme':dirty?'Unpublished changes':'Published theme';
+  get('brandDraftState').parentElement.dataset.dirty=String(dirty);
+  get('brandVersionLabel').textContent=published?.version?'Version '+published.version:'Version —';
   save.disabled=!published||busy||reading||!valid||name.length<2;
   return valid;
  }

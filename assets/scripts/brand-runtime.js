@@ -6,11 +6,17 @@
  const root=document.documentElement,media=window.matchMedia?.('(prefers-color-scheme: dark)');
  root.dataset.brandPending='';
  let current=null,originalTitle,pending;
- const logoFor=b=>b?.logo||'/assets/icons/da-logo.svg?v=unified-brand-1';
+ const logoFor=b=>b?.logo||logoData(b||fallback);
  const validHex=x=>typeof x==='string'&&/^#[0-9a-fA-F]{6}$/.test(x);
  const luminance=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((s,c,i)=>s+c*[.2126,.7152,.0722][i],0);
  const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
  const bestReadable=(bg,preferred)=>[preferred,'#0B0909','#FFFFFF'].sort((a,b)=>contrast(b,bg)-contrast(a,bg))[0];
+ function logoData(b){
+  const bg=validHex(b.background)?b.background:fallback.background,ink=validHex(b.secondary)&&contrast(b.secondary,bg)>=4.5?b.secondary:bestReadable(bg,'#FFFFFF');
+  const accent=validHex(b.accent)&&contrast(b.accent,bg)>=3?b.accent:ink;
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="'+bg+'"/><path d="M17 37c11-4 21-1 31 7v31c-10-8-20-11-31-7V37Zm62 0c-11-4-21-1-31 7v31c10-8 20-11 31-7V37Z" fill="none" stroke="'+ink+'" stroke-width="5" stroke-linejoin="round"/><path d="M31 33v-6m12 7V19m12 17V12" fill="none" stroke="'+accent+'" stroke-width="6" stroke-linecap="round"/><path d="m30 49 8 4m-8 5 8 4m20-9 8-4m-8 13 8-4" stroke="'+accent+'" stroke-width="3.5" stroke-linecap="round"/></svg>';
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+ }
  const blendHex=(foreground,background,amount)=>{const f=[1,3,5].map(i=>parseInt(foreground.slice(i,i+2),16)),b=[1,3,5].map(i=>parseInt(background.slice(i,i+2),16));return'#'+f.map((c,i)=>Math.round(c*amount+b[i]*(1-amount)).toString(16).padStart(2,'0')).join('').toUpperCase()};
  const readableMuted=(background,foreground)=>{let low=0,high=.82,best=foreground;for(let i=0;i<20;i++){const mid=(low+high)/2,candidate=blendHex(foreground,background,mid);if(contrast(candidate,background)>=4.5){best=candidate;low=mid}else high=mid}return best};
  const fonts={dm:'"DM Sans", system-ui, sans-serif',jakarta:'"Plus Jakarta Sans", system-ui, sans-serif',system:'system-ui, sans-serif'};
@@ -30,7 +36,7 @@
   const navGradient='linear-gradient(145deg,'+b.secondary+','+b.primary+')',topGradient='linear-gradient(105deg,'+b.secondary+','+b.primary+')';
   return {b,dark,values:{
    '--dl-text':pageText,'--dl-muted':muted,'--dl-surface':surface,'--dl-surface-text':surfaceText,'--dl-surface-muted':surfaceMuted,'--dl-border':line,'--dl-outline':line,'--dl-soft':blendHex(b.primary,canvas,dark?.2:.09),'--dl-danger':danger,'--dl-success':success,'--dl-link':link,
-   '--dl-brand-primary':b.primary,'--dl-brand-secondary':b.secondary,'--dl-brand-accent':b.accent,'--dl-brand-background':canvas,'--dl-paper':canvas,'--dl-ink':pageText,'--dl-accent':b.accent,'--dl-accent-dark':action,'--dl-focus':link,
+   '--dl-brand-primary':b.primary,'--dl-brand-secondary':b.secondary,'--dl-brand-accent':b.accent,'--dl-brand-background':canvas,'--dl-logo-background':b.background,'--dl-paper':canvas,'--dl-ink':pageText,'--dl-accent':b.accent,'--dl-accent-dark':action,'--dl-focus':link,
    '--dl-nav-bg':b.secondary,'--dl-nav-background':s.navigation==='gradient'?navGradient:b.secondary,'--dl-nav-text':navText,'--dl-nav-active-bg':navActive,'--dl-nav-active-text':navActiveText,'--dl-nav-border':blendHex('#FFFFFF',b.secondary,.25),
    '--dl-action-bg':action,'--dl-action-text':actionText,'--dl-card-bg':surface,'--dl-card-text':surfaceText,'--dl-card-border':line,'--dl-focus-ring':link,
    '--dl-radius-card':({square:'6px',soft:'16px',rounded:'24px'})[s.radius],'--dl-radius-control':({square:'4px',soft:'10px',rounded:'18px'})[s.radius],'--dl-space-unit':({compact:'6px',comfortable:'8px',spacious:'12px'})[s.density],
@@ -53,8 +59,8 @@
   document.querySelectorAll('meta[name="theme-color"]').forEach(el=>el.content=b.secondary);
   document.querySelectorAll('.dlp-brand span,.dlu-brand-name,.dlx-loader-wordmark,.brand-name,[data-brand-name],[data-academy-name],.ac-brand strong').forEach(el=>{if(el.dataset.brandOriginal===undefined)el.dataset.brandOriginal=el.textContent||'';el.textContent=name});
   const src=logoFor(b);
-  document.querySelectorAll('img[src*="da-logo"],img[data-brand-logo],img[data-academy-logo],img[data-footer-logo],.dlp-brand img,.dlu-brand img,.ac-brand img').forEach(el=>{el.src=src;el.alt=name+' logo'});
-  document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(el=>{el.href=el.rel==='apple-touch-icon'&&!b.logo?'/assets/icons/favicon-180.png?v=unified-brand-1':src;if(el.rel!=='apple-touch-icon')el.type=b.logo?'':'image/svg+xml'});
+  document.querySelectorAll('img[src*="da-logo"],img[data-brand-logo],img[data-academy-logo],img[data-footer-logo],.dlp-brand img,.dlu-brand img,.ac-brand img').forEach(el=>{el.dataset.brandLogo='';if(el.getAttribute('src')!==src)el.src=src;el.alt=name+' logo'});
+  document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(el=>{const size=el.rel==='apple-touch-icon'?180:32;const href='/api/branding?icon='+size+'&v='+encodeURIComponent(b.version||0);if(el.getAttribute('href')!==href)el.href=href;el.type='image/png'});
   let link=document.getElementById('dl-published-appearance');if(!link){link=document.createElement('link');link.id='dl-published-appearance';link.rel='stylesheet';link.href='/assets/styles/brand-runtime.css?v=unified-experience-2';}(document.body||document.head).append(link);
   const art=document.querySelector('#dlxPageLoader .dlx-loader-art');if(art){art.classList.add('has-brand-logo');let img=art.querySelector('.dlx-loader-brand-logo');if(!img){img=document.createElement('img');img.className='dlx-loader-brand-logo';img.decoding='async';art.append(img)}img.src=src;img.alt=name+' logo'}
   window.dispatchEvent(new CustomEvent('datalearning:brand',{detail:{...b}}));

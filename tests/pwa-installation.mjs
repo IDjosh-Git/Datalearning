@@ -6,7 +6,7 @@ const manifest=JSON.parse(fs.readFileSync('dist/manifest.webmanifest','utf8'));
 assert.equal(manifest.display,'standalone');assert.equal(manifest.start_url,'/');
 for(const page of ['public-pages/landing.html','course-info/catalog.html','index.html','account.html','practice.html','admin.html']){
  const html=fs.readFileSync('dist/'+page,'utf8');
- assert.match(html,/rel="manifest" href="\/manifest\.webmanifest"/);
+ assert.match(html,/rel="manifest" href="\/api\/branding\?manifest=1"/);
  assert.match(html,/src="\/assets\/scripts\/pwa-install\.js"/);
 }
 for(const icon of manifest.icons){assert.equal(restrictedKind(icon.src),'public');const data=fs.readFileSync('dist'+icon.src);const [w,h]=icon.sizes.split('x').map(Number);assert.equal(data.readUInt32BE(16),w);assert.equal(data.readUInt32BE(20),h);}

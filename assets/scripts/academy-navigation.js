@@ -94,10 +94,23 @@
       panelLinks(label, href, items) + '</div>' : '';
     return '<div class="academy-nav-group">' + primary + dropdown + '</div>';
   }).join('');
+  const mobileIcons={
+    Home:'<path d="m3 11 9-8 9 8v9H6v-9m4 9v-6h4v6"/>',
+    'Start Here':'<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm3 6-2 4-4 2 2-4 4-2Z"/>',
+    'Explore Courses':'<path d="M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3V5Zm9 2v14"/>',
+    'Career Paths':'<path d="M4 20V12m8 8V4m8 16v-9M8 8l4-4 4 4"/>',
+    'Free Lesson':'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4V8Z"/>',
+    'My Learning':'<path d="M4 4h16v16H4zM8 9h8m-8 4h8m-8 4h5"/>',
+    'Practice Hub':'<path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 4l-4 16"/>',
+    'AI Tutor':'<path d="M12 3v4m0 10v4M3 12h4m10 0h4M12 7l2 3 3 2-3 2-2 3-2-3-3-2 3-2 2-3Z"/>',
+    'Study Tools':'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'
+  };
+  const mobileIcon=label=>'<span class="academy-mobile-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(mobileIcons[label]||mobileIcons.Home)+'</svg></span>';
+  const mobileLabel=label=>'<span class="academy-mobile-label">'+mobileIcon(label)+'<span>'+label+'</span></span>';
   const mobile = groups.map(([label, href, items]) => {
-    if (!items.length) return '<div class="academy-mobile-group">' + link(label, href, 'academy-panel-link') + '</div>';
+    if (!items.length) return '<div class="academy-mobile-group">' + link(mobileLabel(label)+arrow, href, 'academy-panel-link academy-mobile-primary') + '</div>';
     const primaryLabel = label === courseName ? (isPublic ? 'View all course outlines' : 'Browse courses to study') : 'Open ' + label;
-    return '<details class="academy-mobile-group"><summary>' + label + chevron + '</summary>' +
+    return '<details class="academy-mobile-group"><summary>' + mobileLabel(label) + chevron + '</summary>' +
       link(primaryLabel, href, 'academy-panel-link academy-panel-primary') + panelLinks(label, href, items) + '</details>';
   }).join('');
   mount.innerHTML = '<header class="academy-header" aria-label="DataLearning site navigation">' +
@@ -105,8 +118,8 @@
     '</nav><div class="academy-actions">' + account + '</div>' +
     '<button type="button" class="academy-menu-button" aria-haspopup="dialog" aria-expanded="false" aria-controls="academy-menu" aria-label="Open navigation">☰</button></div></header>' +
     '<dialog class="academy-menu" id="academy-menu" aria-label="Academy navigation"><div class="academy-menu-head">' + brand +
-    '<button type="button" class="academy-menu-close" autofocus>Close</button></div><nav aria-label="Academy">' + mobile +
-    '</nav>' + account + '</dialog>';
+    '<button type="button" class="academy-menu-close" aria-label="Close navigation" autofocus><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke-linecap="round"/></svg></button></div><div class="academy-menu-intro"><span class="academy-menu-kicker">DATALEARNING / NAVIGATION</span><h2>'+(isPublic?'Explore the academy':'Your learning workspace')+'</h2><p>'+(isPublic?'Find your next step in data analytics.':'Continue learning, practise and grow.')+'</p></div><nav aria-label="Academy">' + mobile +
+    '</nav><div class="academy-menu-footer"><div class="academy-menu-footer-copy"><strong>'+(isPublic?'Ready to learn?':'Your account')+'</strong><small>'+(isPublic?'Access your personal learning workspace.':'Manage your profile and session.')+'</small></div>' + account + '</div></dialog>';
 
   const menu = mount.querySelector('dialog');
   const open = mount.querySelector('.academy-menu-button');
@@ -150,6 +163,10 @@
     open.setAttribute('aria-expanded', 'true');
   });
   menu.querySelector('.academy-menu-close').addEventListener('click', () => menu.close());
+  menu.addEventListener('toggle', event => {
+    if(event.target.matches?.('details.academy-mobile-group')&&event.target.open)
+      menu.querySelectorAll('details[open]').forEach(item=>{if(item!==event.target)item.open=false});
+  },true);
   menu.addEventListener('click', event => { if (event.target===menu || event.target.closest('a')) menu.close(); });
   menu.addEventListener('close', () => {
     open.setAttribute('aria-expanded', 'false');

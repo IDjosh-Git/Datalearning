@@ -1,5 +1,6 @@
 import {AUTH_URL,readServerToken,verifyAccount,verifyAdmin} from '../lib/server-auth.js';
 import {DEFAULT_APPEARANCE,normalizeAppearance,validateAppearance} from '../lib/appearance-settings.js';
+import {iconPng,publishedManifest} from '../lib/brand-assets.js';
 const DEFAULT={name:'DataLearning',primary:'#123B4A',secondary:'#183047',accent:'#B66B42',background:'#F8FAFC',logo:null,version:0,settings:DEFAULT_APPEARANCE};
 const hex=v=>typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v);
 const luminance=hex=>{const x=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*x[0]+.7152*x[1]+.0722*x[2]};
@@ -21,7 +22,15 @@ async function adminAccess(req){
  return admin.ok?{ok:true}:{ok:false,status:admin.status||403,error:'Administrator permission required'};
 }
 export default async function handler(req,res){
- if(req.method==='GET'&&new URL(req.url||'/api/branding','https://local.invalid').searchParams.get('history')==='1'){
+ const params=new URL(req.url||'/api/branding','https://local.invalid').searchParams;
+ if(req.method==='GET'&&(params.get('manifest')==='1'||params.has('icon'))){
+  let b=DEFAULT;try{const rows=await db('GET');if(rows[0])b={...DEFAULT,...clean(rows[0])}}catch{}
+  res.setHeader('Cache-Control','no-store, max-age=0');res.setHeader('X-Content-Type-Options','nosniff');
+  if(params.get('manifest')==='1'){res.statusCode=200;res.setHeader('Content-Type','application/manifest+json; charset=utf-8');return res.end(JSON.stringify(publishedManifest(b)))}
+  const size=Number(params.get('icon'));if(![32,180,192,512].includes(size))return reply(res,400,{error:'Unsupported icon size'});
+  try{const png=await iconPng(b,size,params.get('maskable')==='1');res.statusCode=200;res.setHeader('Content-Type','image/png');return res.end(png)}catch{return reply(res,503,{error:'Icon unavailable'})}
+ }
+ if(req.method==='GET'&&params.get('history')==='1'){
   const auth=await adminAccess(req);if(!auth.ok)return reply(res,auth.status,{error:auth.error});
   try{return reply(res,200,{versions:await history('select=version,name,published_at&order=version.desc&limit=50')})}
   catch{return reply(res,503,{error:'Theme history unavailable'})}
