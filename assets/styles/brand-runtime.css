@@ -588,3 +588,50 @@ html body.dalp-account-page main a.mld-btn-primary[href*="zaDiscoverCards"]:hove
  border-color:var(--dl-brand-primary,#123B4A)!important;
  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
 }
+
+/* Unified experience: the published semantic contract owns the shared chrome. */
+:root{
+ --dl-nav-bg:var(--dl-brand-secondary,#183047);
+ --dl-nav-text:#FFFFFF;
+ --dl-nav-active-bg:var(--dl-surface,#FFFFFF);
+ --dl-nav-active-text:var(--dl-brand-secondary,#183047);
+ --dl-nav-border:color-mix(in srgb,var(--dl-nav-text) 25%,var(--dl-nav-bg));
+ --dl-action-bg:var(--dl-brand-primary,#123B4A);
+ --dl-action-text:#FFFFFF;
+ --dl-card-bg:var(--dl-surface,#FFFFFF);
+ --dl-card-text:var(--dl-surface-text,#172B3A);
+ --dl-card-border:var(--dl-border,#D8E1E8);
+ --dl-focus-ring:var(--dl-text,#172B3A);
+ --dl-radius-card:16px;--dl-radius-control:10px;--dl-space-unit:8px;
+}
+html[data-brand-ready] body [data-academy-navigation] > header.academy-header,
+html[data-brand-ready] body.ac-ready .ac-topbar,
+html[data-brand-ready] body.ac-ready .ac-sidebar{
+ background:var(--dl-nav-bg)!important;color:var(--dl-nav-text)!important;
+ border-color:var(--dl-nav-border)!important;
+}
+html[data-brand-ready] body [data-academy-navigation] .academy-header :is(.academy-group-link,.academy-disclosure,.academy-account a,.academy-menu-button):is(:hover,:focus-visible,[aria-current]),
+html[data-brand-ready] body [data-academy-navigation] .academy-nav-group[data-current-group]>.academy-group-link,
+html[data-brand-ready] body.ac-ready .ac-sidebar .ac-side-nav .ac-side-link:is(:hover,:focus-visible,.ac-selected,[aria-current="page"]),
+html[data-brand-ready] body.ac-ready .ac-sidebar .ac-side-nav .ac-more-details>summary:is(:hover,:focus-visible){
+ background:var(--dl-nav-active-bg)!important;color:var(--dl-nav-active-text)!important;
+ -webkit-text-fill-color:var(--dl-nav-active-text)!important;border-color:var(--dl-nav-border)!important;
+ border-radius:var(--dl-radius-control)!important;
+}
+html[data-brand-ready] body.ac-ready .ac-sidebar .ac-side-nav .ac-side-link:is(:hover,:focus-visible,.ac-selected,[aria-current="page"]) :is(.ac-side-name,.ac-side-icon,svg){
+ color:var(--dl-nav-active-text)!important;-webkit-text-fill-color:var(--dl-nav-active-text)!important;stroke:currentColor!important;
+}
+html[data-brand-ready] body [data-academy-navigation] .academy-brand img,
+html[data-brand-ready] body .ac-brand img{background:transparent!important;object-fit:contain}
+html[data-brand-ready] body [data-academy-navigation] .academy-header :is(a,button):focus-visible,
+html[data-brand-ready] body.ac-ready .ac-sidebar :is(a,button,summary):focus-visible{outline:2px solid var(--dl-nav-text)!important;outline-offset:2px}
+html[data-brand-ready] body :is(.za-card,.za-progress-card,.dl-card,.ac-card,.admin-card,.course-card,.dl-catalog-card,.za-course-card,.ac-stat-card,.ac-kpi-card,.dashboard-card){
+ background-color:var(--dl-card-bg)!important;color:var(--dl-card-text)!important;
+ border-color:var(--dl-card-border)!important;border-radius:var(--dl-radius-card);
+ box-shadow:0 2px 12px color-mix(in srgb,var(--dl-nav-bg) 6%,transparent);
+}
+html[data-brand-ready] body :is(.btn-primary,.button-primary,.primary-btn,.mld-btn-primary,.ac-hero-primary,.auth-submit){
+ background-color:var(--dl-action-bg)!important;color:var(--dl-action-text)!important;
+ border-color:var(--dl-action-bg)!important;border-radius:var(--dl-radius-control);
+}
+@media(prefers-reduced-motion:reduce){html body [data-academy-navigation] *,html body .ac-sidebar *{scroll-behavior:auto!important;transition:none!important}}

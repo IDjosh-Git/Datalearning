@@ -1,5 +1,5 @@
-#brandSettings{margin:24px 0;padding:clamp(18px,3vw,32px);background:#fff;border:1px solid var(--dl-border,#D8E1E8);border-radius:22px;box-shadow:0 14px 35px rgba(11,9,9,.05);color:var(--dl-text,#172B3A)}
-#brandSettings h2{font-size:clamp(1.3rem,2.4vw,1.8rem);margin:0 0 8px}#brandSettings p{line-height:1.6}#brandSettingsForm{display:grid;gap:18px}#brandSettings .brand-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}#brandSettings label{display:grid;gap:7px;font-weight:700;font-size:.88rem}#brandSettings input{box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid var(--dl-border,#D8E1E8);border-radius:10px;background:white;color:var(--dl-text,#172B3A)}#brandSettings .brand-actions{display:flex;gap:10px;flex-wrap:wrap}#brandSettings button{padding:11px 16px;border-radius:10px;border:1px solid var(--dl-border,#D8E1E8);background:white;color:var(--dl-text,#172B3A);font-weight:700;cursor:pointer}#brandSettings button[type=submit]{background:var(--dl-brand-primary,#123B4A);color:white;border-color:var(--dl-brand-primary,#123B4A)}#brandPreview{background:var(--brand-preview-background,var(--dl-brand-background,#F8FAFC));border:1px solid var(--dl-border,#D8E1E8);border-radius:16px;padding:20px;display:flex;gap:14px;align-items:center;color:var(--brand-preview-secondary,var(--dl-text,#172B3A))}#brandPreview img{width:55px;height:55px;object-fit:contain}#brandPreviewName{font-size:1.2rem;font-weight:800}#brandPreview .brand-chip{display:inline-block;margin-top:6px;padding:5px 10px;background:var(--brand-preview-primary,var(--dl-brand-primary,#123B4A));color:white;border-radius:8px;font-size:.8rem}#brandSettingsMessage{min-height:1.5em;font-weight:600}
+#brandSettings{margin:24px 0;padding:clamp(18px,3vw,32px);background:var(--dl-surface);border:1px solid var(--dl-border,#D8E1E8);border-radius:22px;box-shadow:0 14px 35px rgba(11,9,9,.05);color:var(--dl-text,#172B3A)}
+#brandSettings h2{font-size:clamp(1.3rem,2.4vw,1.8rem);margin:0 0 8px}#brandSettings p{line-height:1.6}#brandSettingsForm{display:grid;gap:18px}#brandSettings .brand-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}#brandSettings label{display:grid;gap:7px;font-weight:700;font-size:.88rem}#brandSettings input{box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid var(--dl-border,#D8E1E8);border-radius:10px;background:var(--dl-surface);color:var(--dl-text,#172B3A)}#brandSettings .brand-actions{display:flex;gap:10px;flex-wrap:wrap}#brandSettings button{padding:11px 16px;border-radius:10px;border:1px solid var(--dl-border,#D8E1E8);background:var(--dl-surface);color:var(--dl-text,#172B3A);font-weight:700;cursor:pointer}#brandSettings button[type=submit]{background:var(--dl-brand-primary,#123B4A);color:var(--dl-action-text,#FFFFFF);border-color:var(--dl-brand-primary,#123B4A)}#brandPreview{background:var(--brand-preview-background,var(--dl-brand-background,#F8FAFC));border:1px solid var(--dl-border,#D8E1E8);border-radius:16px;padding:20px;display:flex;gap:14px;align-items:center;color:var(--brand-preview-secondary,var(--dl-text,#172B3A))}#brandPreview img{width:55px;height:55px;object-fit:contain}#brandPreviewName{font-size:1.2rem;font-weight:800}#brandPreview .brand-chip{display:inline-block;margin-top:6px;padding:5px 10px;background:var(--brand-preview-primary,var(--dl-brand-primary,#123B4A));color:var(--dl-action-text,#FFFFFF);border-radius:8px;font-size:.8rem}#brandSettingsMessage{min-height:1.5em;font-weight:600}
 
 /* Release 15: Appearance is a distinct admin sidebar destination. */
 body[data-admin-console="overview"] #brandSettings:not([data-active]){display:none!important}
@@ -33,6 +33,32 @@ body[data-admin-view="appearance"] .dalp-admin-main{min-width:0}
 #brandSettings .brand-actions{gap:10px}
 #brandSettings .brand-actions button{min-height:46px;padding:11px 18px;border-radius:11px;transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease}
 #brandSettings .brand-actions button:hover{transform:translateY(-1px);box-shadow:0 8px 20px color-mix(in srgb,var(--dl-brand-secondary,#183047) 12%,transparent)}
-#brandSettings .brand-actions button[type=submit]{background:linear-gradient(120deg,var(--dl-brand-primary,#123b4a),var(--dl-brand-secondary,#183047));color:#fff;border-color:var(--dl-brand-primary,#123b4a)}
+#brandSettings .brand-actions button[type=submit]{background:linear-gradient(120deg,var(--dl-brand-primary,#123b4a),var(--dl-brand-secondary,#183047));color:var(--dl-action-text,#FFFFFF);border-color:var(--dl-brand-primary,#123b4a)}
 #brandSettingsMessage{margin-top:2px}
 @media(max-width:600px){#brandSettings{margin:12px 0!important;padding:20px 16px!important;border-radius:18px!important}#brandSettings .brand-fields{grid-template-columns:minmax(0,1fr)}#brandPreview{align-items:flex-start;padding:16px;gap:12px}#brandPreview img{width:68px;height:68px}#brandSettings .brand-actions{display:grid;grid-template-columns:1fr}#brandSettings .brand-actions button{width:100%;margin:0}}
+
+/* Appearance Studio: configure and preview without changing the published page. */
+#brandSettings .appearance-controls,#brandSettings .appearance-preview{display:grid;gap:16px;min-width:0}
+#brandSettings .appearance-controls h2,#brandSettings .appearance-preview h2{font-size:1.12rem;margin:0;color:var(--dl-card-text)}
+#brandSettingsForm{grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:1050px){#brandSettingsForm{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}#brandSettingsForm>.brand-actions,#brandSettingsMessage{grid-column:1/-1}}
+#brandSettings select{width:100%;min-height:44px;border:1px solid var(--dl-card-border);border-radius:var(--dl-radius-control,10px);background:var(--dl-card-bg);color:var(--dl-card-text);padding:10px;font:inherit}
+#brandSettings #brandPreview{display:block!important;overflow:hidden;padding:0!important;background:var(--brand-preview-background)!important;border:1px solid var(--dl-card-border)!important;min-height:240px}
+#brandSettings #brandPreview .brand-preview-nav{display:flex;align-items:center;gap:9px;padding:14px;background:var(--brand-preview-secondary)!important;color:var(--dl-nav-text)!important;flex-wrap:wrap}
+#brandSettings #brandPreview .brand-preview-nav img{width:38px;height:38px;padding:0;box-shadow:none;border:0;background:transparent}
+#brandSettings #brandPreviewName,#brandSettings #brandPreviewRoute{color:var(--dl-nav-text)!important;-webkit-text-fill-color:var(--dl-nav-text)!important}
+#brandSettings #brandPreviewName{font-size:1rem;overflow-wrap:anywhere;min-width:0}
+#brandSettings #brandPreviewRoute{font-size:.72rem;margin-left:auto}
+#brandSettings .brand-preview-content{display:grid;gap:14px;padding:18px;color:var(--brand-preview-secondary)}
+#brandSettings .brand-preview-example{padding:16px;border:1px solid color-mix(in srgb,var(--brand-preview-secondary) 18%,transparent);border-radius:12px;background:var(--brand-preview-background);color:var(--brand-preview-secondary)}
+#brandSettings .brand-preview-example :is(strong,p){color:var(--brand-preview-secondary)!important;-webkit-text-fill-color:var(--brand-preview-secondary)!important}
+#brandSettings .brand-preview-example p{font-size:.84rem;margin:8px 0}
+#brandSettings .brand-chip{background:var(--brand-preview-primary)!important;color:var(--dl-action-text)!important}
+#brandSettings .brand-preview-swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#brandSettings .brand-preview-swatches span{height:22px;border:1px solid var(--dl-card-border);border-radius:5px;background:var(--brand-preview-primary)}
+#brandSettings .brand-preview-swatches span:nth-child(2){background:var(--brand-preview-secondary)}
+#brandSettings .brand-preview-swatches span:nth-child(3){background:var(--brand-preview-accent)}
+#brandSettings .brand-preview-swatches span:nth-child(4){background:var(--brand-preview-background)}
+#brandSettings #brandContrastStatus{font-size:.8rem;line-height:1.6;margin:0;color:var(--dl-card-text)}
+#brandSettings #brandContrastStatus[data-state=error]{color:var(--dl-danger,#B42318)!important}
+#brandSettings button:disabled{opacity:.55;cursor:not-allowed;transform:none}

@@ -60,6 +60,11 @@
  const adminSummary=document.createElement('summary');adminSummary.textContent='Reports & admin tools';
  const adminLinks=document.createElement('div');adminLinks.className='ac-more-links';
  adminMoreNav.forEach(item=>adminLinks.append(navLink(item)));adminTools.append(adminSummary,adminLinks);navEl.append(adminTools);
+ // Store only non-sensitive expansion preferences; active destinations still open automatically.
+ for(const [section,key] of [[extras,'academy'],[adminTools,'administration']]){
+  try{section.open=localStorage.getItem('dl-nav-expanded-'+key)==='true'}catch{}
+  section.addEventListener('toggle',()=>{try{localStorage.setItem('dl-nav-expanded-'+key,String(section.open))}catch{}});
+ }
  
  aside.append(navEl);
  const bottom=document.createElement('div');bottom.className='ac-side-bottom';

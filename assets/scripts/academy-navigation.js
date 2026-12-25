@@ -131,6 +131,10 @@
         if (panel(button).hidden) button.click();
         panel(button).querySelector('a')?.focus();
       }
+      if (['ArrowDown','ArrowUp','Home','End'].includes(event.key) && !panel(button).hidden && panel(button).contains(event.target)) {
+        const links=[...panel(button).querySelectorAll('a')], i=links.indexOf(document.activeElement);
+        if(links.length){event.preventDefault();links[event.key==='Home'?0:event.key==='End'?links.length-1:(i+(event.key==='ArrowDown'?1:-1)+links.length)%links.length].focus();}
+      }
       if (event.key === 'Escape' && !panel(button).hidden) {
         closeDropdowns();
         button.focus();
@@ -146,7 +150,7 @@
     open.setAttribute('aria-expanded', 'true');
   });
   menu.querySelector('.academy-menu-close').addEventListener('click', () => menu.close());
-  menu.addEventListener('click', event => { if (event.target.closest('a')) menu.close(); });
+  menu.addEventListener('click', event => { if (event.target===menu || event.target.closest('a')) menu.close(); });
   menu.addEventListener('close', () => {
     open.setAttribute('aria-expanded', 'false');
     if (open.getClientRects().length) open.focus();

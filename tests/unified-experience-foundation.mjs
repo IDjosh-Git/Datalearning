@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+const read=p=>fs.readFileSync(p,'utf8');
+assert.equal(read('assets/icons/da-logo.svg'),read('assets/icons/favicon.svg'));
+assert.match(read('assets/icons/da-logo.svg'),/open book and three rising data bars/);
+const runtime=read('assets/scripts/brand-runtime.js'),css=read('assets/styles/brand-runtime.css'),admin=read('assets/scripts/admin-brand-settings.js');
+for(const token of ['--dl-nav-bg','--dl-nav-active-bg','--dl-action-bg','--dl-card-bg','--dl-focus-ring'])assert(runtime.includes(token)&&css.includes(token),token);
+for(const id of ['brand-preset','brand-preview-scope','brandContrastStatus','brandDiscard','brandRemoveLogo'])assert(read('admin.html').includes('id="'+id+'"')&&admin.includes(id),id);
+for(const file of ['brand-runtime','admin-brand-settings','academy-navigation','private-navigation'])new vm.Script(read('assets/scripts/'+file+'.js'),{filename:file});
+assert.match(read('tools-prepare-pwa.mjs'),/favicon-\x27\+size/);
+console.log('PASS unified identity, semantic token wiring, Appearance controls and script parsing');
