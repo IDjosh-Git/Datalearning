@@ -1,11 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import sharp from 'sharp';
 import {iconPng} from './lib/brand-assets.js';
 const metadata = '<link rel="manifest" href="/api/branding?manifest=1"><meta name="apple-mobile-web-app-capable" content="yes"><script defer src="/assets/scripts/pwa-install.js"></script>';
 export async function preparePwa(output){
  const icons = path.join(output,'assets','icons');
- const source = path.join(icons,'favicon.svg');
  const defaultBrand={background:'#F8FAFC',secondary:'#183047',accent:'#B66B42'};
  for(const size of [192,512])fs.writeFileSync(path.join(icons,'pwa-'+size+'.png'),await iconPng(defaultBrand,size));
  for(const size of [32,180])fs.writeFileSync(path.join(icons,'favicon-'+size+'.png'),await iconPng(defaultBrand,size));
