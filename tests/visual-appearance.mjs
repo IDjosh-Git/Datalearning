@@ -5,8 +5,8 @@ import {iconPng,publishedManifest} from '../lib/brand-assets.js';
 const dist=path.resolve('dist'),output=path.resolve('visual-artifacts');fs.mkdirSync(output,{recursive:true});
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
 const routes={'/':'/public-pages/landing.html','/courses':'/course-info/catalog.html','/career-paths':'/public-pages/career-paths.html','/start-here':'/public-pages/start-here.html','/free-lesson':'/public-pages/free-lesson.html'};
-let mode='light';
-const config=()=>({name:'DataLearning',primary:'#123B4A',secondary:'#183047',accent:'#B66B42',background:'#F8FAFC',logo:null,version:1,settings:{mode}});
+let mode='light',palette='ocean';
+const config=()=>({name:'DataLearning',...(palette==='wood'?{primary:'#770101',secondary:'#023048',accent:'#C58A69',background:'#F0EDDE'}:{primary:'#123B4A',secondary:'#183047',accent:'#B66B42',background:'#F8FAFC'}),logo:null,version:1,settings:{mode}});
 const server=http.createServer(async (req,res)=>{
  const url=new URL(req.url,'http://localhost');
  if(url.pathname==='/api/branding'||url.pathname==='/manifest.webmanifest'){
@@ -22,9 +22,9 @@ const server=http.createServer(async (req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({headless:true});
 try{
- const pages=[['landing','/'],['catalogue','/courses'],['career','/career-paths'],['course','/course-info/excel.html'],['discover','/index.html'],['account','/account.html'],['practice','/practice.html'],['tutor','/tutor.html'],['appearance','/admin.html#admin-appearance']];
+ const pages=[['landing','/'],['catalogue','/courses'],['career','/career-paths'],['course','/course-info/excel.html'],['discover','/index.html'],['account','/account.html'],['practice','/practice.html'],['practice-hub','/practice-hub.html'],['questions','/questions.html'],['quiz','/quiz.html'],['capstone','/capstone.html'],['study-tools','/study-tools.html'],['learning-coach','/learning-coach.html'],['reference','/reference.html'],['prompt-library','/prompt-library.html'],['profile','/profile.html'],['tutor','/tutor.html'],['appearance','/admin.html#admin-appearance']];
  for(const theme of ['light','dark','system'])for(const viewport of [{width:1366,height:900},{width:390,height:844}]){
-  mode=theme;
+  mode=theme;palette=theme==='system'?'wood':'ocean';
   const context=await browser.newContext({viewport,colorScheme:theme==='system'?'dark':'light',serviceWorkers:'block'});
   for(const [name,route] of pages){
    const page=await context.newPage();
@@ -36,7 +36,7 @@ try{
    await page.evaluate(()=>{document.documentElement.classList.remove('dalp-auth-checking');document.getElementById('dlxPageLoader')?.remove();if(location.hash==='#admin-appearance')document.getElementById('brandSettings')?.setAttribute('data-active','');});
    const resolved=theme==='light'?'light':'dark';
    assert.equal(await page.locator('html').getAttribute('data-brand-mode'),resolved,name+' mode');
-   assert(await page.locator('main').count()>0,name+' main missing');
+   if(name!=='questions')assert(await page.locator('main').count()>0,name+' main missing');
    const sizes=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
    if(sizes.scroll>sizes.width+8)console.warn('Visual overflow candidate',name,theme,viewport.width,sizes);
    await page.screenshot({path:path.join(output,name+'-'+theme+'-'+viewport.width+'.png'),animations:'disabled',timeout:10000});
@@ -48,6 +48,20 @@ try{
     const disclosure=dialog.locator('details summary').first();await disclosure.click();assert(await disclosure.locator('..').getAttribute('open')!==null);
     await page.screenshot({path:path.join(output,name+'-mobile-navigation-'+theme+'.png'),animations:'disabled'});
     await dialog.locator('.academy-menu-close').click();assert.equal(await dialog.count(),1);assert.equal(await dialog.evaluate(el=>el.open),false);
+   }
+   if(name==='practice-hub'){
+    await page.waitForFunction(()=>getComputedStyle(document.documentElement).getPropertyValue('--dl-hero-bg').trim()!=='');
+    await page.waitForFunction(()=>document.getElementById('dl-published-appearance')?.sheet);
+    const checks=await page.evaluate(()=>{
+     const lum=c=>{const v=c.match(/[\d.]+/g).slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return v[0]*.2126+v[1]*.7152+v[2]*.0722};
+     const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+     const color=el=>getComputedStyle(el).webkitTextFillColor;
+     const bg=el=>{for(let n=el;n;n=n.parentElement){const c=getComputedStyle(n).backgroundColor;if(c!=='rgba(0, 0, 0, 0)'&&c!=='transparent')return c}return 'rgb(255,255,255)'};
+     const selectors=['.dlx-hub-hero h1','.dlx-hub-hero p','.dlx-hub-primary','.dlx-hub-hero .dlx-hub-secondary','.dlx-hub-card strong','.dlx-hub-card-cta'];
+     if(innerWidth>1180)selectors.push('.academy-nav-group[data-current-group]>.academy-group-link');
+     return selectors.map(s=>{const el=document.querySelector(s);if(!el)return [s,0];return [s,ratio(color(el),bg(el))]});
+    });
+    for(const [label,contrast] of checks)assert(contrast>=4.45,label+' text contrast '+contrast.toFixed(2));
    }
    if(name==='appearance'){
     const studio=page.locator('#brandSettings');await studio.waitFor({state:'visible'});

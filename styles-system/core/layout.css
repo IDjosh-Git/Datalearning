@@ -1,0 +1,13 @@
+
+/* Curated page rails, not a universal reset of interactive workspaces. */
+html[data-brand-ready] body :is(main.dlx-practice-hub,.dlx-tools-shell,main.dlst-main,main.dl-library,.mld-container,.profile-shell,.za-quiz-page,.dalp-admin-main){
+ box-sizing:border-box!important;width:100%!important;max-width:var(--dl-layout-width)!important;margin-inline:auto!important;min-width:0!important;
+}
+html[data-brand-ready] body:not(.ac-ready) :is(main.dlx-practice-hub,.dlx-tools-shell,main.dlst-main,.za-quiz-page){
+ padding-inline:var(--ds-gutter)!important;
+}
+html[data-brand-ready] body main.dlx-practice-hub{padding-block:var(--ds-page-padding) var(--ds-space-6)!important}
+html[data-brand-ready] body :is(.dlx-hub-grid,.dlx-tools-grid,.mld-stat-grid,.profile-grid,.dl-lib-grid,.za-tool-grid){gap:var(--ds-space-2)!important;min-width:0}
+html[data-brand-ready] body :is(.dlx-hub-grid,.dlx-tools-grid,.mld-stat-grid,.profile-grid,.dl-lib-grid,.za-tool-grid)>*{min-width:0}
+html[data-brand-ready] body :is(.dlx-hub-section,.dlx-tools-section-title,.za-section-head,.dl-lib-workspace-head){margin-block-start:var(--ds-space-3)!important}
+html[data-brand-ready] body :is(.dlx-hub-section-heading,.dlx-tools-section-title,.za-section-head,.dl-lib-workspace-head) h2{letter-spacing:-.025em;line-height:1.25}

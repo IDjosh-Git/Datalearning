@@ -4,6 +4,7 @@ import path from 'node:path';
 import { bundlePageStyles } from './tools-bundle-page-styles.mjs';
 import { cleanDeploymentStyles } from './tools-clean-deployment-styles.mjs';
 import { compileDeploymentTokens } from './tools-compile-design-tokens.mjs';
+import { assembleDesignSystem } from './tools-assemble-design-system.mjs';
 const root=import.meta.dirname;
 const output=path.join(root,'dist');
 // Only this explicitly resolved generated directory may be replaced.
@@ -16,6 +17,7 @@ for(const dir of ['assets','courses','downloads','course-info','public-pages'])f
 for(const old of ['ai-extension.html','python-extension.html'])fs.rmSync(path.join(output,'courses',old),{force:true});
 for(const file of ['assets/scripts/progress-admin.js','assets/styles/progress.css'])fs.rmSync(path.join(output,file));
 for(const file of ['favicon.ico','public-course-guide.css','service-worker.js','manifest.webmanifest'])fs.copyFileSync(path.join(root,file),path.join(output,file));
+assembleDesignSystem(output);
 compileDeploymentTokens(output);
 bundlePageStyles(output);
 cleanDeploymentStyles(output);

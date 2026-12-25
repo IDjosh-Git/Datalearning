@@ -33,10 +33,15 @@
   const link=contrast(b.accent,canvas)>=4.5?b.accent:dark?blendHex('#FFFFFF',b.accent,.70):b.primary;
   const danger=dark?blendHex('#FFFFFF','#B42318',.66):'#B42318';
   const success=dark?blendHex('#FFFFFF',b.primary,.72):b.primary;
+  const heroMuted=readableMuted(b.secondary,navText);
+  const navSelected=blendHex(navText,b.secondary,.12);
+  const navSelectedText=bestReadable(navSelected,navText);
+  const navFocus=bestReadable(b.secondary,navText);
   const navGradient='linear-gradient(145deg,'+b.secondary+','+b.primary+')',topGradient='linear-gradient(105deg,'+b.secondary+','+b.primary+')';
   return {b,dark,values:{
    '--dl-text':pageText,'--dl-muted':muted,'--dl-surface':surface,'--dl-surface-text':surfaceText,'--dl-surface-muted':surfaceMuted,'--dl-border':line,'--dl-outline':line,'--dl-soft':blendHex(b.primary,canvas,dark?.2:.09),'--dl-danger':danger,'--dl-success':success,'--dl-link':link,
    '--dl-brand-primary':b.primary,'--dl-brand-secondary':b.secondary,'--dl-brand-accent':b.accent,'--dl-brand-background':canvas,'--dl-logo-background':b.background,'--dl-paper':canvas,'--dl-ink':pageText,'--dl-accent':b.accent,'--dl-accent-dark':action,'--dl-focus':link,
+   '--dl-hero-bg':b.secondary,'--dl-hero-text':navText,'--dl-hero-muted':heroMuted,'--dl-nav-selected-bg':navSelected,'--dl-nav-selected-text':navSelectedText,'--dl-nav-focus':navFocus,
    '--dl-nav-bg':b.secondary,'--dl-nav-background':s.navigation==='gradient'?navGradient:b.secondary,'--dl-nav-text':navText,'--dl-nav-active-bg':navActive,'--dl-nav-active-text':navActiveText,'--dl-nav-border':blendHex('#FFFFFF',b.secondary,.25),
    '--dl-action-bg':action,'--dl-action-text':actionText,'--dl-card-bg':surface,'--dl-card-text':surfaceText,'--dl-card-border':line,'--dl-focus-ring':link,
    '--dl-radius-card':({square:'6px',soft:'16px',rounded:'24px'})[s.radius],'--dl-radius-control':({square:'4px',soft:'10px',rounded:'18px'})[s.radius],'--dl-space-unit':({compact:'6px',comfortable:'8px',spacious:'12px'})[s.density],
@@ -61,7 +66,7 @@
   const src=logoFor(b);
   document.querySelectorAll('img[src*="da-logo"],img[data-brand-logo],img[data-academy-logo],img[data-footer-logo],.dlp-brand img,.dlu-brand img,.ac-brand img').forEach(el=>{if(['brandPreviewLogo','brandAppIcon'].includes(el.id))return;el.dataset.brandLogo='';if(el.getAttribute('src')!==src)el.src=src;el.alt=name+' logo'});
   document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(el=>{const size=el.rel==='apple-touch-icon'?180:32;const href='/api/branding?icon='+size+'&v='+encodeURIComponent(b.version||0);if(el.getAttribute('href')!==href)el.href=href;el.type='image/png'});
-  let link=document.getElementById('dl-published-appearance');if(!link){link=document.createElement('link');link.id='dl-published-appearance';link.rel='stylesheet';link.href='/assets/styles/brand-runtime.css?v=premium-mobile-studio';}(document.body||document.head).append(link);
+  let link=document.getElementById('dl-published-appearance');if(!link){link=document.createElement('link');link.id='dl-published-appearance';link.rel='stylesheet';link.href='/assets/styles/brand-runtime.css?v=unified-premium-3';}(document.body||document.head).append(link);
   const art=document.querySelector('#dlxPageLoader .dlx-loader-art');if(art){art.classList.add('has-brand-logo');let img=art.querySelector('.dlx-loader-brand-logo');if(!img){img=document.createElement('img');img.className='dlx-loader-brand-logo';img.decoding='async';art.append(img)}img.src=src;img.alt=name+' logo'}
   window.dispatchEvent(new CustomEvent('datalearning:brand',{detail:{...b}}));
  }

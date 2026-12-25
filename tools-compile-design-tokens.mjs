@@ -17,7 +17,11 @@ function roleFor(hex,prop,selector){
  if(/shadow/i.test(prop))return 'shadow';
  if(/^(border|outline)/i.test(prop)&&['surface','canvas','border','muted'].includes(role))return 'border';
  if(/^(color|-webkit-text-fill-color|fill|stroke|text-decoration-color)$/i.test(prop)){
-  if(['surface','canvas'].includes(role))return 'on-brand';
+  if(['surface','canvas'].includes(role)){
+   // Explicitly themed text surfaces must keep their foreground contract.
+   if(/(?:dlx-hub-hero|academy-header|academy-menu-head)/i.test(selector))return null;
+   return 'on-brand';
+  }
   if(['primary','secondary'].includes(role))return /(?:nav|header|footer|hero|badge|chip)/i.test(selector)?null:'ink';
  }
  if(/background/i.test(prop)&&role==='ink')return 'secondary';

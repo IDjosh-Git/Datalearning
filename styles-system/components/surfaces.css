@@ -1,0 +1,11 @@
+
+/* Shared surfaces are explicit; editors, charts, answer-state markers and tables remain specialised. */
+html[data-brand-ready] body :is(.dlx-hub-card,.dlx-tools-card,.dlx-tool-card,.profile-card,.mld-stat,.mld-resume,.za-tool-card,.dl-lib-workspace,.ss-setup,.ss-plan,.ss-recall,.cap-panel){
+ background:var(--dl-card-bg)!important;color:var(--dl-card-text)!important;border-color:var(--dl-card-border)!important;border-radius:var(--dl-radius-card)!important;
+}
+html[data-brand-ready] body :is(.profile-card,.mld-stat,.mld-resume,.za-tool-card,.ss-setup,.ss-plan,.ss-recall,.cap-panel) :is(h2,h3,h4){color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
+html[data-brand-ready] body :is(.profile-card,.mld-resume,.ss-setup,.ss-plan,.ss-recall) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea):not([disabled]){
+ border-color:var(--dl-card-border)!important;border-radius:var(--dl-radius-control)!important;min-height:var(--ds-control-height);
+}
+html[data-brand-ready] body :is(.dlx-hub-card,.dlx-tools-card,.dlx-tool-card,.za-tool-card):focus-visible{outline:2px solid var(--dl-focus-ring)!important;outline-offset:3px!important}
+html[data-brand-ready] body :is(.dlx-hub-card,.dlx-tools-card,.dlx-tool-card,.za-tool-card):hover{border-color:var(--dl-link)!important;box-shadow:0 8px 20px color-mix(in srgb,var(--dl-brand-secondary) 10%,transparent)!important}

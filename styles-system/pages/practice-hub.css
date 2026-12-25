@@ -1,0 +1,23 @@
+
+/* Final component ownership prevents older global hero and anchor rules from winning. */
+html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-hero{display:grid!important;grid-template-columns:minmax(0,1.65fr) minmax(210px,.65fr);min-height:0!important;margin:0!important;padding:clamp(22px,3vw,40px)!important;background:var(--dl-hero-bg)!important;color:var(--dl-hero-text)!important;border:0!important;border-radius:var(--dl-radius-card)!important;box-shadow:none!important}
+html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-hero:after{content:none!important}
+html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-hero h1{color:var(--dl-hero-text)!important;-webkit-text-fill-color:var(--dl-hero-text)!important;font-size:clamp(2rem,3.2vw,3.2rem)!important;line-height:1.12!important;margin:8px 0 12px!important;max-width:24ch!important}
+html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-hero :is(p,.dlx-hub-eyebrow){color:var(--dl-hero-muted)!important;-webkit-text-fill-color:var(--dl-hero-muted)!important;opacity:1!important}
+html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-hero .dlx-hub-primary{background:var(--dl-nav-active-bg)!important;color:var(--dl-nav-active-text)!important;-webkit-text-fill-color:var(--dl-nav-active-text)!important;border-color:var(--dl-nav-active-bg)!important}
+html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-hero .dlx-hub-secondary{background:transparent!important;color:var(--dl-hero-text)!important;-webkit-text-fill-color:var(--dl-hero-text)!important;border:1px solid var(--dl-hero-muted)!important}
+html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-hero :is(.dlx-hub-primary,.dlx-hub-secondary) span{color:inherit!important;-webkit-text-fill-color:currentColor!important}
+html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-hero-map :is(span,div,b){color:var(--dl-nav-selected-text)!important;-webkit-text-fill-color:var(--dl-nav-selected-text)!important}
+html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-section{margin-top:var(--ds-space-4)!important;padding:0!important}
+html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-section-heading :is(h2,p){color:var(--dl-text)!important;-webkit-text-fill-color:var(--dl-text)!important;opacity:1!important}
+html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-card{display:grid!important;grid-template-columns:46px minmax(0,1fr)!important;min-height:0!important;padding:var(--ds-space-3)!important;align-content:start!important;gap:7px 14px!important;background:var(--dl-card-bg)!important;border:1px solid var(--dl-card-border)!important;color:var(--dl-card-text)!important;text-decoration:none!important}
+html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-card :is(strong,.dlx-hub-card-cta,.dlx-hub-icon,svg){color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important;opacity:1!important}
+html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-card :is(.dlx-hub-card-kicker,span:nth-last-child(2)){color:var(--dl-surface-muted)!important;-webkit-text-fill-color:var(--dl-surface-muted)!important;opacity:1!important}
+html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-card .dlx-hub-icon{background:var(--dl-soft)!important}
+html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-card .dlx-hub-icon svg{stroke:currentColor!important}
+html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-footer{background:var(--dl-card-bg)!important;color:var(--dl-card-text)!important;border-color:var(--dl-card-border)!important}
+html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-footer :is(h2,p,.dlx-hub-secondary){color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
+html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-footer .dlx-hub-secondary{background:var(--dl-card-bg)!important;border:1px solid var(--dl-card-border)!important}
+html[data-brand-ready] body main.dlx-practice-hub :is(.dlx-hub-primary,.dlx-hub-secondary){min-height:44px!important;border-radius:var(--dl-radius-control)!important;text-decoration:none!important;box-shadow:none!important}
+@media(max-width:850px){html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-hero{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:640px){html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-grid{grid-template-columns:minmax(0,1fr)!important}html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-card{padding:16px!important}}
