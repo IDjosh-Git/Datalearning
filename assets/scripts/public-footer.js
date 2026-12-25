@@ -90,9 +90,9 @@
     const view = document.defaultView;
     const updateBrand = brand => {
       if (!brand) return;
-      footer.querySelectorAll('[data-footer-name]').forEach(node => { node.textContent = brand.name || 'DataLearning'; });
+      footer.querySelectorAll('[data-footer-name]').forEach(node => { const name=brand.name||'DataLearning';if(node.textContent!==name)node.textContent=name; });
       const logo = footer.querySelector('[data-footer-logo]');
-      if (logo) { logo.src = view?.DataLearningBrand?.logoFor?.(brand) || brand.logo || url('assets/icons/da-logo.svg'); logo.alt = ''; }
+      if (logo) { const src=view?.DataLearningBrand?.logoFor?.(brand)||brand.logo||url('assets/icons/da-logo.svg');if(logo.getAttribute('src')!==src)logo.src=src;if(logo.alt!=='')logo.alt=''; }
     };
     updateBrand(view?.DataLearningBrand?.current);
     view?.addEventListener('datalearning:brand', event => updateBrand(event.detail));

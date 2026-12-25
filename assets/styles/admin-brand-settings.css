@@ -165,3 +165,36 @@ html[data-brand-ready] body #brandSettings .studio-publish-bar #brandPublish{
 }
 html[data-brand-ready] body #brandSettings #brandPublish:disabled{opacity:.62;cursor:not-allowed}
 @media(max-width:600px){html[data-brand-ready] body #brandSettings .studio-publish-bar{gap:8px!important;padding:10px!important}html[data-brand-ready] body #brandSettings .studio-publish-bar #brandPublish{font-size:.76rem!important;padding-inline:10px!important}}
+
+/* Responsive Studio: no horizontal clipping, accessible controls and an inline publish row. */
+html[data-brand-ready] body #brandSettings :is(.studio-layout,.appearance-controls,.appearance-preview,.studio-card,.studio-hero,.studio-publish-bar){min-width:0;box-sizing:border-box}
+html[data-brand-ready] body #brandSettings .studio-publish-bar #brandSettingsMessage{overflow-wrap:anywhere;min-width:0}
+html[data-brand-ready] body #brandSettings .studio-card :is(label,select,input,output){min-width:0;max-width:100%;box-sizing:border-box}
+@media(max-width:760px){
+ html[data-brand-ready] body #brandSettings[data-active]{width:100%!important;max-width:100%!important;padding-inline:0!important}
+ html[data-brand-ready] body #brandSettings .studio-layout{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+ html[data-brand-ready] body #brandSettings .appearance-controls{gap:14px!important}
+ html[data-brand-ready] body #brandSettings .studio-hero{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;align-items:start!important;padding:18px!important}
+ html[data-brand-ready] body #brandSettings .studio-hero>div{min-width:0}
+ html[data-brand-ready] body #brandSettings .studio-hero h1{font-size:clamp(1.45rem,6vw,2rem)!important;overflow-wrap:anywhere}
+ html[data-brand-ready] body #brandSettings .studio-publish-state{width:100%;min-width:0;box-sizing:border-box}
+ html[data-brand-ready] body #brandSettings .studio-card{padding:14px!important;gap:14px!important}
+ html[data-brand-ready] body #brandSettings #studio-layout .brand-fields{grid-template-columns:minmax(0,1fr)!important}
+ html[data-brand-ready] body #brandSettings #studio-palette .brand-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ html[data-brand-ready] body #brandSettings .studio-swatch input[type=color]{width:100%!important;min-height:66px!important;height:76px!important}
+ html[data-brand-ready] body #brandSettings .studio-card :is(input,select){font-size:1rem!important;min-height:46px!important}
+ html[data-brand-ready] body #brandSettings .studio-logo-row{grid-template-columns:56px minmax(0,1fr);gap:10px}
+ html[data-brand-ready] body #brandSettings .studio-app-icon{width:56px;height:56px}
+ html[data-brand-ready] body #brandSettings .studio-device-switch button{min-height:44px}
+ html[data-brand-ready] body #brandSettings .appearance-preview{position:static!important;width:100%;max-width:100%}
+ html[data-brand-ready] body #brandSettings #brandPreviewRoute{margin-left:0!important;width:100%;white-space:normal;overflow-wrap:anywhere}
+ html[data-brand-ready] body #brandSettings .studio-publish-bar{position:static!important;grid-template-columns:minmax(0,1fr) auto!important;padding:10px!important;gap:8px!important;margin-bottom:env(safe-area-inset-bottom,0px)}
+ html[data-brand-ready] body #brandSettings #brandSettingsMessage{font-size:.78rem!important;line-height:1.4!important}
+ html[data-brand-ready] body #brandSettings #brandPublish{max-width:100%;min-height:44px!important;font-size:.78rem!important;padding:10px!important;white-space:nowrap}
+}
+@media(max-width:350px){
+ html[data-brand-ready] body #brandSettings .studio-card{padding:12px!important}
+ html[data-brand-ready] body #brandSettings .studio-swatch output{font-size:.72rem!important;padding:8px!important}
+ html[data-brand-ready] body #brandSettings .studio-publish-bar{gap:6px!important;padding:8px!important}
+ html[data-brand-ready] body #brandSettings #brandPublish{font-size:.72rem!important;padding-inline:8px!important}
+}

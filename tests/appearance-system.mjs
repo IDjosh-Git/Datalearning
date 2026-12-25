@@ -31,4 +31,8 @@ assert(html.includes('id="brandPublish"'));
 for(const key of ["dm","jakarta","inter","manrope","outfit","sora","space","source","work","lora","system"]){assert(validateAppearance({font:key,heading:key}));assert.notEqual(brand.resolve({...b,settings:{font:key,heading:key}}).values['--dl-font-body'],'');assert(html.includes('value="'+key+'"'))}
 for(const name of ['inter','manrope','outfit','sora','space-grotesk','source-sans-3','work-sans','lora']){assert(fs.existsSync('assets/fonts/'+name+'-latin-wght-normal.woff2'));assert(fs.existsSync('assets/fonts/'+name+'-OFL.txt'))}
 assert(fs.readFileSync('database/SINGLE_PUBLISHED_APPEARANCE_MIGRATION.sql','utf8').includes('DROP TABLE IF EXISTS public.app_branding_history'));
-console.log('PASS appearance enums, CSS token compiler, light/dark/system palettes, contrast, layout and single published theme');
+const runtime=fs.readFileSync('assets/scripts/brand-runtime.js','utf8');
+assert(runtime.includes('if(unchanged)return false;'));
+assert(runtime.includes("if(!link){link=document.createElement('link')"));
+assert(adminJs.includes("dataset.dirty==='true')return;"));
+console.log('PASS appearance enums, CSS token compiler, light/dark/system palettes, contrast, layout, single published theme and silent refresh wiring');

@@ -5,7 +5,7 @@
  const normalize=input=>Object.fromEntries(Object.entries(options).map(([key,allowed])=>[key,allowed.includes(input?.[key])?input[key]:fallback.settings[key]]));
  const root=document.documentElement,media=window.matchMedia?.('(prefers-color-scheme: dark)');
  root.dataset.brandPending='';
- let current=null,originalTitle,pending;
+ let current=null,originalTitle,pending,lastMode=null;
  const logoFor=b=>b?.logo||logoData(b||fallback);
  const validHex=x=>typeof x==='string'&&/^#[0-9a-fA-F]{6}$/.test(x);
  const luminance=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((s,c,i)=>s+c*[.2126,.7152,.0722][i],0);
@@ -53,31 +53,35 @@
  function paint(){
   if(!current)return;
   const {dark,values}=resolve(current);
-  for(const [k,v] of Object.entries(values))root.style.setProperty(k,v);
-  root.dataset.brandMode=dark?'dark':'light';root.style.colorScheme=dark?'dark':'light';root.dataset.brandContrast=dark?'light-on-dark':'dark-on-light';root.dataset.brandReady='true';
-  if(document.body){document.body.style.setProperty('background-color',values['--dl-brand-background'],'important');document.body.style.setProperty('background-image','none','important');document.body.style.setProperty('color',values['--dl-text'],'important')}
+  for(const [k,v] of Object.entries(values))if(root.style.getPropertyValue(k)!==v)root.style.setProperty(k,v);
+  lastMode=dark;const mode=dark?'dark':'light',contrastMode=dark?'light-on-dark':'dark-on-light';if(root.dataset.brandMode!==mode)root.dataset.brandMode=mode;if(root.style.colorScheme!==mode)root.style.colorScheme=mode;if(root.dataset.brandContrast!==contrastMode)root.dataset.brandContrast=contrastMode;if(root.dataset.brandReady!=='true')root.dataset.brandReady='true';
+  if(document.body){for(const [key,value] of [['background-color',values['--dl-brand-background']],['background-image','none'],['color',values['--dl-text']]]){const style=document.body.style;if(style.getPropertyValue(key)!==value||style.getPropertyPriority(key)!=='important')style.setProperty(key,value,'important')}}
  }
  function updateDocument(){
   if(!current)return;
   paint();const b=current,name=String(b.name||fallback.name).trim();originalTitle??=document.title;
-  document.title=originalTitle.replace(/DataLearning|Data Analysis Learning Path|data learning/gi,name);
-  document.querySelectorAll('meta[name="theme-color"]').forEach(el=>el.content=b.secondary);
-  document.querySelectorAll('.dlp-brand span,.dlu-brand-name,.dlx-loader-wordmark,.brand-name,[data-brand-name],[data-academy-name],.ac-brand strong').forEach(el=>{if(el.dataset.brandOriginal===undefined)el.dataset.brandOriginal=el.textContent||'';el.textContent=name});
+  const title=originalTitle.replace(/DataLearning|Data Analysis Learning Path|data learning/gi,()=>name);if(document.title!==title)document.title=title;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(el=>{if(el.content!==b.secondary)el.content=b.secondary});
+  document.querySelectorAll('.dlp-brand span,.dlu-brand-name,.dlx-loader-wordmark,.brand-name,[data-brand-name],[data-academy-name],.ac-brand strong').forEach(el=>{if(el.dataset.brandOriginal===undefined)el.dataset.brandOriginal=el.textContent||'';if(el.textContent!==name)el.textContent=name});
   const src=logoFor(b);
-  document.querySelectorAll('img[src*="da-logo"],img[data-brand-logo],img[data-academy-logo],img[data-footer-logo],.dlp-brand img,.dlu-brand img,.ac-brand img').forEach(el=>{if(['brandPreviewLogo','brandAppIcon'].includes(el.id))return;el.dataset.brandLogo='';if(el.getAttribute('src')!==src)el.src=src;el.alt=name+' logo'});
-  document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(el=>{const size=el.rel==='apple-touch-icon'?180:32;const href='/api/branding?icon='+size+'&v='+encodeURIComponent(b.version||0);if(el.getAttribute('href')!==href)el.href=href;el.type='image/png'});
-  let link=document.getElementById('dl-published-appearance');if(!link){link=document.createElement('link');link.id='dl-published-appearance';link.rel='stylesheet';link.href='/assets/styles/brand-runtime.css?v=premium-single-theme-fonts';}(document.body||document.head).append(link);
-  const art=document.querySelector('#dlxPageLoader .dlx-loader-art');if(art){art.classList.add('has-brand-logo');let img=art.querySelector('.dlx-loader-brand-logo');if(!img){img=document.createElement('img');img.className='dlx-loader-brand-logo';img.decoding='async';art.append(img)}img.src=src;img.alt=name+' logo'}
+  document.querySelectorAll('img[src*="da-logo"],img[data-brand-logo],img[data-academy-logo],img[data-footer-logo],.dlp-brand img,.dlu-brand img,.ac-brand img').forEach(el=>{if(['brandPreviewLogo','brandAppIcon'].includes(el.id))return;if(el.dataset.brandLogo===undefined)el.dataset.brandLogo='';if(el.getAttribute('src')!==src)el.src=src;if(el.alt!==name+' logo')el.alt=name+' logo'});
+  document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(el=>{const size=el.rel==='apple-touch-icon'?180:32;const href='/api/branding?icon='+size+'&v='+encodeURIComponent(b.version||0);if(el.getAttribute('href')!==href)el.href=href;if(el.type!=='image/png')el.type='image/png'});
+  let link=document.getElementById('dl-published-appearance');if(!link){link=document.createElement('link');link.id='dl-published-appearance';link.rel='stylesheet';link.href='/assets/styles/brand-runtime.css?v=premium-silent-refresh';(document.body||document.head).append(link);}
+  const art=document.querySelector('#dlxPageLoader .dlx-loader-art');if(art){art.classList.add('has-brand-logo');let img=art.querySelector('.dlx-loader-brand-logo');if(!img){img=document.createElement('img');img.className='dlx-loader-brand-logo';img.decoding='async';art.append(img)}if(img.getAttribute('src')!==src)img.src=src;if(img.alt!==name+' logo')img.alt=name+' logo'}
   window.dispatchEvent(new CustomEvent('datalearning:brand',{detail:{...b}}));
  }
  function apply(input){
   if(!input||!['primary','secondary','accent','background'].every(k=>validHex(input[k])))return false;
   if(current?.version>0&&Number(input.version||0)<current.version)return false;
-  current=resolve(input).b;paint();if(document.readyState!=='loading')updateDocument();return true;
+  const next=resolve(input).b;
+  const unchanged=current&&['name','primary','secondary','accent','background','logo','version'].every(k=>current[k]===next[k])&&Object.keys(options).every(k=>current.settings[k]===next.settings[k]);
+  // Periodic refreshes must not repaint, reinsert CSS, or notify listeners when nothing changed.
+  if(unchanged)return false;
+  current=next;if(document.readyState==='loading')paint();else updateDocument();return true;
  }
  function refresh(){if(pending)return pending;pending=(async()=>{try{const response=await fetch('/api/branding',{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(8500)});if(response.ok)apply(await response.json())}catch{}finally{if(!current)apply(fallback);if(root.dataset.brandPending!==undefined){delete root.dataset.brandPending;window.dispatchEvent(new Event('datalearning:brand-settled'))}pending=null}})();return pending}
  document.addEventListener('DOMContentLoaded',()=>{if(!current)apply(fallback);updateDocument()},{once:true});
- media?.addEventListener('change',()=>{if(current?.settings.mode==='system')updateDocument()});
+ media?.addEventListener('change',()=>{if(current?.settings.mode==='system'&&lastMode!==Boolean(media?.matches))paint()});
  window.DataLearningBrand={refresh,apply,logoFor,resolve,defaults:fallback,get current(){return current}};
  void refresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current)void refresh()});window.addEventListener('focus',()=>{if(current)void refresh()});setInterval(()=>{if(!document.hidden)refresh()},30000);
 })();

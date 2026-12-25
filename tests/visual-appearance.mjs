@@ -5,8 +5,8 @@ import {iconPng,publishedManifest} from '../lib/brand-assets.js';
 const dist=path.resolve('dist'),output=path.resolve('visual-artifacts');fs.mkdirSync(output,{recursive:true});
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
 const routes={'/':'/public-pages/landing.html','/courses':'/course-info/catalog.html','/career-paths':'/public-pages/career-paths.html','/start-here':'/public-pages/start-here.html','/free-lesson':'/public-pages/free-lesson.html'};
-let mode='light',palette='ocean';
-const config=()=>({name:'DataLearning',...(palette==='wood'?{primary:'#770101',secondary:'#023048',accent:'#C58A69',background:'#F0EDDE'}:{primary:'#123B4A',secondary:'#183047',accent:'#B66B42',background:'#F8FAFC'}),logo:null,version:1,settings:{mode}});
+let mode='light',palette='ocean',revision=1;
+const config=()=>({name:'DataLearning',...(palette==='wood'?{primary:'#770101',secondary:'#023048',accent:'#C58A69',background:'#F0EDDE'}:{primary:'#123B4A',secondary:'#183047',accent:'#B66B42',background:'#F8FAFC'}),logo:null,version:revision,settings:{mode}});
 const server=http.createServer(async (req,res)=>{
  const url=new URL(req.url,'http://localhost');
  if(url.pathname==='/api/branding'||url.pathname==='/manifest.webmanifest'){
@@ -23,10 +23,11 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='h
 const browser=await chromium.launch({headless:true});
 try{
  const pages=[['landing','/'],['catalogue','/courses'],['career','/career-paths'],['course','/course-info/excel.html'],['discover','/index.html'],['account','/account.html'],['practice','/practice.html'],['practice-hub','/practice-hub.html'],['questions','/questions.html'],['quiz','/quiz.html'],['capstone','/capstone.html'],['study-tools','/study-tools.html'],['learning-coach','/learning-coach.html'],['reference','/reference.html'],['prompt-library','/prompt-library.html'],['profile','/profile.html'],['tutor','/tutor.html'],['appearance','/admin.html#admin-appearance']];
- for(const theme of ['light','dark','system'])for(const viewport of [{width:1366,height:900},{width:390,height:844}]){
+ for(const theme of ['light','dark','system'])for(const viewport of [{width:1366,height:900},{width:390,height:844},{width:320,height:700}]){
   mode=theme;palette=theme==='system'?'wood':'ocean';
   const context=await browser.newContext({viewport,colorScheme:theme==='system'?'dark':'light',serviceWorkers:'block'});
   for(const [name,route] of pages){
+   if(viewport.width===320&&name!=='appearance')continue;revision=1;palette=theme==='system'?'wood':'ocean';
    const page=await context.newPage();
    await page.route('**/assets/scripts/auth-gate.js*',r=>r.fulfill({contentType:'text/javascript',body:"document.documentElement.classList.remove('dalp-auth-checking');window.DALP_AUTH_READY=Promise.resolve({id:'visual-fixture'});"}));
    await page.route('**/*',r=>r.request().url().startsWith(origin)?r.fallback():r.abort());
@@ -85,11 +86,27 @@ try{
    }
    if(name==='appearance'){
     const studio=page.locator('#brandSettings');await studio.waitFor({state:'visible'});
+    await page.waitForFunction(()=>document.getElementById('brandDraftState').textContent!=='Loading published theme');
     assert.equal(await studio.locator('#brand-preset option').count(),33);
+    const idle=await page.evaluate(async()=>{
+     const runtime=window.DataLearningBrand,link=document.getElementById('dl-published-appearance'),parent=link.parentNode;
+     let events=0,moves=0;const onBrand=()=>events++;window.addEventListener('datalearning:brand',onBrand);
+     const observer=new MutationObserver(records=>{for(const r of records)if([...r.addedNodes,...r.removedNodes].includes(link))moves++});observer.observe(parent,{childList:true});
+     await runtime.refresh();await runtime.refresh();await Promise.resolve();
+     observer.disconnect();window.removeEventListener('datalearning:brand',onBrand);return {events,moves,same:link===document.getElementById('dl-published-appearance')};
+    });assert.deepEqual(idle,{events:0,moves:0,same:true},'unchanged background refresh is silent');
+    if(viewport.width<=760){
+     const layout=await studio.evaluate(el=>{const layout=el.querySelector('.studio-layout'),bar=el.querySelector('.studio-publish-bar');return {columns:getComputedStyle(layout).gridTemplateColumns.split(' ').length,width:el.clientWidth,scroll:el.scrollWidth,barWidth:bar.clientWidth,barScroll:bar.scrollWidth}});
+     assert.equal(layout.columns,1);assert(layout.scroll<=layout.width+4,'mobile Appearance has no horizontal overflow');assert(layout.barScroll<=layout.barWidth+4,'mobile publish row fits');
+    }
     assert.equal(await studio.locator('.studio-preset-gallery,#brandReset,#brandDiscard').count(),0);
     const row=await studio.locator('.studio-publish-bar').evaluate(el=>{const a=el.querySelector('#brandSettingsMessage').getBoundingClientRect(),b=el.querySelector('#brandPublish').getBoundingClientRect();return {vertical:Math.abs((a.top+a.bottom-b.top-b.bottom)/2),gap:b.left-a.right}});
     assert(row.vertical<3&&row.gap>=0,'status and publish share a row');
     await studio.locator('#brand-preset').selectOption('midnight');assert.equal((await studio.locator('#brand-primary').inputValue()).toUpperCase(),'#203D75');assert.equal((await studio.locator('#brand-background').inputValue()).toUpperCase(),'#F2F6FC');assert(await studio.locator('#brandPublish').isEnabled());
+    // A remote publish updates the shared theme but must not overwrite this administrator's draft.
+    revision=2;palette=palette==='wood'?'ocean':'wood';
+    const silent=await page.evaluate(async()=>{const runtime=window.DataLearningBrand,link=document.getElementById('dl-published-appearance'),input=document.getElementById('brand-name');input.focus();const url=location.href;await runtime.refresh();return {version:runtime.current.version,link:link===document.getElementById('dl-published-appearance'),focus:document.activeElement===input,url:location.href===url,draft:document.getElementById('brand-primary').value}});
+    assert.equal(silent.version,2);assert(silent.link&&silent.focus&&silent.url);assert.equal(silent.draft.toUpperCase(),'#203D75','remote refresh preserves unsaved draft');
     assert.equal(await studio.locator('#brand-history').count(),0);
     const gap=await studio.locator('.studio-hero').evaluate(el=>el.getBoundingClientRect().top-el.closest('#brandSettings').getBoundingClientRect().top);assert(gap>=18,'appearance hero clearance');
     const swatch=await studio.locator('#brand-primary').evaluate(el=>({w:el.clientWidth,h:el.clientHeight}));assert(swatch.w>=70&&swatch.h>=60,'full size swatch');
