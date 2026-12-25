@@ -140,13 +140,6 @@ html[data-brand-ready] body #brandSettings[data-active]{
  padding-block-start:clamp(20px,3vw,36px)!important;
 }
 html[data-brand-ready] body #brandSettings .studio-hero{margin-block-start:0!important;margin-block-end:var(--ds-space-3,24px)!important}
-#brandSettings .studio-preset-gallery{border:1px solid var(--dl-card-border);border-radius:var(--dl-radius-card);padding:12px;min-width:0}
-#brandSettings .studio-preset-gallery summary{cursor:pointer;font-weight:700;color:var(--dl-card-text);padding:4px 0 10px}
-#brandSettings .studio-preset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;max-height:330px;overflow:auto;padding:2px;overscroll-behavior:contain}
-html[data-brand-ready] body #brandSettings .studio-preset-tile{display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px;align-items:stretch;text-align:left;padding:7px!important;min-width:0;min-height:78px;border:1px solid var(--dl-card-border)!important;border-radius:var(--dl-radius-control)!important;background:var(--dl-card-bg)!important;color:var(--dl-card-text)!important;box-shadow:none!important;font-size:.76rem!important;font-weight:700}
-html[data-brand-ready] body #brandSettings .studio-preset-tile[aria-pressed=true]{outline:2px solid var(--dl-link)!important;outline-offset:-2px!important}
-#brandSettings .studio-preset-colours{display:flex;height:34px;width:100%;border-radius:6px;overflow:hidden;border:1px solid var(--dl-card-border)}
-#brandSettings .studio-preset-colours span{flex:1;min-width:0;background:var(--preset-swatch)!important}
 #brandSettings #studio-palette .brand-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
 html[data-brand-ready] body #brandSettings .studio-swatch{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;min-width:0;padding:0!important;overflow:hidden;background:var(--dl-card-bg)!important;border:1px solid var(--dl-card-border)!important;border-radius:var(--dl-radius-control)!important}
 html[data-brand-ready] body #brandSettings .studio-swatch input[type=color]{display:block!important;appearance:none;-webkit-appearance:none;width:100%!important;max-width:none!important;height:clamp(64px,8vw,102px)!important;min-height:64px!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;background:var(--swatch-color)!important;cursor:pointer}
@@ -158,4 +151,17 @@ html[data-brand-ready] body #brandSettings .studio-single-theme p{color:var(--dl
 html[data-brand-ready] body #brandSettings #brandPreview .brand-preview-content{font-family:var(--brand-preview-font)!important}
 html[data-brand-ready] body #brandSettings #brandPreview .brand-preview-example :is(p,span){font-family:var(--brand-preview-font)!important}
 html[data-brand-ready] body #brandSettings #brandPreview .brand-preview-example strong{font-family:var(--brand-preview-heading)!important}
-@media(max-width:360px){#brandSettings .studio-preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#brandSettings #studio-palette .brand-fields{gap:8px!important}}
+@media(max-width:360px){#brandSettings #studio-palette .brand-fields{gap:8px!important}}
+
+/* Single publishing row: status and primary action, no duplicate secondary controls. */
+html[data-brand-ready] body #brandSettings .studio-publish-bar{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;min-width:0;
+}
+html[data-brand-ready] body #brandSettings .studio-publish-bar #brandSettingsMessage{
+ grid-column:auto!important;min-width:0;align-self:center;border:0!important;background:transparent!important;padding:4px 0!important;line-height:1.4;
+}
+html[data-brand-ready] body #brandSettings .studio-publish-bar #brandPublish{
+ grid-column:auto!important;min-height:44px!important;white-space:nowrap;padding:10px 16px!important;justify-self:end;align-self:center;
+}
+html[data-brand-ready] body #brandSettings #brandPublish:disabled{opacity:.62;cursor:not-allowed}
+@media(max-width:600px){html[data-brand-ready] body #brandSettings .studio-publish-bar{gap:8px!important;padding:10px!important}html[data-brand-ready] body #brandSettings .studio-publish-bar #brandPublish{font-size:.76rem!important;padding-inline:10px!important}}

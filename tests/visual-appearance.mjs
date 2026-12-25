@@ -85,7 +85,11 @@ try{
    }
    if(name==='appearance'){
     const studio=page.locator('#brandSettings');await studio.waitFor({state:'visible'});
-    assert.equal(await studio.locator('[data-theme-preset]').count(),32);
+    assert.equal(await studio.locator('#brand-preset option').count(),33);
+    assert.equal(await studio.locator('.studio-preset-gallery,#brandReset,#brandDiscard').count(),0);
+    const row=await studio.locator('.studio-publish-bar').evaluate(el=>{const a=el.querySelector('#brandSettingsMessage').getBoundingClientRect(),b=el.querySelector('#brandPublish').getBoundingClientRect();return {vertical:Math.abs((a.top+a.bottom-b.top-b.bottom)/2),gap:b.left-a.right}});
+    assert(row.vertical<3&&row.gap>=0,'status and publish share a row');
+    await studio.locator('#brand-preset').selectOption('midnight');assert.equal((await studio.locator('#brand-primary').inputValue()).toUpperCase(),'#203D75');assert.equal((await studio.locator('#brand-background').inputValue()).toUpperCase(),'#F2F6FC');assert(await studio.locator('#brandPublish').isEnabled());
     assert.equal(await studio.locator('#brand-history').count(),0);
     const gap=await studio.locator('.studio-hero').evaluate(el=>el.getBoundingClientRect().top-el.closest('#brandSettings').getBoundingClientRect().top);assert(gap>=18,'appearance hero clearance');
     const swatch=await studio.locator('#brand-primary').evaluate(el=>({w:el.clientWidth,h:el.clientHeight}));assert(swatch.w>=70&&swatch.h>=60,'full size swatch');

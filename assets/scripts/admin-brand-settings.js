@@ -23,28 +23,25 @@
   get('brandPreviewRoute').textContent=route;get('brandPreviewTitle').textContent=title;get('brandPreviewCopy').textContent=copy;
   const pairs=[['Primary / white',ratio(b.primary,'#FFFFFF')],['Secondary / white',ratio(b.secondary,'#FFFFFF')],['Background / secondary',ratio(b.background,b.secondary)]],valid=pairs.every(x=>x[1]>=4.5);
   const note=get('brandContrastStatus');note.textContent=(valid?'Contrast passes WCAG AA for these text pairs. ':'Adjust colours before publishing. ')+pairs.map(([label,value])=>label+': '+value.toFixed(2)+':1').join(' · ');note.dataset.state=valid?'success':'error';
-  const selected=Object.keys(presets).find(k=>paletteKeys.every(f=>presets[k][f].toLowerCase()===b[f].toLowerCase()))||'';get('brand-preset').value=selected;form.querySelectorAll('[data-theme-preset]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themePreset===selected)));
+  const selected=Object.keys(presets).find(k=>paletteKeys.every(f=>presets[k][f].toLowerCase()===b[f].toLowerCase()))||'';get('brand-preset').value=selected;
   const dirty=Boolean(published&&(fields.some(k=>String(published[k]).toLowerCase()!==String(b[k]).toLowerCase())||settingKeys.some(k=>(published.settings?.[k]||settingDefaults[k])!==b.settings[k])||(published.logo||null)!==draftLogo));
   get('brandDraftState').textContent=busy?'Publishing…':!published?'Loading published theme':dirty?'Unpublished changes':'Published theme';
   get('brandDraftState').parentElement.dataset.dirty=String(dirty);
   get('brandVersionLabel').textContent=published?'One active theme · replaces previous settings':'Single published theme';
-  save.disabled=!published||busy||reading||!valid||name.length<2;
+  save.disabled=!published||busy||reading||!valid||name.length<2||!dirty;
   return valid;
  }
  function show(b){published={...b};draftLogo=b.logo||null;uploadVersion++;reading=false;for(const f of fields)get('brand-'+f).value=b[f]||'';for(const k of settingKeys)get('brand-setting-'+k).value=b.settings?.[k]||settingDefaults[k];get('brand-logo').value='';preview()}
  async function load(){try{const r=await fetch('/api/branding',{cache:'no-store'});if(!r.ok)throw Error('Brand settings unavailable; database migration may be required');show(await r.json());status('Published settings loaded')}catch(e){status(e.message,'error');save.disabled=true}}
  async function submit(payload){if(busy||!published)return;busy=true;preview();status('Publishing to all devices…');try{const r=await fetch('/api/branding',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({...payload,expectedVersion:published.version||0})});const raw=await r.text();let data=null;try{data=raw?JSON.parse(raw):null}catch{}if(!r.ok)throw Error(data?.error||'Publish failed ('+r.status+'). Please try again.');if(!data||typeof data!=='object')throw Error('Unexpected server response');show(data);window.DataLearningBrand?.apply(data);status('Published and replaced the previous theme. Other open devices refresh within approximately 30 seconds.','success')}catch(e){status(e.message||'Unable to publish settings. Please try again.','error')}finally{busy=false;preview()}}
  form.querySelectorAll('[data-brand-device]').forEach(button=>button.addEventListener('click',()=>{get('brandPreviewFrame').dataset.device=button.dataset.brandDevice;form.querySelectorAll('[data-brand-device]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)))}));
- form.addEventListener('input',e=>{if(e.target.id!=='brand-preset'&&e.target.id!=='brand-logo')preview()});
+ form.addEventListener('input',e=>{if(e.target.id!=='brand-preset'&&e.target.id!=='brand-logo'){preview();if(published&&!busy&&message.dataset.state!=='error')status(save.disabled?'Published theme is unchanged.':'Unpublished changes. Save & Publish to apply.')}});
  get('brand-preview-scope').addEventListener('change',preview);
  function applyPreset(id){const preset=presets[id];if(!preset)return;for(const k of paletteKeys)get('brand-'+k).value=preset[k];preview();status(preset.name+' applied to draft. Publish to replace the current theme.')}
  get('brand-preset').addEventListener('change',()=>applyPreset(get('brand-preset').value));
- form.querySelectorAll('[data-theme-preset]').forEach(button=>button.addEventListener('click',()=>applyPreset(button.dataset.themePreset)));
  get('brand-logo').addEventListener('change',()=>{const file=get('brand-logo').files?.[0],version=++uploadVersion;if(!file){reading=false;preview();return}if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>1572864){reading=false;get('brand-logo').value='';preview();status('Select PNG, JPEG or WebP 1.5 MB or smaller','error');return}reading=true;preview();const reader=new FileReader();reader.onload=()=>{if(version!==uploadVersion)return;draftLogo=reader.result;reading=false;preview();status('Logo ready in draft.')};reader.onerror=()=>{if(version!==uploadVersion)return;reading=false;get('brand-logo').value='';preview();status('Unable to read the logo file.','error')};reader.readAsDataURL(file)});
  form.addEventListener('submit',e=>{e.preventDefault();if(!preview()||save.disabled)return;submit({...getDraft(),logo:draftLogo,settings:getSettings()})});
- get('brandReset').addEventListener('click',()=>{if(published&&!busy&&confirm('Restore default branding for every user and device?'))submit({reset:true})});
  get('brandRemoveLogo').addEventListener('click',()=>{uploadVersion++;reading=false;get('brand-logo').value='';draftLogo=null;preview();status('New built-in DataLearning mark ready. Save & Publish to apply.')});
- get('brandDiscard').addEventListener('click',()=>{if(published&&!busy){show(published);status('Draft discarded. Published settings restored.')}});
  window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change',preview);
  save.disabled=true;load();
 })();
