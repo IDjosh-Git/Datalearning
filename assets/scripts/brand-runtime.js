@@ -1,83 +1,72 @@
-/* Resolve the published palette before revealing a new page. */
+/* DataLearning published design system. A single resolver owns light, dark and system palettes. */
 (()=>{'use strict';
- const fallback={name:'DataLearning',primary:'#123B4A',secondary:'#183047',accent:'#B66B42',background:'#F8FAFC',logo:null};
- const root=document.documentElement;
+ const fallback={name:'DataLearning',primary:'#123B4A',secondary:'#183047',accent:'#B66B42',background:'#F8FAFC',logo:null,version:0,settings:{"mode":"light","font":"dm","heading":"jakarta","scale":"standard","density":"comfortable","width":"standard","radius":"soft","navigation":"solid"}};
+ const options={"mode":["light","dark","system"],"font":["dm","jakarta","system"],"heading":["jakarta","dm","system"],"scale":["small","standard","large"],"density":["compact","comfortable","spacious"],"width":["narrow","standard","wide"],"radius":["square","soft","rounded"],"navigation":["solid","gradient"]};
+ const normalize=input=>Object.fromEntries(Object.entries(options).map(([key,allowed])=>[key,allowed.includes(input?.[key])?input[key]:fallback.settings[key]]));
+ const root=document.documentElement,media=window.matchMedia?.('(prefers-color-scheme: dark)');
  root.dataset.brandPending='';
- let current=null, originalTitle;
+ let current=null,originalTitle,pending;
  const logoFor=b=>b?.logo||'/assets/icons/da-logo.svg?v=unified-brand-1';
- const validHex=x=>/^#[0-9a-fA-F]{6}$/.test(x||'');
- const luminance=hex=>{const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};
+ const validHex=x=>typeof x==='string'&&/^#[0-9a-fA-F]{6}$/.test(x);
+ const luminance=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((s,c,i)=>s+c*[.2126,.7152,.0722][i],0);
  const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
- const bestReadable=(bg,preferred)=>[preferred,'#172B3A','#FFFFFF'].sort((a,b)=>contrast(b,bg)-contrast(a,bg))[0];
+ const bestReadable=(bg,preferred)=>[preferred,'#0B0909','#FFFFFF'].sort((a,b)=>contrast(b,bg)-contrast(a,bg))[0];
  const blendHex=(foreground,background,amount)=>{const f=[1,3,5].map(i=>parseInt(foreground.slice(i,i+2),16)),b=[1,3,5].map(i=>parseInt(background.slice(i,i+2),16));return'#'+f.map((c,i)=>Math.round(c*amount+b[i]*(1-amount)).toString(16).padStart(2,'0')).join('').toUpperCase()};
  const readableMuted=(background,foreground)=>{let low=0,high=.82,best=foreground;for(let i=0;i<20;i++){const mid=(low+high)/2,candidate=blendHex(foreground,background,mid);if(contrast(candidate,background)>=4.5){best=candidate;low=mid}else high=mid}return best};
- const readableOnWhite=hex=>{
-  const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)
-    .map(channel=>channel<=.04045?channel/12.92:((channel+.055)/1.055)**2.4);
-  return 1.05/(.05+.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2])>=4.5;
- };
- function apply(input){
-  const b={...fallback,...input};if(current?.version>0&&b.version<current.version)return false;if(!['primary','secondary','accent','background'].every(k=>validHex(b[k])))return false;
-  for(const key of ['primary','secondary'])if(!readableOnWhite(b[key]))b[key]=fallback[key];
-  const pageText=bestReadable(b.background,b.secondary),surface=blendHex('#FFFFFF',b.background,.94),surfaceText=bestReadable(surface,'#172B3A'),mutedText=readableMuted(b.background,pageText);
-  const values={'--dl-text':pageText,'--dl-muted':mutedText,'--dl-surface':surface,'--dl-surface-text':surfaceText,'--premium-ink':pageText,'--dl-brand-primary':b.primary,'--dl-brand-secondary':b.secondary,'--dl-brand-accent':b.accent,'--dl-brand-background':b.background,'--dl-paper':b.background,'--dl-ink':b.secondary,'--dl-accent':b.accent,'--dl-accent-dark':b.primary,'--dl-outline':'#D8E1E8','--ui-accent':b.primary,'--ui-accent-strong':b.primary,'--ui-blue':b.secondary,'--ui-deep':b.secondary,'--ui-ink':b.secondary,'--brand-navy':b.secondary,'--brand-blue':b.secondary,'--brand-orange':b.primary,'--brand-accent':b.accent,'--auth-navy':b.secondary,'--auth-coral':b.primary,'--accent':b.primary,'--primary':b.secondary,'--ink':b.secondary,'--navy':b.secondary,'--bw-midnight':b.secondary,'--bw-burgundy':b.primary,'--bw-copper':b.accent,'--ui-paper':b.background,'--paper':b.background,'--bw-ivory':b.background,'--bw-nav-gradient':`linear-gradient(145deg,${b.secondary},${b.primary})`,'--bw-top-gradient':`linear-gradient(105deg,${b.secondary},${b.primary})`};
-  const navActive=blendHex('#FFFFFF',b.secondary,.94);
-  Object.assign(values,{'--dl-nav-bg':b.secondary,'--dl-nav-text':'#FFFFFF','--dl-nav-active-bg':navActive,'--dl-nav-active-text':bestReadable(navActive,b.secondary),'--dl-nav-border':blendHex('#FFFFFF',b.secondary,.25),'--dl-action-bg':b.primary,'--dl-action-text':'#FFFFFF','--dl-card-bg':surface,'--dl-card-text':surfaceText,'--dl-card-border':blendHex(pageText,b.background,.16),'--dl-focus-ring':pageText,'--dl-radius-card':'16px','--dl-radius-control':'10px','--dl-space-unit':'8px'});
+ const fonts={dm:'"DM Sans", system-ui, sans-serif',jakarta:'"Plus Jakarta Sans", system-ui, sans-serif',system:'system-ui, sans-serif'};
+ function resolve(input,systemDark=Boolean(media?.matches)){
+  const b={...fallback,...input,settings:normalize(input?.settings)};
+  for(const key of ['primary','secondary','accent','background'])if(!validHex(b[key]))b[key]=fallback[key];
+  for(const key of ['primary','secondary'])if(contrast(b[key],'#FFFFFF')<4.5)b[key]=fallback[key];
+  const s=b.settings,dark=s.mode==='dark'||s.mode==='system'&&systemDark;
+  const canvas=dark?blendHex(b.secondary,'#0B0909',.25):b.background;
+  const surface=dark?blendHex(b.secondary,'#0B0909',.48):blendHex('#FFFFFF',canvas,.94);
+  const pageText=bestReadable(canvas,dark?'#FFFFFF':b.secondary),surfaceText=bestReadable(surface,pageText),muted=readableMuted(canvas,pageText),surfaceMuted=readableMuted(surface,surfaceText);
+  const line=blendHex(pageText,canvas,dark?.27:.16),navActive=dark?blendHex('#FFFFFF',b.secondary,.22):blendHex('#FFFFFF',b.secondary,.94),navText=bestReadable(b.secondary,'#FFFFFF'),navActiveText=bestReadable(navActive,navText);
+  const action=dark?blendHex(b.primary,'#FFFFFF',.67):b.primary,actionText=bestReadable(action,'#FFFFFF');
+  const link=contrast(b.accent,canvas)>=4.5?b.accent:dark?blendHex('#FFFFFF',b.accent,.70):b.primary;
+  const danger=dark?blendHex('#FFFFFF','#B42318',.66):'#B42318';
+  const success=dark?blendHex('#FFFFFF',b.primary,.72):b.primary;
+  const navGradient='linear-gradient(145deg,'+b.secondary+','+b.primary+')',topGradient='linear-gradient(105deg,'+b.secondary+','+b.primary+')';
+  return {b,dark,values:{
+   '--dl-text':pageText,'--dl-muted':muted,'--dl-surface':surface,'--dl-surface-text':surfaceText,'--dl-surface-muted':surfaceMuted,'--dl-border':line,'--dl-outline':line,'--dl-soft':blendHex(b.primary,canvas,dark?.2:.09),'--dl-danger':danger,'--dl-success':success,'--dl-link':link,
+   '--dl-brand-primary':b.primary,'--dl-brand-secondary':b.secondary,'--dl-brand-accent':b.accent,'--dl-brand-background':canvas,'--dl-paper':canvas,'--dl-ink':pageText,'--dl-accent':b.accent,'--dl-accent-dark':action,'--dl-focus':link,
+   '--dl-nav-bg':b.secondary,'--dl-nav-background':s.navigation==='gradient'?navGradient:b.secondary,'--dl-nav-text':navText,'--dl-nav-active-bg':navActive,'--dl-nav-active-text':navActiveText,'--dl-nav-border':blendHex('#FFFFFF',b.secondary,.25),
+   '--dl-action-bg':action,'--dl-action-text':actionText,'--dl-card-bg':surface,'--dl-card-text':surfaceText,'--dl-card-border':line,'--dl-focus-ring':link,
+   '--dl-radius-card':({square:'6px',soft:'16px',rounded:'24px'})[s.radius],'--dl-radius-control':({square:'4px',soft:'10px',rounded:'18px'})[s.radius],'--dl-space-unit':({compact:'6px',comfortable:'8px',spacious:'12px'})[s.density],
+   '--dl-font-body':fonts[s.font],'--dl-font-heading':fonts[s.heading],'--dl-font-scale':({small:'.94',standard:'1',large:'1.08'})[s.scale],'--dl-layout-width':({narrow:'1120px',standard:'1360px',wide:'1600px'})[s.width],
+   '--premium-ink':pageText,'--premium-surface':surface,'--premium-canvas':canvas,'--ui-accent':action,'--ui-accent-strong':action,'--ui-blue':b.secondary,'--ui-deep':b.secondary,'--ui-ink':pageText,'--brand-navy':b.secondary,'--brand-blue':b.secondary,'--brand-orange':b.primary,'--brand-accent':b.accent,'--auth-navy':b.secondary,'--auth-coral':b.primary,'--accent':action,'--primary':action,'--ink':pageText,'--navy':b.secondary,'--bw-midnight':b.secondary,'--bw-burgundy':b.primary,'--bw-copper':b.accent,'--bw-sand':b.accent,'--ui-paper':canvas,'--paper':canvas,'--bw-ivory':canvas,'--bw-nav-gradient':navGradient,'--bw-top-gradient':topGradient,'--ui-gradient':topGradient,'--dl-gradient-header':navGradient,'--dl-gradient-hero':topGradient,'--v5-ink':pageText,'--v5-orange':b.primary,'--v5-melon':b.accent,'--v5-canvas':canvas,'--workspace-raised':surface,'--workspace-line':line,
+   '--dl-compiled-ink':pageText,'--dl-compiled-muted':muted,'--dl-compiled-surface':surface,'--dl-compiled-canvas':canvas,'--dl-compiled-border':line,'--dl-compiled-primary':b.primary,'--dl-compiled-secondary':b.secondary,'--dl-compiled-accent':b.accent,'--dl-compiled-on-brand':'#FFFFFF','--dl-compiled-shadow':b.secondary
+  }};
+ }
+ function paint(){
+  if(!current)return;
+  const {dark,values}=resolve(current);
   for(const [k,v] of Object.entries(values))root.style.setProperty(k,v);
-  root.style.setProperty('--ui-gradient',`linear-gradient(116deg,${b.secondary},${b.primary})`);root.style.setProperty('--dl-gradient-hero',`linear-gradient(115deg,${b.secondary},${b.primary})`);
-  root.dataset.brandContrast=pageText.toUpperCase()==='#FFFFFF'?'light-on-dark':'dark-on-light';
-  root.dataset.brandReady='true';
-  current=b;
-  if(document.readyState!=='loading')updateDocument();
-  return true;
+  root.dataset.brandMode=dark?'dark':'light';root.style.colorScheme=dark?'dark':'light';root.dataset.brandContrast=dark?'light-on-dark':'dark-on-light';root.dataset.brandReady='true';
+  if(document.body){document.body.style.setProperty('background-color',values['--dl-brand-background'],'important');document.body.style.setProperty('background-image','none','important');document.body.style.setProperty('color',values['--dl-text'],'important')}
  }
  function updateDocument(){
   if(!current)return;
-  const b=current;
-  originalTitle??=document.title;
-  const name=String(b.name||fallback.name).trim();
+  paint();const b=current,name=String(b.name||fallback.name).trim();originalTitle??=document.title;
   document.title=originalTitle.replace(/DataLearning|Data Analysis Learning Path|data learning/gi,name);
   document.querySelectorAll('meta[name="theme-color"]').forEach(el=>el.content=b.secondary);
   document.querySelectorAll('.dlp-brand span,.dlu-brand-name,.dlx-loader-wordmark,.brand-name,[data-brand-name],[data-academy-name],.ac-brand strong').forEach(el=>{if(el.dataset.brandOriginal===undefined)el.dataset.brandOriginal=el.textContent||'';el.textContent=name});
-  {const src=logoFor(b);document.querySelectorAll('img[src*="da-logo"],img[data-brand-logo],img[data-academy-logo],img[data-footer-logo],.dlp-brand img').forEach(el=>{el.src=src;el.alt=name+' logo'});}
-  document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(el=>{el.href=el.rel==='apple-touch-icon'&&!b.logo?'/assets/icons/favicon-180.png?v=unified-brand-1':logoFor(b);if(el.rel!=='apple-touch-icon')el.type=b.logo?'': 'image/svg+xml';});
+  const src=logoFor(b);
+  document.querySelectorAll('img[src*="da-logo"],img[data-brand-logo],img[data-academy-logo],img[data-footer-logo],.dlp-brand img,.dlu-brand img,.ac-brand img').forEach(el=>{el.src=src;el.alt=name+' logo'});
+  document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(el=>{el.href=el.rel==='apple-touch-icon'&&!b.logo?'/assets/icons/favicon-180.png?v=unified-brand-1':src;if(el.rel!=='apple-touch-icon')el.type=b.logo?'':'image/svg+xml'});
+  let link=document.getElementById('dl-published-appearance');if(!link){link=document.createElement('link');link.id='dl-published-appearance';link.rel='stylesheet';link.href='/assets/styles/brand-runtime.css?v=unified-experience-2';}(document.body||document.head).append(link);
+  const art=document.querySelector('#dlxPageLoader .dlx-loader-art');if(art){art.classList.add('has-brand-logo');let img=art.querySelector('.dlx-loader-brand-logo');if(!img){img=document.createElement('img');img.className='dlx-loader-brand-logo';img.decoding='async';art.append(img)}img.src=src;img.alt=name+' logo'}
   window.dispatchEvent(new CustomEvent('datalearning:brand',{detail:{...b}}));
  }
- let pending;
- function refresh(){
-  if(pending)return pending;
-  pending=(async()=>{
-   try{
-    const response=await fetch('/api/branding',{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(8500)});
-    if(response.ok)apply(await response.json());
-   }catch{
-    // Keep the last validated palette when the branding service is unavailable.
-   }finally{
-    if(!current)apply(fallback);
-    if(root.dataset.brandPending!==undefined){
-     delete root.dataset.brandPending;
-     window.dispatchEvent(new Event('datalearning:brand-settled'));
-    }
-    pending=null;
-   }
-  })();
-  return pending;
+ function apply(input){
+  if(!input||!['primary','secondary','accent','background'].every(k=>validHex(input[k])))return false;
+  if(current?.version>0&&Number(input.version||0)<current.version)return false;
+  current=resolve(input).b;paint();if(document.readyState!=='loading')updateDocument();return true;
  }
- document.addEventListener('DOMContentLoaded',updateDocument,{once:true});
- window.DataLearningBrand={refresh,apply,logoFor,defaults:fallback,get current(){return current}};
- void refresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current)void refresh()});
- window.addEventListener('focus',()=>{if(current)void refresh()});
- // Refresh while a tab remains open, including on other devices, without requiring sign-in.
- setInterval(()=>{if(!document.hidden)refresh()},30000);
+ function refresh(){if(pending)return pending;pending=(async()=>{try{const response=await fetch('/api/branding',{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(8500)});if(response.ok)apply(await response.json())}catch{}finally{if(!current)apply(fallback);if(root.dataset.brandPending!==undefined){delete root.dataset.brandPending;window.dispatchEvent(new Event('datalearning:brand-settled'))}pending=null}})();return pending}
+ document.addEventListener('DOMContentLoaded',()=>{if(!current)apply(fallback);updateDocument()},{once:true});
+ media?.addEventListener('change',()=>{if(current?.settings.mode==='system')updateDocument()});
+ window.DataLearningBrand={refresh,apply,logoFor,resolve,defaults:fallback,get current(){return current}};
+ void refresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current)void refresh()});window.addEventListener('focus',()=>{if(current)void refresh()});setInterval(()=>{if(!document.hidden)refresh()},30000);
 })();
-
-
-
-
-/* Load the app-wide published palette after every route stylesheet and use its uploaded logo in the loader. */
-(()=>{'use strict';const brand=window.DataLearningBrand;if(!brand)return;const luminance=hex=>{const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};const bestReadable=(bg,preferred)=>[preferred,'#172B3A','#FFFFFF'].sort((a,b)=>contrast(b,bg)-contrast(a,bg))[0];const blendHex=(foreground,background,amount)=>{const f=[1,3,5].map(i=>parseInt(foreground.slice(i,i+2),16)),b=[1,3,5].map(i=>parseInt(background.slice(i,i+2),16));return'#'+f.map((c,i)=>Math.round(c*amount+b[i]*(1-amount)).toString(16).padStart(2,'0')).join('').toUpperCase()};const readableMuted=(background,foreground)=>{let low=0,high=.82,best=foreground;for(let i=0;i<20;i++){const mid=(low+high)/2,candidate=blendHex(foreground,background,mid);if(contrast(candidate,background)>=4.5){best=candidate;low=mid}else high=mid}return best};function paint(input){const b={...brand.defaults,...input};const root=document.documentElement;const pageText=bestReadable(b.background,b.secondary),surface=blendHex('#FFFFFF',b.background,.94),surfaceText=bestReadable(surface,'#172B3A'),mutedText=readableMuted(b.background,pageText);const mix=(c,p)=>'color-mix(in srgb,'+c+' '+p+'%, '+b.background+')';for(const [k,v] of Object.entries({'--dl-text':pageText,'--dl-muted':mutedText,'--dl-surface':surface,'--dl-surface-text':surfaceText,'--dl-border':mix(b.secondary,16),'--dl-soft':mix(b.primary,9),'--dl-paper':b.background,'--dl-ink':b.secondary,'--dl-outline':mix(b.secondary,16),'--dl-focus':b.accent,'--premium-ink':pageText,'--premium-surface':surface,'--premium-canvas':b.background,'--bw-midnight':b.secondary,'--bw-burgundy':b.primary,'--bw-sand':b.accent,'--bw-ivory':b.background,'--v5-ink':b.secondary,'--v5-orange':b.primary,'--v5-melon':b.accent,'--v5-canvas':b.background,'--workspace-raised':mix('#fff',94),'--workspace-line':mix(b.secondary,16)}))root.style.setProperty(k,v);root.style.setProperty('--dl-gradient-header','linear-gradient(135deg,'+b.secondary+','+b.primary+')');root.style.setProperty('--dl-gradient-hero','linear-gradient(115deg,'+b.secondary+','+b.primary+')');root.dataset.brandContrast=pageText.toUpperCase()==='#FFFFFF'?'light-on-dark':'dark-on-light';if(document.body){document.body.style.setProperty('background-color',b.background,'important');document.body.style.setProperty('background-image','none','important');document.body.style.setProperty('color',pageText,'important');}let link=document.getElementById('dl-published-appearance');if(!link){link=document.createElement('link');link.id='dl-published-appearance';link.rel='stylesheet';link.href='/assets/styles/brand-runtime.css?v=unified-experience-1';}(document.body||document.head).append(link);const logoSrc=brand.logoFor(b);const art=document.querySelector('#dlxPageLoader .dlx-loader-art');if(art){art.classList.add('has-brand-logo');let img=art.querySelector('.dlx-loader-brand-logo');if(!img){img=document.createElement('img');img.className='dlx-loader-brand-logo';img.decoding='async';art.append(img);}img.src=logoSrc;img.alt=(b.name||brand.defaults.name)+' logo';}document.querySelectorAll('img[src*=da-logo],img[data-brand-logo],.dlp-brand img,.dlu-brand img,.ac-brand img').forEach(el=>{if(el.dataset.brandOriginalSrc===undefined)el.dataset.brandOriginalSrc=el.getAttribute('src')||'';el.src=logoSrc;el.alt=(b.name||brand.defaults.name)+' logo';});}window.addEventListener('datalearning:brand',e=>paint(e.detail));window.addEventListener('datalearning:brand-settled',()=>paint(brand.current||brand.defaults));document.addEventListener('DOMContentLoaded',()=>paint(brand.current||brand.defaults),{once:true});if(brand.current)paint(brand.current);})();
-
-
-/* Reload the corrected palette stylesheet after its appearance pass. */
-document.addEventListener('DOMContentLoaded',()=>{const link=document.getElementById('dl-published-appearance');if(link)link.href='/assets/styles/brand-runtime.css?v=unified-experience-1';});
-

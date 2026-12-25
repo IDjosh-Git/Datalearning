@@ -33,3 +33,17 @@ jobs:
         run: npm run verify:deployment
       - name: Verify published routes and retired-page exclusions
         run: npm run test:release-routes
+
+      - name: Install isolated browser test tooling
+        run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.58.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Capture public and private appearance fixtures
+        run: node tests/visual-appearance.mjs
+      - name: Upload local visual regression artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: appearance-browser-snapshots
+          path: visual-artifacts/
+          if-no-files-found: ignore

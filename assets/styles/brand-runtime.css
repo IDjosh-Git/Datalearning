@@ -635,3 +635,43 @@ html[data-brand-ready] body :is(.btn-primary,.button-primary,.primary-btn,.mld-b
  border-color:var(--dl-action-bg)!important;border-radius:var(--dl-radius-control);
 }
 @media(prefers-reduced-motion:reduce){html body [data-academy-navigation] *,html body .ac-sidebar *{scroll-behavior:auto!important;transition:none!important}}
+
+/* Unified experience 2: shared typography, scale, spacing and mode across route families. */
+:root{--dl-font-body:"DM Sans",system-ui,sans-serif;--dl-font-heading:"Plus Jakarta Sans",system-ui,sans-serif;--dl-font-scale:1;--dl-layout-width:1360px;--dl-space-unit:8px;--dl-nav-background:var(--dl-nav-bg);--dl-link:var(--dl-brand-primary);--dl-surface-muted:var(--dl-muted)}
+html[data-brand-ready]{font-size:calc(100% * var(--dl-font-scale))!important}
+html[data-brand-ready] body{font-family:var(--dl-font-body)!important}
+html[data-brand-ready] body :is(h1,h2,h3,h4,h5,h6){font-family:var(--dl-font-heading)!important;text-wrap:balance}
+html[data-brand-ready] body :is(button,input,select,textarea):not([class*="editor"]):not([class*="monaco"]){font-family:var(--dl-font-body)}
+html[data-brand-ready] body :is(pre,code,kbd,samp){font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+html[data-brand-ready] body:is(.home,.public-guide) main,
+html[data-brand-ready] body.za-discover main,
+html[data-brand-ready] body[data-private-workspace="true"] :is(.ac-page-area,.dalp-admin-main){max-width:var(--dl-layout-width)!important;margin-inline:auto}
+html[data-brand-ready] body:is(.home,.public-guide) main,
+html[data-brand-ready] body.za-discover main{padding-inline:clamp(12px,3vw,calc(var(--dl-space-unit) * 4))!important}
+html[data-brand-ready] body :is(.academy-header-row,.ac-topbar,.ac-side-nav,.ac-page-area){gap:var(--dl-space-unit)}
+html[data-brand-ready] body :is(.card,.week,.course-card,.za-card,.za-course-card,.ac-card,.ac-surface,.ac-kpi-card,.mld-stat,.dashboard-card,.dl-public-feature-side,.brand-preview-example){border-radius:var(--dl-radius-card)!important}
+html[data-brand-ready] body :is(.academy-header-row,.ac-topbar) {font-family:var(--dl-font-body)!important}
+html[data-brand-ready] body [data-academy-navigation] > header.academy-header,
+html[data-brand-ready] body.ac-ready .ac-topbar,
+html[data-brand-ready] body.ac-ready .ac-sidebar{background:var(--dl-nav-background)!important}
+html[data-brand-ready] body :is(.academy-dropdown,.academy-menu,.premium-search-dialog){background:var(--dl-card-bg)!important;color:var(--dl-card-text)!important;border-color:var(--dl-card-border)!important}
+html[data-brand-ready] body [data-academy-navigation] :is(.academy-dropdown,.academy-menu nav) a{color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
+html[data-brand-ready] body [data-academy-navigation] :is(.academy-dropdown,.academy-menu nav) a:is(:hover,[aria-current]){background:var(--dl-nav-active-bg)!important;color:var(--dl-nav-active-text)!important;-webkit-text-fill-color:var(--dl-nav-active-text)!important}
+html[data-brand-ready] body :is(.home,.public-guide) :is(.eyebrow,.section-kicker){color:var(--dl-link)!important}
+html[data-brand-ready] body :is(.home,.public-guide) main :is(.card,.week,.landing-options>article,.hero-visual){border-color:var(--dl-card-border)!important;border-radius:var(--dl-radius-card)!important}
+html[data-brand-ready] body :is(.card,.week,.ac-surface,.ac-card,.ac-kpi-card,.mld-stat,.za-card,.za-course-card,.dl-card,.ps-card,.dl-catalog-card,.course-card,.dashboard-card) :is(h1,h2,h3,h4,p,li,dt,dd,small):not(.text-danger):not(.error-text){color:inherit}
+html[data-brand-ready] body :is(.btn,.button,.cta,.ac-hero-primary,.mld-btn-primary,.za-btn-primary):not(.danger){border-radius:var(--dl-radius-control)!important}
+html[data-brand-ready] body :is(a,button,input,select,textarea,[tabindex]):focus-visible{outline-color:var(--dl-focus-ring)!important}
+html[data-brand-ready] body :is(.ac-sidebar,.academy-header,.ac-topbar) :is(a,button,summary):focus-visible{outline-color:var(--dl-nav-text)!important}
+html[data-brand-mode="dark"] body :is(main,.ac-page-area,.dalp-admin-main,.za-page,.dlx-page-area){color:var(--dl-text)}
+html[data-brand-mode="dark"] body :is(.card,.week,.ac-surface,.ac-card,.ac-kpi-card,.mld-stat,.za-card,.za-course-card,.dl-card,.dl-catalog-card,.course-card,.dashboard-card,.dl-public-feature-side,.brand-settings-panel,#brandSettings,.academy-dropdown,.premium-search-dialog,.tutor-message,.chat-message,.cap-course-status){background:var(--dl-card-bg)!important;color:var(--dl-card-text)!important;border-color:var(--dl-card-border)!important}
+html[data-brand-mode="dark"] body :is(.card,.week,.ac-surface,.ac-card,.ac-kpi-card,.mld-stat,.za-card,.za-course-card,.dl-card,.dl-catalog-card,.course-card,.dashboard-card,.dl-public-feature-side,.tutor-message,.chat-message) :is(h1,h2,h3,h4,p,li,dt,dd,small):not(.text-danger):not(.error-text){color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
+html[data-brand-mode="dark"] body :is(.text-muted,.dl-muted,.za-muted,.ac-muted,.section-description){color:var(--dl-muted)!important}
+html[data-brand-mode="dark"] body :is(input:not([type=color]):not([type=checkbox]):not([type=radio]),select,textarea):not(#practiceAnswer):not(.sql-editor-textarea):not([class*="monaco"]){background:var(--dl-card-bg)!important;color:var(--dl-card-text)!important;border-color:var(--dl-card-border)!important}
+html[data-brand-mode="dark"] body :is(input,textarea)::placeholder{color:var(--dl-surface-muted)!important}
+html[data-brand-mode="dark"] body :is(.btn-primary,.button-primary,.primary-btn,.auth-submit,.btn--primary,.za-btn-primary,.mld-btn-primary,.ac-hero-primary):not(.danger){background:var(--dl-action-bg)!important;color:var(--dl-action-text)!important;-webkit-text-fill-color:var(--dl-action-text)!important;border-color:var(--dl-action-bg)!important}
+html[data-brand-mode="dark"] body :is(.ac-section-eyebrow,.section-kicker,.eyebrow){color:var(--dl-link)!important}
+html[data-brand-mode="dark"] body #brandSettings :is(h1,h2,label,select){color:var(--dl-card-text)!important}
+html[data-brand-mode="dark"] body :is(.text-danger,.error-text,.field-error,.alert-danger){color:var(--dl-danger)!important}
+@media(max-width:600px){html[data-brand-ready] body :is(.home,.public-guide,.za-discover) main{padding-inline:12px!important}}
+@media(prefers-reduced-motion:reduce){html[data-brand-ready] body{scroll-behavior:auto}html[data-brand-ready] body :is(.card,.btn,.cta,.ac-side-link){transition:none!important;animation:none!important}}

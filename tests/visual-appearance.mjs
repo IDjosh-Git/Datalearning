@@ -1,0 +1,43 @@
+// Local browser fixtures only. No credentials, no production preview, no user data.
+import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const dist=path.resolve('dist'),output=path.resolve('visual-artifacts');fs.mkdirSync(output,{recursive:true});
+const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
+const routes={'/':'/public-pages/landing.html','/courses':'/course-info/catalog.html','/career-paths':'/public-pages/career-paths.html','/start-here':'/public-pages/start-here.html','/free-lesson':'/public-pages/free-lesson.html'};
+let mode='light';
+const config=()=>({name:'DataLearning',primary:'#123B4A',secondary:'#183047',accent:'#B66B42',background:'#F8FAFC',logo:null,version:1,settings:{mode}});
+const server=http.createServer((req,res)=>{
+ const url=new URL(req.url,'http://localhost');
+ if(url.pathname==='/api/branding'){res.setHeader('content-type','application/json');return res.end(JSON.stringify(url.searchParams.has('history')?{versions:[]} : config()))}
+ if(url.pathname.startsWith('/api/')){res.writeHead(200,{'content-type':'application/json'});return res.end('{}')}
+ const file=path.resolve(dist,'.'+(routes[url.pathname]||url.pathname));
+ if(!file.startsWith(dist+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end('not found')}
+ res.setHeader('content-type',mime[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch({headless:true});
+try{
+ const pages=[['landing','/'],['catalogue','/courses'],['career','/career-paths'],['course','/course-info/excel.html'],['discover','/index.html'],['account','/account.html'],['practice','/practice.html'],['tutor','/tutor.html'],['appearance','/admin.html#admin-appearance']];
+ for(const theme of ['light','dark','system'])for(const viewport of [{width:1366,height:900},{width:390,height:844}]){
+  mode=theme;
+  const context=await browser.newContext({viewport,colorScheme:theme==='system'?'dark':'light',serviceWorkers:'block'});
+  for(const [name,route] of pages){
+   const page=await context.newPage();
+   await page.route('**/assets/scripts/auth-gate.js*',r=>r.fulfill({contentType:'text/javascript',body:"document.documentElement.classList.remove('dalp-auth-checking');window.DALP_AUTH_READY=Promise.resolve({id:'visual-fixture'});"}));
+   await page.route('**/*',r=>r.request().url().startsWith(origin)?r.fallback():r.abort());
+   await page.goto(origin+route,{waitUntil:'domcontentloaded',timeout:30000});
+   await page.waitForFunction(()=>document.documentElement.dataset.brandReady==='true',{timeout:10000});
+   // Fixture clears only visual gate/loader, not the application's production authorization.
+   await page.evaluate(()=>{document.documentElement.classList.remove('dalp-auth-checking');document.getElementById('dlxPageLoader')?.remove();if(location.hash==='#admin-appearance')document.getElementById('brandSettings')?.setAttribute('data-active','');});
+   const resolved=theme==='light'?'light':'dark';
+   assert.equal(await page.locator('html').getAttribute('data-brand-mode'),resolved,name+' mode');
+   assert(await page.locator('main').count()>0,name+' main missing');
+   const sizes=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+   if(sizes.scroll>sizes.width+8)console.warn('Visual overflow candidate',name,theme,viewport.width,sizes);
+   await page.screenshot({path:path.join(output,name+'-'+theme+'-'+viewport.width+'.png'),animations:'disabled',timeout:10000});
+   await page.close();
+  }
+  await context.close();
+ }
+ console.log('PASS browser appearance snapshots: public and private fixtures, three modes, desktop and mobile');
+}finally{await browser.close();await new Promise(resolve=>server.close(resolve))}

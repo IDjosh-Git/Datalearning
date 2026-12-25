@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {DEFAULT_APPEARANCE,normalizeAppearance,validateAppearance} from '../lib/appearance-settings.js';
+import {compileStylesheet} from '../tools-compile-design-tokens.mjs';
+assert(validateAppearance({mode:'dark',radius:'rounded'}));
+assert(!validateAppearance({mode:'<script>'}));
+assert(!validateAppearance({font:'url(evil)'}));
+assert.equal(normalizeAppearance({mode:'bad'}).mode,DEFAULT_APPEARANCE.mode);
+const test=compileStylesheet('.card{background:#fff;color:#023048;border:1px solid #e2dcd3;box-shadow:0 2px 8px rgba(2,48,72,.2)}.error{color:#770101}.x{background:var(--x,#fff);background-image:url(#abcdef)}');
+assert(test.count>=4);assert(test.css.includes('--dl-compiled-surface'));assert(test.css.includes('--dl-compiled-ink'));assert(test.css.includes('.error{color:#770101}'));assert(test.css.includes('url(#abcdef)'));assert(test.css.includes('var(--x,#fff)'));
+const root={dataset:{},style:{setProperty(){}}},window={matchMedia:()=>({matches:false,addEventListener(){}}),addEventListener(){},dispatchEvent(){}};
+const document={documentElement:root,addEventListener(){},readyState:'loading',hidden:true};
+vm.runInNewContext(fs.readFileSync('assets/scripts/brand-runtime.js','utf8'),{window,document,setInterval(){},fetch:()=>new Promise(()=>{}),AbortSignal,CustomEvent:class{}});
+const brand=window.DataLearningBrand,b=brand.defaults;
+const light=brand.resolve({...b,settings:{mode:'light'}}),dark=brand.resolve({...b,settings:{mode:'dark'}});
+assert(!light.dark&&dark.dark);assert.notEqual(light.values['--dl-card-bg'],dark.values['--dl-card-bg']);
+assert(brand.resolve({...b,settings:{mode:'system'}},true).dark);
+assert(!brand.resolve({...b,settings:{mode:'system'}},false).dark);
+assert.equal(brand.resolve({...b,settings:{radius:'rounded',width:'wide'}},false).values['--dl-layout-width'],'1600px');
+const luminance=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((s,c,i)=>s+c*[.2126,.7152,.0722][i],0);
+for(const theme of [light,dark])for(const [fg,bg] of [['--dl-text','--dl-brand-background'],['--dl-card-text','--dl-card-bg'],['--dl-action-text','--dl-action-bg'],['--dl-nav-active-text','--dl-nav-active-bg']]){const a=luminance(theme.values[fg]),b=luminance(theme.values[bg]);assert((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,fg);}
+const api=fs.readFileSync('api/branding.js','utf8');assert(api.includes('adminAccess(req)')&&api.includes('expectedVersion')&&api.includes('restoreVersion'));
+console.log('PASS appearance enums, CSS token compiler, light/dark/system palettes, contrast, layout and secure history wiring');
