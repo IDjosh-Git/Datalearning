@@ -211,6 +211,11 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/manifest.webmanifest",
+      "destination": "/api/branding?manifest=1",
+      "permanent": false
+    },
+    {
       "source": "/studio.html",
       "destination": "/practice.html",
       "permanent": false

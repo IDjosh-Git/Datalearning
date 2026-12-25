@@ -1,14 +1,19 @@
 // Local browser fixtures only. No credentials, no production preview, no user data.
 import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import {iconPng,publishedManifest} from '../lib/brand-assets.js';
 const dist=path.resolve('dist'),output=path.resolve('visual-artifacts');fs.mkdirSync(output,{recursive:true});
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
 const routes={'/':'/public-pages/landing.html','/courses':'/course-info/catalog.html','/career-paths':'/public-pages/career-paths.html','/start-here':'/public-pages/start-here.html','/free-lesson':'/public-pages/free-lesson.html'};
 let mode='light';
 const config=()=>({name:'DataLearning',primary:'#123B4A',secondary:'#183047',accent:'#B66B42',background:'#F8FAFC',logo:null,version:1,settings:{mode}});
-const server=http.createServer((req,res)=>{
+const server=http.createServer(async (req,res)=>{
  const url=new URL(req.url,'http://localhost');
- if(url.pathname==='/api/branding'){res.setHeader('content-type','application/json');return res.end(JSON.stringify(url.searchParams.has('history')?{versions:[]} : config()))}
+ if(url.pathname==='/api/branding'||url.pathname==='/manifest.webmanifest'){
+ if(url.searchParams.has('icon')){res.setHeader('content-type','image/png');return res.end(await iconPng(config(),Number(url.searchParams.get('icon')),url.searchParams.get('maskable')==='1'))}
+ if(url.searchParams.get('manifest')==='1'||url.pathname==='/manifest.webmanifest'){res.setHeader('content-type','application/manifest+json');return res.end(JSON.stringify(publishedManifest(config())))}
+ res.setHeader('content-type','application/json');return res.end(JSON.stringify(url.searchParams.has('history')?{versions:[]} : config()))
+ }
  if(url.pathname.startsWith('/api/')){res.writeHead(200,{'content-type':'application/json'});return res.end('{}')}
  const file=path.resolve(dist,'.'+(routes[url.pathname]||url.pathname));
  if(!file.startsWith(dist+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end('not found')}
@@ -43,6 +48,13 @@ try{
     const disclosure=dialog.locator('details summary').first();await disclosure.click();assert(await disclosure.locator('..').getAttribute('open')!==null);
     await page.screenshot({path:path.join(output,name+'-mobile-navigation-'+theme+'.png'),animations:'disabled'});
     await dialog.locator('.academy-menu-close').click();assert.equal(await dialog.count(),1);assert.equal(await dialog.evaluate(el=>el.open),false);
+   }
+   if(name==='appearance'){
+    const studio=page.locator('#brandSettings');await studio.waitFor({state:'visible'});
+    await studio.locator('[data-brand-device=mobile]').click();assert.equal(await studio.locator('#brandPreviewFrame').getAttribute('data-device'),'mobile');
+    const original=await studio.locator('#brandAppIcon').getAttribute('src');await studio.locator('#brand-background').fill('#F0EDDE');await studio.locator('#brand-background').dispatchEvent('input');
+    assert.notEqual(await studio.locator('#brandAppIcon').getAttribute('src'),original,'draft icon follows background');
+    await page.screenshot({path:path.join(output,'appearance-mobile-preview-'+theme+'-'+viewport.width+'.png'),animations:'disabled'});
    }
    await page.close();
   }

@@ -122,3 +122,14 @@ html[data-brand-ready] body #brandSettings .studio-publish-bar{display:grid;gap:
 @media(max-width:1050px){#brandSettings .studio-layout{grid-template-columns:minmax(0,1fr)}#brandSettings .appearance-preview{position:static}}
 @media(max-width:600px){html[data-brand-ready] body #brandSettings .studio-hero{padding:20px!important;gap:14px!important}#brandSettings .studio-publish-state{width:100%;box-sizing:border-box}#brandSettings .studio-card .brand-fields{gap:10px!important}#brandSettings .studio-swatch{gap:5px;padding:5px}html[data-brand-ready] body #brandSettings .studio-swatch input[type=color]{width:34px!important}#brandSettings .studio-publish-bar{position:static!important}#brandSettings .studio-publish-bar .brand-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}#brandSettings .studio-publish-bar button[type=submit]{grid-column:1/-1}#brandSettings .studio-card .brand-actions{grid-template-columns:1fr!important}}
 @media(max-width:350px){html[data-brand-ready] body #brandSettings .studio-card .brand-fields{grid-template-columns:1fr!important}}
+
+/* Device-sized previews use the same unpublished palette and brand artwork. */
+#brandSettings .studio-device-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--dl-card-border);border-radius:var(--dl-radius-control);background:var(--dl-brand-background)}
+html[data-brand-ready] body #brandSettings .studio-device-switch button{min-height:38px;padding:6px 12px!important;background:transparent!important;border:0!important;color:var(--dl-text)!important;font-size:.8rem}
+html[data-brand-ready] body #brandSettings .studio-device-switch button[aria-pressed=true]{background:var(--dl-card-bg)!important;color:var(--dl-card-text)!important;box-shadow:0 1px 6px color-mix(in srgb,var(--dl-brand-secondary) 15%,transparent)!important}
+#brandSettings .studio-preview-frame{display:flex;justify-content:center;min-width:0;padding:8px;background:var(--dl-brand-background);border:1px solid var(--dl-card-border);border-radius:var(--dl-radius-card)}
+#brandSettings .studio-preview-frame #brandPreview{width:100%;min-width:0;box-sizing:border-box;box-shadow:none!important}
+#brandSettings .studio-preview-frame[data-device=mobile] #brandPreview{max-width:260px}
+#brandSettings .studio-preview-frame[data-device=mobile] .brand-preview-nav{flex-wrap:wrap}
+#brandSettings .studio-preview-frame[data-device=mobile] #brandPreviewRoute{width:100%;margin-left:0!important}
+html[data-brand-ready] body #brandSettings #brandPreviewLogo{background:var(--draft-logo-background,var(--brand-preview-background))!important}
