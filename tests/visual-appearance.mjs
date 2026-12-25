@@ -39,6 +39,25 @@ try{
    if(name!=='questions')assert(await page.locator('main').count()>0,name+' main missing');
    const sizes=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
    if(sizes.scroll>sizes.width+8)console.warn('Visual overflow candidate',name,theme,viewport.width,sizes);
+   await page.waitForFunction(()=>document.getElementById('dl-published-appearance')?.sheet);
+   if(['landing','practice-hub','appearance'].includes(name)){
+    const scroll=await page.evaluate(()=>{
+     const root=document.documentElement;
+     const probe=document.createElement('div');probe.style.cssText='position:fixed;top:0;left:0;width:100px;height:40px;overflow:auto;';probe.innerHTML='<div style="width:200px;height:200px"></div>';document.body.append(probe);
+     const result={root:getComputedStyle(root).scrollbarWidth,body:getComputedStyle(document.body).scrollbarWidth,inner:getComputedStyle(probe).scrollbarWidth,innerScrollable:probe.scrollHeight>probe.clientHeight};
+     probe.scrollTop=30;result.innerScrollTop=probe.scrollTop;probe.remove();return result;
+    });
+    assert.equal(scroll.root,'none',name+' root scrollbar');assert.equal(scroll.body,'none',name+' body scrollbar');assert.notEqual(scroll.inner,'none','functional nested scrollbars stay visible');assert(scroll.innerScrollable&&scroll.innerScrollTop>0,'nested scrolling works');
+    if(name==='practice-hub'||name==='landing'){
+     const pageScroll=await page.evaluate(async()=>{
+      const el=document.scrollingElement;
+      const spacer=document.createElement('div');spacer.style.cssText='height:1600px;min-height:1600px;flex:none;';document.body.append(spacer);
+      const before=el.scrollTop;el.scrollTop=before+100;
+      await new Promise(r=>requestAnimationFrame(r));const after=el.scrollTop;el.scrollTop=before;spacer.remove();return {before,after};
+     });
+     assert(pageScroll.after>pageScroll.before,name+' page must remain scrollable');
+    }
+   }
    await page.screenshot({path:path.join(output,name+'-'+theme+'-'+viewport.width+'.png'),animations:'disabled',timeout:10000});
    if(viewport.width===390&&['landing','discover'].includes(name)){
     const toggle=page.locator('.academy-menu-button').first();await toggle.click({timeout:10000});
@@ -46,6 +65,7 @@ try{
     const widths=await dialog.evaluate(el=>{const nav=el.querySelector('nav'),row=nav.querySelector('.academy-mobile-group');return {dialog:el.getBoundingClientRect().width,nav:nav.getBoundingClientRect().width,row:row.getBoundingClientRect().width,scroll:el.scrollWidth,client:el.clientWidth}});
     assert(widths.row/widths.nav>.85,'Mobile rows must span available width');assert(widths.scroll<=widths.client+2,'Mobile menu overflow');
     const disclosure=dialog.locator('details summary').first();await disclosure.click();assert(await disclosure.locator('..').getAttribute('open')!==null);
+    const navScroll=await dialog.locator('nav').evaluate(el=>({width:getComputedStyle(el).scrollbarWidth,overflow:getComputedStyle(el).overflowY}));assert.equal(navScroll.width,'none');assert(['auto','scroll'].includes(navScroll.overflow),'mobile nav remains scrollable');
     await page.screenshot({path:path.join(output,name+'-mobile-navigation-'+theme+'.png'),animations:'disabled'});
     await dialog.locator('.academy-menu-close').click();assert.equal(await dialog.count(),1);assert.equal(await dialog.evaluate(el=>el.open),false);
    }
@@ -66,7 +86,7 @@ try{
    if(name==='appearance'){
     const studio=page.locator('#brandSettings');await studio.waitFor({state:'visible'});
     await studio.locator('[data-brand-device=mobile]').click();assert.equal(await studio.locator('#brandPreviewFrame').getAttribute('data-device'),'mobile');
-    const original=await studio.locator('#brandAppIcon').getAttribute('src');await studio.locator('#brand-background').fill('#F0EDDE');await studio.locator('#brand-background').dispatchEvent('input');
+    const original=await studio.locator('#brandAppIcon').getAttribute('src');const currentBackground=await studio.locator('#brand-background').inputValue();await studio.locator('#brand-background').fill(currentBackground.toUpperCase()==='#F0EDDE'?'#F8FAFC':'#F0EDDE');await studio.locator('#brand-background').dispatchEvent('input');
     assert.notEqual(await studio.locator('#brandAppIcon').getAttribute('src'),original,'draft icon follows background');
     await page.screenshot({path:path.join(output,'appearance-mobile-preview-'+theme+'-'+viewport.width+'.png'),animations:'disabled'});
    }

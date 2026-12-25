@@ -1,6 +1,6 @@
 
 import fs from 'node:fs';import path from 'node:path';import postcss from 'postcss';
-const modules=['core/tokens.css','core/layout.css','components/navigation.css','components/surfaces.css','pages/practice-hub.css'];
+const modules=['core/tokens.css','core/layout.css','components/navigation.css','components/surfaces.css','pages/practice-hub.css','core/scrollbars.css'];
 export function assembleDesignSystem(output){
  const root=import.meta.dirname,source=path.join(root,'styles-system'),runtime=path.join(output,'assets/styles/brand-runtime.css');
  const content=modules.map(name=>fs.readFileSync(path.join(source,name),'utf8')).join('\n');

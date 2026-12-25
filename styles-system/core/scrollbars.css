@@ -1,0 +1,21 @@
+/* Hide only application chrome scrollbars. Scrolling and nested workspaces stay native. */
+html:root,
+html:root body,
+html[data-brand-ready] body :is(.ac-main-frame,.ac-page-area,.ac-sidebar,.ac-side-nav,.dalp-global-nav),
+html[data-brand-ready] body [data-academy-navigation] :is(.academy-menu,.academy-menu > nav,.academy-dropdown),
+html[data-brand-ready] body[data-course] .sidebar,
+html[data-brand-ready] body.dlp-course-v29[data-ui-course] #sidebar.sidebar.dl-lesson-rail {
+  scrollbar-width:none!important;
+  scrollbar-gutter:auto!important;
+}
+html:root::-webkit-scrollbar,
+html:root body::-webkit-scrollbar,
+html[data-brand-ready] body :is(.ac-main-frame,.ac-page-area,.ac-sidebar,.ac-side-nav,.dalp-global-nav)::-webkit-scrollbar,
+html[data-brand-ready] body [data-academy-navigation] :is(.academy-menu,.academy-menu > nav,.academy-dropdown)::-webkit-scrollbar,
+html[data-brand-ready] body[data-course] .sidebar::-webkit-scrollbar,
+html[data-brand-ready] body.dlp-course-v29[data-ui-course] #sidebar.sidebar.dl-lesson-rail::-webkit-scrollbar {
+  display:none!important;
+  width:0!important;
+  height:0!important;
+}
+/* No overflow lock, global wildcard, or editor/table scrollbar rules here. */
