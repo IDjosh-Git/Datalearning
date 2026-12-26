@@ -7,7 +7,8 @@ const pages = [
   ...fs.readdirSync(root).filter(name => name.endsWith('.html') && name !== 'career-setup.html' && name !== 'studio.html' && name !== 'landing.html' && name !== 'career-paths.html' && name !== 'free-lesson.html'),
   ...fs.readdirSync('courses').filter(name => name.endsWith('.html')).map(name => `courses/${name}`)
 ];
-assert.equal(pages.length, 38, 'All 37 active pages must share the same theme');
+assert.equal(pages.length,36,'Retained routes after removing two unpublished extension sources');
+for(const slug of ['ai','python'])assert(!fs.existsSync('courses/'+slug+'-extension.html'),'Retired extension must stay removed');
 const themePath = 'assets/styles/palette-premium-20261113.css';
 const theme = fs.readFileSync(themePath, 'utf8');
 const cssFiles = fs.readdirSync('assets/styles').filter(name => name.endsWith('.css'));
