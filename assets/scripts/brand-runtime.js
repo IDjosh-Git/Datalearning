@@ -5,7 +5,7 @@
  const normalize=input=>Object.fromEntries(Object.entries(options).map(([key,allowed])=>[key,allowed.includes(input?.[key])?input[key]:fallback.settings[key]]));
  const root=document.documentElement,media=window.matchMedia?.('(prefers-color-scheme: dark)');
  root.dataset.brandPending='';
- let current=null,originalTitle,pending,lastMode=null;
+ let current=null,originalTitle,pending,lastMode=null,publishedBrandConfirmed=false;
  const logoFor=b=>b?.logo||logoData(b||fallback);
  const validHex=x=>typeof x==='string'&&/^#[0-9a-fA-F]{6}$/.test(x);
  const luminance=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((s,c,i)=>s+c*[.2126,.7152,.0722][i],0);
@@ -63,6 +63,18 @@
   lastMode=dark;const mode=dark?'dark':'light',contrastMode=dark?'light-on-dark':'dark-on-light';if(root.dataset.brandMode!==mode)root.dataset.brandMode=mode;if(root.style.colorScheme!==mode)root.style.colorScheme=mode;if(root.dataset.brandContrast!==contrastMode)root.dataset.brandContrast=contrastMode;if(root.dataset.brandReady!=='true')root.dataset.brandReady='true';
   if(document.body){for(const [key,value] of [['background-color',values['--dl-brand-background']],['background-image','none'],['color',values['--dl-text']]]){const style=document.body.style;if(style.getPropertyValue(key)!==value||style.getPropertyPriority(key)!=='important')style.setProperty(key,value,'important')}}
  }
+ // Only a verified API response can supply the loader identity. The default
+ // resolver may still paint the page while the request is pending or offline.
+ function syncLoaderLogo(){
+  const art=document.querySelector('#dlxPageLoader .dlx-loader-art');
+  if(!art||!publishedBrandConfirmed||!current)return;
+  const src=logoFor(current);let img=art.querySelector('.dlx-loader-brand-logo');
+  if(!img){img=document.createElement('img');img.className='dlx-loader-brand-logo';img.hidden=true;img.decoding='async';img.width=76;img.height=76;art.append(img)}
+  img.alt=String(current.name||fallback.name).trim()+' logo';
+  if(img.getAttribute('src')===src)return;
+  img.hidden=true;art.classList.remove('has-brand-logo');img.src=src;
+  img.decode().then(()=>{if(img.isConnected&&img.getAttribute('src')===src&&img.naturalWidth>0){img.hidden=false;art.classList.add('has-brand-logo')}}).catch(()=>{});
+ }
  function updateDocument(){
   if(!current)return;
   paint();const b=current,name=String(b.name||fallback.name).trim();originalTitle??=document.title;
@@ -72,8 +84,8 @@
   const src=logoFor(b);
   document.querySelectorAll('img[src*="da-logo"],img[data-brand-logo],img[data-academy-logo],img[data-footer-logo],.dlp-brand img,.dlu-brand img,.ac-brand img').forEach(el=>{if(['brandPreviewLogo','brandAppIcon'].includes(el.id))return;if(el.dataset.brandLogo===undefined)el.dataset.brandLogo='';if(el.getAttribute('src')!==src)el.src=src;if(el.alt!==name+' logo')el.alt=name+' logo'});
   document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(el=>{const size=el.rel==='apple-touch-icon'?180:32;const href='/api/branding?icon='+size+'&v='+encodeURIComponent(b.version||0);if(el.getAttribute('href')!==href)el.href=href;if(el.type!=='image/png')el.type='image/png'});
-  let link=document.getElementById('dl-published-appearance');if(!link){link=document.createElement('link');link.id='dl-published-appearance';link.rel='stylesheet';link.href='/assets/styles/brand-runtime.css?v=route-audit-47';(document.body||document.head).append(link);}
-  const art=document.querySelector('#dlxPageLoader .dlx-loader-art');if(art){art.classList.add('has-brand-logo');let img=art.querySelector('.dlx-loader-brand-logo');if(!img){img=document.createElement('img');img.className='dlx-loader-brand-logo';img.decoding='async';art.append(img)}if(img.getAttribute('src')!==src)img.src=src;if(img.alt!==name+' logo')img.alt=name+' logo'}
+  let link=document.getElementById('dl-published-appearance');if(!link){link=document.createElement('link');link.id='dl-published-appearance';link.rel='stylesheet';link.href='/assets/styles/brand-runtime.css?v=loader-identity-48';(document.body||document.head).append(link);}
+  syncLoaderLogo();
   window.dispatchEvent(new CustomEvent('datalearning:brand',{detail:{...b}}));
  }
  function apply(input){
@@ -85,7 +97,7 @@
   if(unchanged)return false;
   current=next;if(document.readyState==='loading')paint();else updateDocument();return true;
  }
- function refresh(){if(pending)return pending;pending=(async()=>{try{const response=await fetch('/api/branding',{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(8500)});if(response.ok)apply(await response.json())}catch{}finally{if(!current)apply(fallback);if(root.dataset.brandPending!==undefined){delete root.dataset.brandPending;window.dispatchEvent(new Event('datalearning:brand-settled'))}pending=null}})();return pending}
+ function refresh(){if(pending)return pending;pending=(async()=>{try{const response=await fetch('/api/branding',{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(8500)});if(response.ok){const input=await response.json();if(input&&input.configured!==false&&['primary','secondary','accent','background'].every(k=>validHex(input[k]))&&(!current?.version||Number(input.version||0)>=current.version)){publishedBrandConfirmed=true;apply(input);if(document.readyState!=='loading')syncLoaderLogo()}}}catch{}finally{if(!current)apply(fallback);if(root.dataset.brandPending!==undefined){delete root.dataset.brandPending;window.dispatchEvent(new Event('datalearning:brand-settled'))}pending=null}})();return pending}
  document.addEventListener('DOMContentLoaded',()=>{if(!current)apply(fallback);updateDocument()},{once:true});
  media?.addEventListener('change',()=>{if(current?.settings.mode==='system'&&lastMode!==Boolean(media?.matches))paint()});
  window.DataLearningBrand={refresh,apply,logoFor,resolve,defaults:fallback,get current(){return current}};

@@ -76,3 +76,13 @@ html.dlx-loader-leaving body #dlxPageLoader { visibility: hidden !important; }
 @media(prefers-reduced-motion:reduce) {
   html body #dlxPageLoader { transition: none; }
 }
+
+/* A single, reserved logo slot. Never show authored legacy artwork, even before
+   the published theme arrives. A neutral activity ring is not a fallback logo. */
+@layer dl-loader-identity{
+ #dlxPageLoader .dlx-loader-art{width:104px!important;height:104px!important;margin:0 0 8px!important;filter:none!important}
+ #dlxPageLoader .dlx-loader-art>svg,#dlxPageLoader .dlx-loader-brand-logo[hidden]{display:none!important}
+ #dlxPageLoader .dlx-loader-art:not(.has-brand-logo)::before{content:"";width:36px;height:36px;border:3px solid var(--dl-border,#D8E1E8);border-top-color:var(--dl-text,#172B3A);border-radius:50%;animation:dlx-orbit-spin 1s linear infinite}
+ #dlxPageLoader .dlx-loader-art .dlx-loader-brand-logo:not([hidden]){display:block!important;width:76px!important;height:76px!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;border-radius:14px}
+ @media(prefers-reduced-motion:reduce){#dlxPageLoader .dlx-loader-art:not(.has-brand-logo)::before{animation:none}}
+}

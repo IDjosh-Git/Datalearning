@@ -50,3 +50,5 @@ for (const file of ['public-pages/landing.html','public-pages/start-here.html','
 }
 
 for(const file of walk('dist').filter(f=>f.endsWith('.html'))){const html=fs.readFileSync(file,'utf8');if(!html.includes('brand-runtime.js'))continue;assert.equal((html.match(/id="dl-published-appearance"/g)||[]).length,1,file+' one final theme stylesheet');assert.equal((html.match(/href="\/assets\/styles\/brand-runtime\.css/g)||[]).length,1,file+' shared runtime is not duplicated');}
+
+for(const file of walk('dist').filter(f=>f.endsWith('.html'))){const html=fs.readFileSync(file,'utf8');if(!html.includes('id="dlxPageLoader"'))continue;assert(!html.includes('id="dlxInsightLine"'),file+' must not contain the legacy loader artwork');assert(html.includes('brand-runtime.js?v=loader-identity-48'),file+' uses the updated logo runtime');}

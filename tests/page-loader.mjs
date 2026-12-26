@@ -37,3 +37,8 @@ assert.match(auth,/dalp:auth-gate-state/);
 assert(!auth.includes('dalp-gate-spin'),'Retired auth spinner removed from runtime');
 for(const f of fs.readdirSync('assets/styles').filter(f=>f.endsWith('.css')))assert(!fs.readFileSync(path.join('assets/styles',f),'utf8').includes('dalp-gate-spin'),`Old auth spinner style remains in ${f}`);
 console.log(`PASS unified branded loader on ${pages.length} routes, ${privatePages.length} protected routes, secure auth handoff, no obsolete spinner, reduced-motion`);
+
+const runtime=fs.readFileSync('assets/scripts/brand-runtime.js','utf8');
+assert(css.includes('@layer dl-loader-identity')&&css.includes('.dlx-loader-art>svg')&&css.includes('.dlx-loader-brand-logo[hidden]'),'Old loader art is always hidden, even before branding');
+assert(runtime.includes('publishedBrandConfirmed=false')&&runtime.includes('!publishedBrandConfirmed||!current')&&runtime.includes('img.decode().then'),'Only the decoded published logo may appear');
+console.log('PASS loader no-flash identity contract');
