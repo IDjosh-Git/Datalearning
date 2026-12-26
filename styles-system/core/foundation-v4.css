@@ -1,0 +1,38 @@
+
+/* Shared layout and controls. Specialized data workspaces retain local sizing. */
+:root{
+ --ds-space-xs:calc(var(--dl-space-unit,8px)/2);--ds-space-sm:var(--dl-space-unit,8px);--ds-space-md:calc(var(--ds-space-sm)*2);--ds-space-lg:calc(var(--ds-space-sm)*3);--ds-space-xl:calc(var(--ds-space-sm)*4);
+ --ds-readable-width:72ch;--ds-touch-height:max(44px,var(--dl-control-height,44px));--ds-mobile-nav-height:64px;
+}
+html[data-brand-ready] body :is(.za-container,.dlx-tools-shell,.dl-lib-container,.mld-container,.profile-shell,.cap-content,.lab-shell.dlst-main,.dalp-admin-main,main.dlx-practice-hub){min-width:0;box-sizing:border-box}
+html[data-brand-ready] body :is(.za-container,.dlx-tools-shell,.dl-lib-container,.mld-container,.profile-shell,.cap-content,main.dlx-practice-hub){max-width:var(--dl-layout-width)!important;margin-inline:auto!important}
+html[data-brand-ready] body :is(.dlx-tools-grid,.za-course-grid,.dl-compact-grid,.dlx-hub-grid,.profile-grid,.mld-stat-grid,.dl-lib-guide-steps){gap:var(--ds-space-md)!important;min-width:0}
+html[data-brand-ready] body :is(.dlx-tools-grid,.za-course-grid,.dl-compact-grid,.dlx-hub-grid,.profile-grid,.mld-stat-grid,.dl-lib-guide-steps)>*{min-width:0;max-width:100%}
+html[data-brand-ready] body :is(.dlx-hub-hero-copy,.dlx-tools-hero-copy,.dlst-hero-copy,.dl-lib-hero-copy,.za-hero-copy,.account-overview-content,.cap-hero-copy) p{max-width:var(--ds-readable-width);line-height:var(--dl-line-height,1.6)!important;overflow-wrap:anywhere}
+html[data-brand-ready] body :is(.dlx-hub-section-heading,.dlx-tools-section-title,.za-section-head,.dl-lib-workspace-head,.profile-card-heading) :is(h2,h3){line-height:1.25;letter-spacing:-.02em}
+html[data-brand-ready] body :is(.dlx-hub-card,.dlx-tools-card,.za-course-card,.dl-compact-course,.profile-card,.mld-stat,.mld-resume,.studio-card,.ss-setup,.ss-plan,.ss-recall,.cap-panel,.dl-lib-workspace){border-radius:var(--dl-radius-card)!important;box-shadow:var(--dl-card-shadow,none)!important;min-width:0;box-sizing:border-box}
+html[data-brand-ready] body :is(.dlx-hub-card,.dlx-tools-card,.za-course-card,.dl-compact-course,.profile-card,.mld-stat,.mld-resume,.studio-card){overflow-wrap:anywhere}
+html[data-brand-ready] body :is(.dlx-hub-card,.dlx-tools-card,.za-course-card,.dl-compact-course) :is(.dlx-hub-card-cta,.dlx-tools-card-link,.za-card-link){align-self:end}
+html[data-brand-ready] body :is(.dlx-hub-actions,.dlx-tools-hero-buttons,.za-hero-actions,.dlst-hero-actions,.dl-lib-hero-actions,.mld-hero-actions,.profile-photo-actions,.capstone-path-actions){gap:var(--ds-space-sm)!important;align-items:center;flex-wrap:wrap}
+html[data-brand-ready] body :is(.dlx-hub-actions,.dlx-tools-hero-buttons,.za-hero-actions,.dlst-hero-actions,.dl-lib-hero-actions,.mld-hero-actions,.profile-photo-actions,.capstone-path-actions) :is(a,button){min-height:var(--ds-touch-height)!important;box-sizing:border-box}
+html[data-brand-ready] body :is(.dl-lib-controls,.dl-catalog-tools,.profile-card,.studio-card,.ss-setup) :is(input:not([type=checkbox]):not([type=radio]):not([type=color]),select,button){min-height:var(--ds-touch-height);max-width:100%;box-sizing:border-box}
+html[data-brand-ready] body :is(.dlx-hub-hero,.dlx-tools-hero,.dlst-hero,.za-hero,.mld-hero,.profile-hero,.cap-hero,.za-quiz-hero){border-radius:var(--dl-radius-card)!important}
+html[data-brand-ready] body :is(.dlx-hub-hero-copy,.dlx-tools-hero-copy,.dlst-hero-copy,.dl-lib-hero-copy,.za-hero-copy,.account-overview-content,.cap-hero-copy) h1{font-weight:var(--dl-heading-weight,700)!important;line-height:1.14!important;overflow-wrap:anywhere}
+html[data-brand-ready] body :is(.dlx-hub-card,.dlx-tools-card,.za-course-card,.dl-compact-course,.studio-card,.profile-card) :is(h2,h3,h4){font-weight:var(--dl-heading-weight,700)!important}
+html[data-brand-ready] body :is(.dlx-hub-hero-copy,.dlx-tools-hero-copy,.dlst-hero-copy,.dl-lib-hero-copy,.za-hero-copy,.account-overview-content,.cap-hero-copy,.studio-card,.profile-card) p{font-weight:var(--dl-font-weight,400);line-height:var(--dl-line-height,1.6)}
+html[data-brand-ready] body :is(.dlx-hub-card,.dlx-tools-card,.za-course-card,.dl-compact-course,.ps-card,.studio-device-switch button){transition:background-color var(--dl-motion-time,140ms) ease,border-color var(--dl-motion-time,140ms) ease,box-shadow var(--dl-motion-time,140ms) ease}
+html[data-brand-ready] body :is(.ps-empty,.za-loading){padding:var(--ds-space-lg);border:1px dashed var(--dl-card-border);border-radius:var(--dl-radius-card);color:var(--dl-card-text);background:var(--dl-card-bg);text-align:center}
+html[data-brand-ready] body #brandSettings .studio-advanced{border:1px solid var(--dl-card-border);border-radius:var(--dl-radius-control);padding:var(--ds-space-md)}
+html[data-brand-ready] body #brandSettings .studio-advanced summary{cursor:pointer;font-weight:700;padding:4px 0 10px}
+html[data-brand-ready] body #brandSettings #brandPreview .brand-preview-example p{font-weight:var(--brand-preview-font-weight,400);line-height:var(--brand-preview-line-height,1.6)}
+html[data-brand-ready] body #brandSettings #brandPreview .brand-preview-example strong{font-weight:var(--brand-preview-heading-weight,700)!important}
+html[data-brand-ready] body #brandSettings #brandPreview .brand-preview-example{box-shadow:var(--brand-preview-card-shadow,none)!important}
+html[data-brand-ready] body #brandSettings #brandPreview .brand-chip{min-height:var(--brand-preview-control-height,44px);display:inline-flex;align-items:center}
+@media(max-width:1023px){html[data-brand-ready] body :is(.dlx-hub-actions,.dlx-tools-hero-buttons,.za-hero-actions,.dlst-hero-actions,.dl-lib-hero-actions,.mld-hero-actions){align-items:stretch}}
+@media(max-width:767px){
+ html[data-brand-ready] body :is(.dlx-tools-shell,.dl-lib-container,.mld-container,.profile-shell,.cap-content,.za-container){max-width:100%!important;box-sizing:border-box}
+ html[data-brand-ready] body :is(.dlx-hub-grid,.dlx-tools-grid,.profile-grid,.dl-lib-guide-steps){grid-template-columns:minmax(0,1fr)!important}
+ html[data-brand-ready] body :is(.dlx-hub-hero-copy,.dlx-tools-hero-copy,.dlst-hero-copy,.dl-lib-hero-copy,.za-hero-copy,.account-overview-content,.cap-hero-copy) h1{font-size:clamp(1.65rem,6vw,2.35rem)!important}
+ html[data-brand-ready] body :is(.dlx-hub-actions,.dlx-tools-hero-buttons,.za-hero-actions,.dlst-hero-actions,.dl-lib-hero-actions,.mld-hero-actions) :is(a,button){max-width:100%;white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){html[data-brand-ready] body :is(.dlx-hub-card,.dlx-tools-card,.za-course-card,.dl-compact-course,.ps-card,.studio-device-switch button){transition:none!important;animation:none!important}}

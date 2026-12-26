@@ -203,6 +203,20 @@
     markCurrent();
     markLearningSection();
   });
+  // Compact bottom navigation on signed-in mobile hub pages. Dedicated editors keep their full viewport.
+  const mobileHubRoutes=new Set(['/account','/courses','/practice-hub','/study-tools','/learning-coach','/reference','/prompt-library','/profile','/certificate','/career-setup']);
+  let bottomBar;
+  function syncBottomNavigation(){
+    const eligible=!isPublic&&mount.dataset.academySignedIn==='true'&&mobileHubRoutes.has(route(location.pathname));
+    if(!eligible){bottomBar?.remove();bottomBar=null;document.body.classList.remove('ds-mobile-hub');return}
+    if(bottomBar)return;
+    bottomBar=document.createElement('nav');bottomBar.className='ds-bottom-nav';bottomBar.setAttribute('aria-label','Quick learning navigation');
+    const items=[['Learn','/account.html','book-open'],['Courses','/index.html#zaDiscoverCards','graduation-cap'],['Practice','/practice-hub.html','code-2'],['Tutor','/tutor.html','chat']];
+    for(const [label,href,iconName] of items){const anchor=document.createElement('a');anchor.href=href;const mark=document.createElement('span');mark.dataset.dlIcon=iconName;mark.setAttribute('aria-hidden','true');const caption=document.createElement('span');caption.textContent=label;anchor.append(mark,caption);if(route(href)===route(location.pathname))anchor.setAttribute('aria-current','page');bottomBar.append(anchor)}
+    const more=document.createElement('button');more.type='button';more.setAttribute('aria-label','More navigation');const mark=document.createElement('span');mark.dataset.dlIcon='ellipsis';mark.setAttribute('aria-hidden','true');const caption=document.createElement('span');caption.textContent='More';more.append(mark,caption);more.addEventListener('click',()=>open.click());bottomBar.append(more);document.body.append(bottomBar);document.body.classList.add('ds-mobile-hub');window.DataLearningIcons?.refresh(bottomBar);
+  }
+  window.addEventListener('datalearning:navigation-session',syncBottomNavigation);
+  window.addEventListener('hashchange',()=>{if(bottomBar){bottomBar.remove();bottomBar=null;syncBottomNavigation()}});
   function updateAccount(signedIn) {
     mount.dataset.academySignedIn = String(signedIn);
     mount.querySelectorAll('[data-academy-profile]').forEach(anchor => {

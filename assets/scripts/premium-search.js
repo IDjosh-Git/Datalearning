@@ -25,7 +25,15 @@ const records=[
  ['account.html','Learning Dashboard','My workspace','Personal course progress and achievements','my courses results certificates'],
  ['capstone.html','Capstone studio','My workspace','Submit projects and review instructor feedback','projects assignments submission'],
  ['preview.html','Try a lesson','Explore','Review an example lesson in your learning workspace','trial lesson preview'],
- ['auth.html','Sign in','My workspace','Save your course progress across devices','account login register']
+ ['auth.html','Sign in','My workspace','Save your course progress across devices','account login register'],
+ ['practice-hub.html','Practice Hub','Study tools','Choose practice, questions, quizzes and capstones','practice exercises skill application'],
+ ['questions.html','Question Bank','Study tools','Review focused practice questions','questions revision answers'],
+ ['quiz.html','Quizzes and assessments','Study tools','Test your knowledge and review feedback','quiz assessment test'],
+ ['profile.html','My profile','My workspace','Manage your personal account','profile avatar preferences'],
+ ['career-setup.html','Career roadmap','My workspace','Plan your career learning pathway','career readiness goals'],
+ ['admin.html#admin-appearance','Appearance Studio','Administration','Manage the published design system','theme branding icons fonts'],
+ ['admin.html#admin-learners','Learner administration','Administration','Review learner records and engagement','learners administration'],
+ ['admin.html#admin-courses','Course administration','Administration','Manage the learning catalogue','admin courses reports']
  ];
 const searchIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>';
 function init(){if(document.getElementById('premiumSearchDialog'))return;
@@ -56,13 +64,13 @@ function init(){if(document.getElementById('premiumSearchDialog'))return;
   return base+path;
  }
  function render(){const q=inp.value.trim().toLowerCase(),parts=q.split(/\s+/).filter(Boolean);
-  const scored=records.map((r,i)=>{const search=(r[1]+' '+r[2]+' '+r[3]+' '+r[4]).toLowerCase();let score=0;for(const term of parts){if(!search.includes(term))return null;score+=r[1].toLowerCase().startsWith(term)?8:r[1].toLowerCase().includes(term)?5:2;}return {...{r,i,score}};}).filter(Boolean).sort((a,b)=>b.score-a.score||a.i-b.i);
+  const scored=records.map((r,i)=>{if(r[2]==='Administration'&&window.DALP_ROLE!=='admin')return null;const search=(r[1]+' '+r[2]+' '+r[3]+' '+r[4]).toLowerCase();let score=0;for(const term of parts){if(!search.includes(term))return null;score+=r[1].toLowerCase().startsWith(term)?8:r[1].toLowerCase().includes(term)?5:2;}return {...{r,i,score}};}).filter(Boolean).sort((a,b)=>b.score-a.score||a.i-b.i);
   const filtered=activeFilter==='all'?scored:scored.filter(x=>x.r[2]===activeFilter);
   const visible=(q?filtered:filtered.filter(x=>activeFilter!=='all'||['Courses','Study tools','AI Tutor'].includes(x.r[2])||x.r[0]==='index.html')).slice(0,20);
   results.replaceChildren();cards=[];
-  for(const {r} of visible){const a=document.createElement('a');a.className='ps-card';a.href=destination(r[0]);const left=document.createElement('span');left.className='ps-icon';left.textContent=({Courses:'▦','Study tools':'✦','My workspace':'◉',Explore:'◎'})[r[2]]||'◎';const copy=document.createElement('span');copy.className='ps-copy';const badge=document.createElement('small');badge.textContent=r[2];const name=document.createElement('strong');name.textContent=r[1];const note=document.createElement('span');note.textContent=r[3];copy.append(badge,name,note);const arrow=document.createElement('span');arrow.className='ps-arrow';arrow.textContent='↗';a.append(left,copy,arrow);results.append(a);cards.push(a);}
+  for(const {r} of visible){const a=document.createElement('a');a.className='ps-card';a.href=destination(r[0]);const left=document.createElement('span');left.className='ps-icon';left.dataset.dlIcon=({Courses:'graduation-cap','Study tools':'grid','My workspace':'user-round',Explore:'compass','AI Tutor':'chat',Administration:'shield-check'})[r[2]]||'search';left.textContent='◎';left.setAttribute('aria-hidden','true');const copy=document.createElement('span');copy.className='ps-copy';const badge=document.createElement('small');badge.textContent=r[2];const name=document.createElement('strong');name.textContent=r[1];const note=document.createElement('span');note.textContent=r[3];copy.append(badge,name,note);const arrow=document.createElement('span');arrow.className='ps-arrow';arrow.dataset.dlIcon='arrow-up-right';arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');a.append(left,copy,arrow);results.append(a);cards.push(a);}
   if(!cards.length){const empty=document.createElement('p');empty.className='ps-empty';empty.textContent='No matching destination. Try “Excel”, “SQL”, “Tutor”, “Practice” or “DAX”.';results.append(empty);}
-  count.textContent=cards.length+' result'+(cards.length===1?'':'s');
+  count.textContent=cards.length+' result'+(cards.length===1?'':'s');window.DataLearningIcons?.refresh(results);
  }
  function open(){if(dlg.open)return;render();dlg.showModal();trigger.setAttribute('aria-expanded','true');inp.focus({preventScroll:true});}
  function close(){if(dlg.open)dlg.close();trigger.setAttribute('aria-expanded','false');trigger.focus({preventScroll:true});}

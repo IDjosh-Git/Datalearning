@@ -23,15 +23,15 @@
       .dl-icon-inline svg,.dl-icon-badge svg,.dl-icon-chip svg{width:100%;height:100%;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
       .dl-icon-trailing{margin-left:.45em}
       .dl-icon-leading{margin-right:.5em}
-      .dl-icon-badge{width:2rem;height:2rem;border-radius:.8rem;background:linear-gradient(145deg, rgba(255,255,255,.92), rgba(246,240,232,.9)); color:#023048; box-shadow:0 8px 24px rgba(2,48,72,.12), inset 0 1px 0 rgba(255,255,255,.85); border:1px solid rgba(175,163,154,.18)}
-      .dl-icon-chip{width:2.5rem;height:2.5rem;border-radius:1rem;background:linear-gradient(145deg, #F0EDDE, #F6F0E8); color:#023048; box-shadow:0 10px 28px rgba(2,48,72,.14), inset 0 1px 0 rgba(255,255,255,.82); border:1px solid rgba(175,163,154,.18)}
+      .dl-icon-badge{width:2rem;height:2rem;border-radius:.8rem;background:var(--dl-icon-bg,var(--dl-card-bg)); color:var(--dl-icon-ink,var(--dl-card-text)); box-shadow:var(--dl-card-shadow,none); border:1px solid var(--dl-card-border)}
+      .dl-icon-chip{width:2.5rem;height:2.5rem;border-radius:1rem;background:var(--dl-icon-bg,var(--dl-card-bg)); color:var(--dl-icon-ink,var(--dl-card-text)); box-shadow:var(--dl-card-shadow,none); border:1px solid var(--dl-card-border)}
       .dalp-global-header .dalp-option-arrow,.dalp-global-header .dalp-tool-option > span:last-child,.dalp-global-header .dalp-account-icon{font-size:0 !important}
       .dalp-global-header .dalp-option-arrow .dl-icon-inline,.dalp-global-header .dalp-tool-option > span:last-child .dl-icon-inline,.dalp-global-header .dalp-account-icon .dl-icon-inline{font-size:16px}
       .dlp-callout-symbol,.dlp-outcome-icon{font-size:0 !important}
-      .dlp-callout-symbol .dl-icon-chip{width:58px;height:58px;border-radius:18px;background:linear-gradient(145deg, #770101, #023048); color:#FFFFFF; border-color:rgba(255,255,255,.16); box-shadow:0 18px 36px rgba(2,48,72,.22), inset 0 1px 0 rgba(255,255,255,.18)}
+      .dlp-callout-symbol .dl-icon-chip{width:58px;height:58px;border-radius:18px;background:var(--dl-icon-bg,var(--dl-card-bg)); color:var(--dl-icon-ink,var(--dl-card-text)); border-color:var(--dl-card-border); box-shadow:var(--dl-card-shadow,none)}
       .dlp-outcome-icon .dl-icon-chip{width:52px;height:52px;border-radius:16px}
-      .dlp-outcome-article:nth-child(2) .dl-icon-chip{background:linear-gradient(145deg, #F8EFE4, #F1E3D0); color:#770101}
-      .dlp-outcome-article:nth-child(3) .dl-icon-chip{background:linear-gradient(145deg, #F8EFE4, #EAD7C0); color:#770101}
+      .dlp-outcome-article:nth-child(2) .dl-icon-chip{background:var(--dl-icon-bg,var(--dl-card-bg)); color:var(--dl-icon-ink,var(--dl-card-text))}
+      .dlp-outcome-article:nth-child(3) .dl-icon-chip{background:var(--dl-icon-bg,var(--dl-card-bg)); color:var(--dl-icon-ink,var(--dl-card-text))}
       .dl-inline-link-icon,.dl-inline-leading-icon{display:inline-grid;place-items:center;vertical-align:text-bottom}
       .dl-inline-link-icon{width:1em;height:1em;margin-left:.35em}
       .dl-inline-leading-icon{width:1em;height:1em;margin-right:.45em}
@@ -44,7 +44,7 @@
     const span = document.createElement('span');
     span.className = cls;
     span.setAttribute('aria-hidden', 'true');
-    span.innerHTML = ICONS[iconName] || ICONS.right;
+    const key=({upRight:'arrow-up-right',right:'arrow-right',left:'arrow-left',sparkle:'sparkles',check:'check',play:'play',chat:'chat',book:'book-open'})[iconName];const shared=window.DataLearningIcons?.create(key);if(shared)span.append(shared);else span.innerHTML=ICONS[iconName]||ICONS.right;
     if (label) span.dataset.iconLabel = label;
     return span;
   }
@@ -112,12 +112,10 @@
 
   function init() {
     process(document);
-    const observer = new MutationObserver(mutations => {
-      for (const m of mutations) {
-        m.addedNodes.forEach(node => {
-          if (node.nodeType === 1) process(node);
-        });
-      }
+    const pending=new Set();let queued=false;
+    const observer=new MutationObserver(mutations=>{
+      for(const m of mutations)for(const node of m.addedNodes)if(node.nodeType===1&&!node.matches('svg,svg *,script,style')&&!shouldSkip(node))pending.add(node);
+      if(!pending.size||queued)return;queued=true;requestAnimationFrame(()=>{queued=false;for(const node of pending)if(node.isConnected)process(node);pending.clear()});
     });
     observer.observe(document.body, {childList: true, subtree: true});
   }

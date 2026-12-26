@@ -1,0 +1,12 @@
+
+/* A consistent 24-unit outline geometry. Product logos and diagrams are not targeted. */
+html[data-brand-ready] body :is(.dl-icon,.dl-icon-inline svg,.dl-icon-badge svg,.dl-icon-chip svg,.dl-inline-link-icon svg,.dl-inline-leading-icon svg,.academy-mobile-icon svg,.ac-side-icon svg,.dlx-hub-icon svg,.dlx-tools-icon svg,.ps-icon svg,.ps-arrow svg,.ds-bottom-nav svg){
+ width:var(--dl-icon-size,20px)!important;height:var(--dl-icon-size,20px)!important;flex-shrink:0;stroke:currentColor!important;stroke-width:var(--dl-icon-stroke,1.8)!important;stroke-linejoin:round;stroke-linecap:round;
+}
+html[data-brand-ready] body :is(.dlx-hub-icon,.dlx-tools-icon,.za-tool-icon,.dl-icon-badge,.dl-icon-chip,.ps-icon){
+ background:var(--dl-icon-bg,var(--dl-card-bg))!important;color:var(--dl-icon-ink,var(--dl-card-text))!important;-webkit-text-fill-color:currentColor!important;border-radius:var(--dl-icon-radius,12px)!important;border-color:var(--dl-card-border)!important;
+}
+html[data-brand-ready] body :is(.dlx-hub-icon,.dlx-tools-icon,.za-tool-icon,.ps-icon)>svg{color:inherit!important;stroke:currentColor!important}
+html[data-brand-ready] body #brandSettings .ds-preview-icon{width:44px;height:44px;display:grid;place-items:center;background:var(--brand-preview-icon-bg,var(--dl-icon-bg));color:var(--brand-preview-icon-ink,var(--dl-icon-ink));border-radius:var(--brand-preview-icon-radius,12px)}
+html[data-brand-ready] body #brandSettings .ds-preview-icon svg{width:var(--brand-preview-icon-size,20px)!important;height:var(--brand-preview-icon-size,20px)!important;stroke-width:var(--brand-preview-icon-stroke,1.8)!important;color:inherit!important}
+@media(max-width:767px){html[data-brand-ready] body :is(.academy-mobile-icon svg,.ds-bottom-nav svg){width:max(22px,var(--dl-icon-size,20px))!important;height:max(22px,var(--dl-icon-size,20px))!important}}

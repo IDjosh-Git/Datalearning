@@ -1,0 +1,35 @@
+
+import fs from 'node:fs';import path from 'node:path';import postcss from 'postcss';
+import {gzipSync} from 'node:zlib';
+const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>{const f=path.join(dir,e.name);return e.isDirectory()?walk(f):[f]});
+export function compactCss(source,from){
+ const root=postcss.parse(source,{from});
+ root.walkComments(c=>{if(!/^(?:!|.*(?:license|copyright|SPDX))/i.test(c.text))c.remove()});
+ root.walk(n=>{n.raws.before='';if(n.nodes){n.raws.after='';n.raws.semicolon=false}if(n.type==='decl')n.raws.between=':';if(n.type==='rule'||n.type==='atrule'&&n.nodes)n.raws.between='';});
+ root.raws.after='';return root.toString();
+}
+export function prepareSharedAssets(output){
+ let pages=0;
+ for(const f of walk(output).filter(f=>f.endsWith('.html')&&!f.includes(path.sep+'downloads'+path.sep))){
+  let html=fs.readFileSync(f,'utf8');
+  if(html.includes('brand-runtime.js')&&!html.includes('icon-system.js')){html=html.replace('</body>','<script src="/assets/scripts/icon-system.js" defer></script>\n</body>');pages++;}
+  // Keep authored loading priority for hero images. Mark only known below-fold assets.
+  html=html.replace(/<img\b[^>]*>/gi,tag=>/\bclass=["'][^"']*(?:dl-course-logo|dl-compact-course-logo|dl-course-card-image)[^"']*["']/i.test(tag)&&!/\bloading=|\bfetchpriority=/i.test(tag)?tag.replace(/<img\b/i,'<img loading="lazy" decoding="async"'):tag);
+  fs.writeFileSync(f,html);
+ }
+ console.log('Shared icon registry added to '+pages+' additional generated routes.');
+}
+export function optimizeDeployment(output){
+ let before=0,after=0,files=0;
+ for(const f of walk(path.join(output,'assets','styles')).filter(f=>f.endsWith('.css')&&!/^route-(public|app|admin)-[a-f0-9]{16}\.css$/.test(path.basename(f)))){
+  const raw=fs.readFileSync(f,'utf8'),next=compactCss(raw,f);before+=Buffer.byteLength(raw);after+=Buffer.byteLength(next);files++;fs.writeFileSync(f,next);
+ }
+ const report=walk(output).filter(f=>f.endsWith('.html')&&!f.includes(path.sep+'downloads'+path.sep)).map(f=>{
+  const page=path.relative(output,f).split(path.sep).join('/'),html=fs.readFileSync(f,'utf8'),base=new URL(page,'https://local.invalid/'),files=new Set();
+  for(const m of html.matchAll(/(?:src|href)=["']([^"']+\.(?:css|js)(?:\?[^"']*)?)["']/gi)){const u=new URL(m[1],base);if(u.origin===base.origin){const file=path.join(output,u.pathname.slice(1));if(fs.existsSync(file))files.add(file)}}
+  let bytes=0,gzip=0,css=0;for(const f of files){const raw=fs.readFileSync(f);bytes+=raw.length;gzip+=gzipSync(raw).length;if(f.endsWith('.css'))css+=raw.length;}
+  return {page,assets:files.size,bytes,gzip,css};
+ });
+ fs.mkdirSync('reports',{recursive:true});fs.writeFileSync('reports/premium-performance.json',JSON.stringify({note:'Static unique referenced CSS/JS only; gzip estimate, not network measurement or Core Web Vitals.',standaloneCss:{files,before,after},pages:report},null,2));
+ console.log('Minified '+files+' standalone CSS files, '+(before-after)+' raw bytes saved. Performance budget recorded for '+report.length+' pages.');
+}

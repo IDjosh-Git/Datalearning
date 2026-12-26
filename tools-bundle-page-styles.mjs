@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { cleanStylesheet } from './tools-clean-deployment-styles.mjs';
+import { compactCss } from './tools-optimize-deployment.mjs';
 import { restrictedKind } from './lib/server-auth.js';
 
 // Combine only consecutive, ordinary first-party links. The output lives beside
@@ -46,7 +47,8 @@ export function bundlePageStyles(output) {
           const key = scope + ':' + combined;
           let filename = bundles.get(key);
           if (!filename) {
-            const { css, duplicates } = cleanStylesheet(combined, file);
+            const { css: cleaned, duplicates } = cleanStylesheet(combined, file);
+            const css=compactCss(cleaned,file);
             duplicateRules += duplicates;
             duplicateBytes += Buffer.byteLength(combined) - Buffer.byteLength(css);
             filename = 'route-' + scope + '-' + createHash('sha256').update(css).digest('hex').slice(0, 16) + '.css';

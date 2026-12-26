@@ -84,10 +84,19 @@ try{
     });
     for(const [label,contrast] of checks)assert(contrast>=4.45,label+' text contrast '+contrast.toFixed(2));
    }
+   if(name==='practice-hub'&&viewport.width===390){
+    await page.evaluate(()=>{const mount=document.querySelector('[data-academy-navigation]');mount.dataset.academySignedIn='true';window.dispatchEvent(new Event('datalearning:navigation-session'))});
+    const bottom=page.locator('.ds-bottom-nav');await bottom.waitFor({state:'visible'});assert.equal(await bottom.locator('a,button').count(),5);
+    assert.equal(await bottom.locator('a[aria-current=page]').innerText(),'Practice');
+    await page.screenshot({path:path.join(output,'mobile-bottom-nav-'+theme+'.png'),animations:'disabled'});
+   }
    if(name==='appearance'){
     const studio=page.locator('#brandSettings');await studio.waitFor({state:'visible'});
     await page.waitForFunction(()=>document.getElementById('brandDraftState').textContent!=='Loading published theme');
     assert.equal(await studio.locator('#brand-preset option').count(),33);
+    await studio.locator('#brand-setting-iconSize').selectOption('large');await studio.locator('#brand-setting-iconStroke').selectOption('bold');
+    const icon=await studio.locator('.ds-preview-icon svg').evaluate(el=>({stroke:getComputedStyle(el).strokeWidth,width:getComputedStyle(el).width}));
+    assert.equal(icon.width,'24px');assert(parseFloat(icon.stroke)>=2.2);
     const idle=await page.evaluate(async()=>{
      const runtime=window.DataLearningBrand,link=document.getElementById('dl-published-appearance'),parent=link.parentNode;
      let events=0,moves=0;const onBrand=()=>events++;window.addEventListener('datalearning:brand',onBrand);
