@@ -79,6 +79,7 @@
   <article class="mld-stat mld-stat-teal"><span class="mld-stat-icon"><svg class="dl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9m6 10V4m6 15v-7m4 7H2"/></svg></span><span class="mld-stat-label">Average quiz score</span><strong id="dashQuizAverage">—</strong><small>Across your recorded quizzes</small></article>
   <article class="mld-stat mld-stat-orange"><span class="mld-stat-icon"><svg class="dl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="m8.5 12-2 9 5.5-3 5.5 3-2-9"/></svg></span><span class="mld-stat-label">Certificates earned</span><strong id="dashCertificateCount">0</strong><small>Issued learning certificates</small></article>
 </section>
+<section id="learningInsights" aria-labelledby="learningInsightsHeading"><span class="mld-overline">YOUR NEXT STEPS</span><h2 id="learningInsightsHeading">Learn with a clear direction</h2><p id="learningInsightsStatus" role="status">Checking recorded progress and assessment results…</p><div class="ds-insight-grid" id="learningInsightsCards"></div><p><small>Recommendations use recorded progress and quiz scores, not an AI-generated mastery rating. They do not replace course assessment requirements.</small></p></section>
 <div class="mld-status mld-sync-banner" role="status" aria-live="polite"><span class="mld-status-icon"><svg class="dl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg></span><div><strong>Progress sync</strong><p id="accountSyncStatus">Checking your latest progress…</p></div><button id="accountSyncNow" class="mld-sync-action" type="button" aria-label="Sync learning progress from the cloud">Refresh progress <span aria-hidden="true">↻</span></button></div>
 <section aria-labelledby="course-progress-heading" id="my-learning-courses" class="progress-collection full mld-course-section">
  <div class="account-section-heading"><div><span class="mld-overline">MY COURSES</span><h2 id="course-progress-heading">My courses</h2><p>Keep your momentum going, one milestone at a time.</p></div><a href="index.html#zaDiscoverCards" class="mld-text-action">View course catalogue <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
@@ -129,6 +130,7 @@
 </div>
 </div></main>
 <script defer src="assets/scripts/progress-cloud.js"></script>
+<script defer src="assets/scripts/learning-insights.js"></script>
 <script>document.addEventListener('DOMContentLoaded',async()=>{
  const syncStatus=document.getElementById('accountSyncStatus');
  // The global gate has already verified the learner; do not race its cloud
@@ -187,6 +189,8 @@
  const refreshButton=document.getElementById('accountSyncNow');
  let inFlight=null;
  let currentRows=[];
+ let insightProgressReady=false,insightQuizReady=false,insightQuizRows=[];
+ function refreshInsights(){window.DataLearningInsights?.render({progressReady:insightProgressReady,quizReady:insightQuizReady,progress:currentRows,quizzes:insightQuizRows,enrolled:[...enrolledSlugs],units:trackUnits,labels});}
  function validRows(rows){
    const byUnit=new Map();
    for(const r of rows||[]){
@@ -253,7 +257,7 @@
    const {data,error}=await window.ZAH_DB.client.from('course_progress')
      .select('course_slug,week_no,completed,updated_at').eq('user_id',user.id);
    if(error)throw error;
-   renderProgress(data||[]);
+   renderProgress(data||[]);insightProgressReady=true;refreshInsights();
 
    return data||[];
  }
@@ -300,12 +304,14 @@
  window.addEventListener('pageshow',e=>{if(e.persisted)void loadProgress()});
  window.addEventListener('online',()=>void loadProgress());
  window.addEventListener('focus',()=>void loadProgress());
- const {data:q}=await quizRequest;
- const scores=(q||[]).map(r=>Number(r.percentage)).filter(Number.isFinite);
+ const {data:q,error:quizError}=await quizRequest;
+ insightQuizReady=!quizError;insightQuizRows=q||[];refreshInsights();
+ const scores=(q||[]).filter(r=>r.percentage!=null&&r.percentage!=="").map(r=>Number(r.percentage)).filter(n=>Number.isFinite(n)&&n>=0&&n<=100);
  updateText('dashQuizAverage',scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+'%':'—');
  const quizBody=document.getElementById('quizBody');
  quizBody.replaceChildren();
- if(!q?.length)quizBody.innerHTML='<tr><td colspan="4">No quiz results yet. Complete a quiz to see your results here.</td></tr>';
+ if(quizError)quizBody.innerHTML='<tr><td colspan="4">Quiz results could not be loaded. Please refresh to try again.</td></tr>';
+ else if(!q?.length)quizBody.innerHTML='<tr><td colspan="4">No quiz results yet. Complete a quiz to see your results here.</td></tr>';
  else q.forEach(r=>{const tr=document.createElement('tr');
    [String(r.course_slug||'').toUpperCase(),String(r.week_no??'—'),`${r.score??'—'}/${r.total??'—'}`,`${r.percentage??'—'}%`].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});
    quizBody.append(tr);

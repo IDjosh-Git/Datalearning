@@ -50,6 +50,12 @@
   $('adminActive').textContent=profiles.filter(p=>profileStats(p).active).length;
   $('adminCompleted').textContent=new Set(progress.filter(r=>r.completed&&memberIds.has(r.user_id)).map(r=>r.user_id+':'+r.course_slug+':'+r.week_no)).size;
   const pendingCount=submissions.filter(s=>PENDING.has(s.status)&&memberIds.has(s.user_id)).length;
+  const activeCount=profiles.filter(p=>profileStats(p).active).length;
+  const scored=quizzes.filter(r=>memberIds.has(r.user_id)&&Object.hasOwn(COURSE,r.course_slug)&&r.percentage!=null&&r.percentage!==''&&Number.isFinite(Number(r.percentage))&&Number(r.percentage)>=0&&Number(r.percentage)<=100).map(r=>Number(r.percentage));
+  if($('adminActiveShare'))$('adminActiveShare').textContent=profiles.length?Math.round(activeCount/profiles.length*100)+'%':'—';
+  if($('adminQuizMean'))$('adminQuizMean').textContent=scored.length?Math.round(scored.reduce((n,x)=>n+x,0)/scored.length)+'%':'—';
+  if($('adminQuizMeanDetail'))$('adminQuizMeanDetail').textContent=scored.length+' recorded quiz result'+(scored.length===1?'':'s')+'. Not a pass rate.';
+  if($('adminCompletedPathCount'))$('adminCompletedPathCount').textContent=profiles.filter(p=>profileStats(p).completedPath).length;
   if($('adminRosterTotal'))$('adminRosterTotal').textContent=profiles.length;
   if($('adminRosterAdmins'))$('adminRosterAdmins').textContent=profiles.filter(p=>p.role==='admin').length;
   if($('adminRosterLearners'))$('adminRosterLearners').textContent=profiles.filter(p=>p.role!=='admin').length;
@@ -211,15 +217,16 @@
    usageByUser=new Map(appUsage.map(u=>[u.user_id,u]));
    // Both the directory table in Supabase and the admin counter use exactly
    // this list; rows from other applications cannot enter via auth.users.
+   progressByUser=group(progress,'user_id');quizByUser=group(quizzes,'user_id');subByUser=group(submissions,'user_id');certByUser=group(certificates,'user_id');
    profiles=p.map(person=>{
      const id=person.user_id;
      const timestamps=[usageByUser.get(id)?.first_used_at,
-       ...progress.filter(row=>row.user_id===id).map(row=>row.completed_at||row.updated_at),
-       ...quizzes.filter(row=>row.user_id===id).map(row=>row.submitted_at),
-       ...submissions.filter(row=>row.user_id===id).map(row=>row.created_at)].filter(Boolean).sort();
+       ...(progressByUser.get(id)||[]).map(row=>row.completed_at||row.updated_at),
+       ...(quizByUser.get(id)||[]).map(row=>row.submitted_at),
+       ...(subByUser.get(id)||[]).map(row=>row.created_at)].filter(Boolean).sort();
      return {...person,first_app_use_at:timestamps[0]||null};
    });
-   progressByUser=group(progress,'user_id');quizByUser=group(quizzes,'user_id');subByUser=group(submissions,'user_id');certByUser=group(certificates,'user_id');profilesById=new Map(profiles.map(p=>[p.user_id,p]));
+   profilesById=new Map(profiles.map(p=>[p.user_id,p]));
    page=0;paintStats();paintInsights();render();$('adminNotice').hidden=true;
   }catch(e){console.error('Admin reports could not be loaded',e);notice('Dashboard reports could not load: '+(e?.message||'Unknown connection problem')+'. Your account and records have not been changed.',true)}
   finally{busy=false;$('adminReload').disabled=false}

@@ -8,3 +8,6 @@ Shared layout and surface contracts now cover curated hubs, catalogue, learning 
 
 ## 4.1 visual audit
 Prior v4 light, dark and system mobile/desktop screenshot contact sheets revealed a hidden/blank Tutor viewport, weak text contrast in library and assessment surfaces, and overlapping floating controls. The conflicting desktop Tutor selector now addresses the chat panel only; the audited route modules explicitly pair foreground and background tokens. The expanded Chromium matrix records geometry, accessibility-name and image candidates plus diagnostic LCP/CLS for each fixture. Static resource budgets include the dynamic published runtime stylesheet. These are lab results, not production field measurements. Legacy code is retained where a specialized controller still relies on it.
+
+## 4.2 evidence and regression
+The audit retains failed route screenshots and records failures instead of stopping at the first. Synthetic local dashboard records enable populated fixtures without changing production authentication. Learner recommendations derive only from existing progress and quiz records; administration adds scoped outcome summaries and groups records before processing each account. No new persistent data or AI requests.

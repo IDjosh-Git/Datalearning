@@ -34,7 +34,15 @@ try{
    revision=1;palette=theme==='system'?'wood':'ocean';
    const page=await context.newPage();
    try{
-   await page.route('**/assets/scripts/auth-gate.js*',r=>r.fulfill({contentType:'text/javascript',body:"document.documentElement.classList.remove('dalp-auth-checking');window.DALP_AUTH_READY=Promise.resolve({id:'visual-fixture'});"}));
+   // Synthetic local-only records for actual populated dashboard layout checks.
+   const populated=name.startsWith('admin-')||name==='account';
+   const who={id:'visual-fixture',email:'learner@example.invalid',user_metadata:{full_name:'Fixture Learner'},is_anonymous:false};
+   const role=name.startsWith('admin-')?'admin':'learner';
+   const records={learner_profiles:[{user_id:who.id,full_name:'Fixture Learner',email:who.email,role,joined_at:'2026-12-01T00:00:00Z'}],site_admins:role==='admin'?[{user_id:who.id}]:[],course_enrollments:[{user_id:who.id,course_slug:'excel'}],course_progress:[{user_id:who.id,course_slug:'excel',week_no:1,completed:true,updated_at:'2026-12-20T10:00:00Z'}],quiz_results:[{user_id:who.id,course_slug:'excel',week_no:1,score:3,total:5,percentage:60,submitted_at:'2026-12-20T10:00:00Z'}],capstone_submissions:[],certificates:[],datalearning_app_users:[{user_id:who.id,first_used_at:'2026-12-01T00:00:00Z',last_used_at:'2026-12-20T10:00:00Z'}]};
+   const mockClient=({who,records})=>{const from=table=>{let rows=[...(records[table]||[])];let single=false;const q={select(){return q},eq(k,v){rows=rows.filter(r=>r[k]===v);return q},in(k,v){rows=rows.filter(r=>v.includes(r[k]));return q},order(){return q},range(a,b){rows=rows.slice(a,b+1);return q},limit(n){rows=rows.slice(0,n);return q},maybeSingle(){single=true;return q},single(){single=true;return q},upsert(){return q},insert(){return q},update(){return q},delete(){return q},then(resolve,reject){return Promise.resolve({data:single?rows[0]||null:rows,error:null}).then(resolve,reject)}};return q};return {configured:true,client:{from,rpc:async()=>({data:true,error:null}),auth:{getUser:async()=>({data:{user:who},error:null}),getSession:async()=>({data:{session:{user:who}},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}},user:async()=>who}};
+   if(populated)await page.route('**/assets/scripts/supabase-client.js*',r=>r.fulfill({contentType:'text/javascript',body:'window.ZAH_DB=('+mockClient.toString()+')('+JSON.stringify({who,records})+');window.DALP_AUTH_RESTORE=Promise.resolve(true);'}));
+   if(populated)await page.route('**/assets/scripts/auth-gate.js*',r=>r.fulfill({contentType:'text/javascript',body:'document.documentElement.classList.remove("dalp-auth-checking");window.DALP_AUTH_USER='+JSON.stringify(who)+';window.DALP_ROLE='+JSON.stringify(role)+';window.DALP_AUTH_READY=Promise.resolve(window.DALP_AUTH_USER);window.DALP_AUTH_GATE={whenReady:window.DALP_AUTH_READY};document.addEventListener("DOMContentLoaded",()=>window.dispatchEvent(new CustomEvent("dalp:auth-ready",{detail:{role:window.DALP_ROLE}})),{once:true});'}));
+   else await page.route('**/assets/scripts/auth-gate.js*',r=>r.fulfill({contentType:'text/javascript',body:"document.documentElement.classList.remove('dalp-auth-checking');window.DALP_AUTH_READY=Promise.resolve({id:'visual-fixture'});"}));
    await page.route('**/*',r=>r.request().url().startsWith(origin)?r.fallback():r.abort());
    await page.addInitScript(()=>{window.__dlAudit={lcp:0,cls:0};try{new PerformanceObserver(list=>{for(const e of list.getEntries())window.__dlAudit.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.__dlAudit.cls+=e.value}).observe({type:'layout-shift',buffered:true})}catch{}});
    await page.goto(origin+route,{waitUntil:'domcontentloaded',timeout:30000});
@@ -47,6 +55,8 @@ try{
    const sizes=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
    if(sizes.scroll>sizes.width+8)console.warn('Visual overflow candidate',name,theme,viewport.width,sizes);
    await page.waitForFunction(()=>document.getElementById('dl-published-appearance')?.sheet);
+   if(name==='account')await page.waitForFunction(()=>document.getElementById('learningInsightsCards')?.children.length>=2,null,{timeout:12000});
+   if(name.startsWith('admin-'))await page.waitForFunction(()=>document.getElementById('adminTotal')?.textContent.trim()==='1',null,{timeout:12000});
    const findings=await page.evaluate(()=>{
     const root=document.documentElement,rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom}};
     const main=document.querySelector('main:not([hidden])');const visible=el=>{if(!el)return false;const s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};
