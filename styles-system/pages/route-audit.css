@@ -41,3 +41,16 @@ html[data-brand-ready] body :is(.tutor-avatar,.tutor-side-symbol,.tutor-drawer-e
  html[data-brand-ready] body.ds-mobile-hub #dl-float-coach:not(.is-open){bottom:calc(var(--ds-mobile-nav-height) + 12px + env(safe-area-inset-bottom,0px))!important;right:calc(68px + env(safe-area-inset-right,0px))!important}
  html[data-brand-ready] body.ds-mobile-hub .lc-launch.lc-pulse-trigger{bottom:calc(var(--ds-mobile-nav-height) + 12px + env(safe-area-inset-bottom,0px))!important;right:calc(12px + env(safe-area-inset-right,0px))!important}
 }
+
+/* Explicit pair ownership over legacy route-specific primary and secondary actions. */
+html[data-brand-ready][data-theme] body.dalp-account-page main .mld-hero a.mld-btn-outline,
+html[data-brand-ready][data-theme] body.dalp-account-page main .mld-hero a.mld-btn-outline:is(:hover,:focus-visible){
+ background:var(--dl-nav-selected-bg)!important;background-image:none!important;color:var(--dl-nav-selected-text)!important;-webkit-text-fill-color:var(--dl-nav-selected-text)!important;border-color:var(--dl-nav-border)!important;
+}
+html[data-brand-ready][data-theme] body main .dlst-hero a.dlst-btn-primary,
+html[data-brand-ready][data-theme] body main .dlst-hero a.dl-lib-btn-primary{
+ background:var(--dl-action-bg)!important;background-image:none!important;color:var(--dl-action-text)!important;-webkit-text-fill-color:var(--dl-action-text)!important;border-color:var(--dl-action-bg)!important;
+}
+html[data-brand-ready][data-theme] body main .dlst-hero a.dl-lib-btn-ghost{
+ background:var(--dl-nav-selected-bg)!important;background-image:none!important;color:var(--dl-nav-selected-text)!important;-webkit-text-fill-color:var(--dl-nav-selected-text)!important;border-color:var(--dl-nav-border)!important;
+}
