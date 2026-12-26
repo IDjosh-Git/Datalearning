@@ -22,3 +22,6 @@ Run 51934205447: 51 routes, 520 viewport/theme combinations, 0 assertion failure
 
 ## Extension dependency cleanup
 The static source audit identified two orphan stylesheets and the former standalone course table adapter after retiring the unpublished extension pages. These were removed; the adapter had no remaining reference on canonical pages, and the current readers keep their existing table rendering. Full application and browser regression are required for this release.
+
+## Redirect-only resource cleanup
+Run 51938729161 passed application and route checks but flagged the retired Studio redirect's CSS budget. Its redirect-only source now requests no stylesheets or external scripts; the canonical link, query/hash-preserving JavaScript redirect, meta refresh and accessible fallback link remain. No performance threshold increased.
