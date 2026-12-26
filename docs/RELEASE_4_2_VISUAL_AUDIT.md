@@ -19,3 +19,6 @@ Run 51933901757 stopped before Chromium because the added shared CSS exceeded th
 
 ## Layout stability and source retirement
 Run 51934205447: 51 routes, 520 viewport/theme combinations, 0 assertion failures, no detected overflow/broken-image/unlabelled-button candidates. 24 cumulative layout-shift samples remained above 0.1. Reserve the navigation mount and initial lesson geometry, batch initial account recommendation rendering with accessible placeholders, and collect session-window CLS plus shifted element geometry. Remove both unpublished specialist extension HTML sources; redirect and canonical reader tests replace tests of obsolete UI. Retired catalogue, progress and overview source files still have historic test dependencies; active legacy CSS and controllers require further equivalence testing before removal. No assertion thresholds or performance ceilings increased.
+
+## Extension dependency cleanup
+The static source audit identified two orphan stylesheets and the former standalone course table adapter after retiring the unpublished extension pages. These were removed; the adapter had no remaining reference on canonical pages, and the current readers keep their existing table rendering. Full application and browser regression are required for this release.
