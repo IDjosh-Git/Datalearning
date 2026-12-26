@@ -42,3 +42,35 @@ const runtime=fs.readFileSync('assets/scripts/brand-runtime.js','utf8');
 assert(css.includes('@layer dl-loader-identity')&&css.includes('.dlx-loader-art>svg')&&css.includes('.dlx-loader-brand-logo[hidden]'),'Old loader art is always hidden, even before branding');
 assert(runtime.includes('publishedBrandConfirmed=false')&&runtime.includes('!publishedBrandConfirmed||!current')&&runtime.includes('img.decode().then'),'Only the decoded published logo may appear');
 console.log('PASS loader no-flash identity contract');
+
+ // Exercise the actual runtime against delayed, unavailable and undecodable
+ // branding. The VM fixture does not depend on network or browser timing.
+ async function exerciseLoader(fetchResponse,decodeSucceeds){
+  let finishRequest,finishDecode,failDecode,decodeCalls=0;const events={};const classes=new Set();let image;
+  const style={getPropertyValue:()=>'',getPropertyPriority:()=>'',setProperty(){}};
+  const root={dataset:{},style};
+  const art={classList:{add:k=>classes.add(k),remove:k=>classes.delete(k)},querySelector:()=>image||null,append(el){image=el;el.isConnected=true}};
+  const doc={documentElement:root,readyState:'loading',hidden:true,title:'DataLearning',body:{style},head:{},addEventListener(k,fn){events[k]=fn},querySelectorAll:()=>[],querySelector:s=>s==='#dlxPageLoader .dlx-loader-art'?art:null,getElementById:()=>({}),createElement(){
+   return {hidden:true,naturalWidth:0,isConnected:false,getAttribute(k){return this[k]??null},decode(){decodeCalls++;return new Promise((resolve,reject)=>{finishDecode=()=>{this.naturalWidth=76;resolve()};failDecode=reject})}};
+  }};
+  const win={matchMedia:()=>({matches:false,addEventListener(){}}),addEventListener(){},dispatchEvent(){}};
+  const request=new Promise(resolve=>{finishRequest=resolve});
+  new Function('window','document','fetch','setInterval','AbortSignal','CustomEvent','Event',runtime)(win,doc,()=>request,()=>{}, {timeout:()=>undefined},class{},class{});
+  const refresh=win.DataLearningBrand.refresh();
+  doc.readyState='interactive';events.DOMContentLoaded();
+  assert.equal(image,undefined,'Fallback paint must never create a loader image');
+  assert(!classes.has('has-brand-logo'));
+  const published={...win.DataLearningBrand.defaults,version:99,logo:'data:image/png;base64,fixture'};
+  finishRequest(fetchResponse==='ok'?{ok:true,json:async()=>published}:fetchResponse==='invalid'?{ok:true,json:async()=>({primary:'invalid'})}:{ok:false,status:503});
+  await refresh;
+  if(fetchResponse!=='ok'){assert.equal(image,undefined,'Failed or malformed branding must leave a neutral loader');return}
+  assert.equal(image.src,published.logo);assert.equal(decodeCalls,1);assert(image.hidden&&!classes.has('has-brand-logo'),'A downloaded but undecoded image must remain hidden');
+  if(decodeSucceeds)finishDecode();else failDecode(new Error('Invalid image'));
+  await Promise.resolve();await Promise.resolve();
+  assert.equal(image.hidden,!decodeSucceeds);assert.equal(classes.has('has-brand-logo'),decodeSucceeds);
+ }
+ await exerciseLoader('ok',true);
+ await exerciseLoader('ok',false);
+ await exerciseLoader('unavailable',false);
+ await exerciseLoader('invalid',false);
+ console.log('PASS loader runtime: delayed publication, successful decode, invalid image, unavailable and malformed branding');

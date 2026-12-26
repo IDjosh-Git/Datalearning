@@ -47,6 +47,27 @@ try{
    console.log('PASS delayed published branding: neutral initial loader, decoded custom logo, stable logo slot');
   }finally{release()}
  }finally{await loaderContext.close()}
+ // Also check failure behaviour with a private loader held visible.
+ for(const scenario of ['unavailable','invalid-logo']){
+  const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+  try{
+   const page=await context.newPage();
+   await page.route('**/*',r=>r.request().url().startsWith(origin)?r.fallback():r.abort());
+   await page.route('**/assets/scripts/auth-gate.js*',r=>r.fulfill({contentType:'text/javascript',body:'window.DALP_AUTH_READY=new Promise(()=>{});'}));
+   await page.route('**/api/branding',r=>r.fulfill({status:scenario==='unavailable'?503:200,contentType:'application/json',body:JSON.stringify(scenario==='unavailable'?{error:'Fixture outage'}:{...config(),logo:'data:image/png;base64,AAAA',version:100})}));
+   await page.goto(origin+'/courses/excel.html',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.waitForFunction(()=>document.documentElement.dataset.brandPending===undefined);
+   await page.locator('#dlxPageLoader').waitFor({state:'visible'});
+   assert.equal(await page.locator('#dlxPageLoader .dlx-loader-art>svg').count(),0);
+   if(scenario==='invalid-logo'){
+    await page.waitForFunction(()=>{const i=document.querySelector('#dlxPageLoader .dlx-loader-brand-logo');return i?.complete&&i.naturalWidth===0});
+    assert.equal(await page.locator('#dlxPageLoader .dlx-loader-brand-logo').isVisible(),false);
+   }else assert.equal(await page.locator('#dlxPageLoader .dlx-loader-brand-logo').count(),0);
+   assert.equal(await page.locator('#dlxPageLoader .dlx-loader-art.has-brand-logo').count(),0);
+   await page.screenshot({path:path.join(output,'loader-'+scenario+'.png'),animations:'disabled'});
+   console.log('PASS neutral loader on '+scenario);
+  }finally{await context.close()}
+ }
  const slugs=['introduction','excel','sql','powerbi','tableau','powerquery','statistics','python','ai'];
  const pages=[['landing','/'],['catalogue','/courses'],['career','/career-paths'],['start-here','/start-here'],['free-lesson','/free-lesson'],['course','/course-info/excel.html'],...slugs.filter(s=>s!=='excel').map(s=>['outline-'+s,'/course-info/'+s+'.html']),...slugs.map(s=>['reader-'+s,'/courses/'+s+'.html']),['auth','/auth.html'],['certificate','/certificate.html'],['career-setup','/career-setup.html'],['career-path','/career-path.html'],['capstone-guide','/capstone-guide.html'],['learning-lab','/learning-lab.html'],['preview','/preview.html'],['verify','/verify.html'],['reviewer','/reviewer.html'],['connection','/connection-test.html'],['sync','/sync-test.html'],['admin-overview','/admin.html'],['admin-courses','/admin.html#admin-courses'],['admin-learners','/admin.html#admin-learners'],['discover','/index.html'],['account','/account.html'],['practice','/practice.html'],['practice-hub','/practice-hub.html'],['questions','/questions.html'],['quiz','/quiz.html'],['capstone','/capstone.html'],['study-tools','/study-tools.html'],['learning-coach','/learning-coach.html'],['reference','/reference.html'],['prompt-library','/prompt-library.html'],['profile','/profile.html'],['tutor','/tutor.html'],['appearance','/admin.html#admin-appearance']];
  const audit=[],failures=[];
