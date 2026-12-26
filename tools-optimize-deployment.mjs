@@ -1,6 +1,7 @@
 
 import fs from 'node:fs';import path from 'node:path';import postcss from 'postcss';
 import {gzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
 const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>{const f=path.join(dir,e.name);return e.isDirectory()?walk(f):[f]});
 export function compactCss(source,from){
  const root=postcss.parse(source,{from});
@@ -27,6 +28,17 @@ export function prepareSharedAssets(output){
    html=html.replace(/(<script\b[^>]*\bsrc=["'][^"']*\/brand-runtime\.js)(?:\?[^"']*)?(?=["'])/gi,'$1?v=loader-identity-48');
   }
   html=html.replace(/(<script\b[^>]*\bsrc=["'][^"']*\/(?:notification-policy|floating-learning-ai|learner-companion)\.js)(?:\?[^"']*)?(?=["'])/gi,'$1?v=floating-51');
+  // Account has four related deferred controllers. Bundle only these IIFEs,
+  // retaining their execution order and protected app-asset boundary.
+  if(path.relative(output,f)==='account.html'){
+   const names=['ai-response-format','learner-companion','floating-learning-ai','notification-policy'];
+   const tags=[...html.matchAll(/<script\b[^>]*\bsrc=["'][^"']*\/(ai-response-format|learner-companion|floating-learning-ai|notification-policy)\.js(?:\?[^"']*)?["'][^>]*><\/script>/gi)];
+   if(tags.length!==4||!names.every(name=>tags.some(tag=>tag[1]===name))||tags.some(tag=>!/\bdefer\b/.test(tag[0])))throw Error('Unexpected account floating controller markup');
+   const content=names.map(name=>fs.readFileSync(path.join(output,'assets/scripts',name+'.js'),'utf8')).join(';\n');
+   const filename='account-floating-'+createHash('sha256').update(content).digest('hex').slice(0,16)+'.js';
+   fs.writeFileSync(path.join(output,'assets/scripts',filename),content);
+   for(const [i,tag] of tags.entries())html=html.replace(tag[0],i===0?'<script defer src="/assets/scripts/'+filename+'"></script>':'');
+  }
   // Keep authored loading priority for hero images. Mark only known below-fold assets.
   html=html.replace(/<img\b[^>]*>/gi,tag=>/\bclass=["'][^"']*(?:dl-course-logo|dl-compact-course-logo|dl-course-card-image)[^"']*["']/i.test(tag)&&!/\bloading=|\bfetchpriority=/i.test(tag)?tag.replace(/<img\b/i,'<img loading="lazy" decoding="async"'):tag);
   fs.writeFileSync(f,html);

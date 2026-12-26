@@ -52,3 +52,12 @@ for (const file of ['public-pages/landing.html','public-pages/start-here.html','
 for(const file of walk('dist').filter(f=>f.endsWith('.html'))){const html=fs.readFileSync(file,'utf8');if(!html.includes('brand-runtime.js'))continue;assert.equal((html.match(/id="dl-published-appearance"/g)||[]).length,1,file+' one final theme stylesheet');assert.equal((html.match(/href="\/assets\/styles\/brand-runtime\.css/g)||[]).length,1,file+' shared runtime is not duplicated');}
 
 for(const file of walk('dist').filter(f=>f.endsWith('.html'))){const html=fs.readFileSync(file,'utf8');if(!html.includes('id="dlxPageLoader"'))continue;assert(!html.includes('id="dlxInsightLine"'),file+' must not contain the legacy loader artwork');assert(html.includes('brand-runtime.js?v=loader-identity-48'),file+' uses the updated logo runtime');}
+
+const accountHtml=fs.readFileSync('dist/account.html','utf8');
+const accountBundle=accountHtml.match(/src="\/assets\/scripts\/(account-floating-[a-f0-9]{16}\.js)"/)?.[1];
+assert(accountBundle,'Account floating bundle is present');
+assert.equal(restrictedKind('/assets/scripts/'+accountBundle),'appAsset','Account tools retain protected asset classification');
+const accountBundleContent=fs.readFileSync('dist/assets/scripts/'+accountBundle,'utf8');
+assert.equal(accountBundle,'account-floating-'+createHash('sha256').update(accountBundleContent).digest('hex').slice(0,16)+'.js');
+for(const name of ['DALP_AI_RESPONSE','lc-pulse-trigger','dl-float-launcher','DALP_NOTIFICATION_POLICY'])assert(accountBundleContent.includes(name));
+assert(fs.existsSync('dist/assets/styles/public-header-unified.css'),'Deferred Study Pulse panel stylesheet retained');
