@@ -22,25 +22,51 @@ const server=http.createServer(async (req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({headless:true});
 try{
- const pages=[['landing','/'],['catalogue','/courses'],['career','/career-paths'],['course','/course-info/excel.html'],['discover','/index.html'],['account','/account.html'],['practice','/practice.html'],['practice-hub','/practice-hub.html'],['questions','/questions.html'],['quiz','/quiz.html'],['capstone','/capstone.html'],['study-tools','/study-tools.html'],['learning-coach','/learning-coach.html'],['reference','/reference.html'],['prompt-library','/prompt-library.html'],['profile','/profile.html'],['tutor','/tutor.html'],['appearance','/admin.html#admin-appearance']];
- for(const theme of ['light','dark','system'])for(const viewport of [{width:1366,height:900},{width:390,height:844},{width:320,height:700}]){
+ const slugs=['introduction','excel','sql','powerbi','tableau','powerquery','statistics','python','ai'];
+ const pages=[['landing','/'],['catalogue','/courses'],['career','/career-paths'],['start-here','/start-here'],['free-lesson','/free-lesson'],['course','/course-info/excel.html'],...slugs.filter(s=>s!=='excel').map(s=>['outline-'+s,'/course-info/'+s+'.html']),...slugs.map(s=>['reader-'+s,'/courses/'+s+'.html']),['auth','/auth.html'],['certificate','/certificate.html'],['career-setup','/career-setup.html'],['career-path','/career-path.html'],['capstone-guide','/capstone-guide.html'],['learning-lab','/learning-lab.html'],['preview','/preview.html'],['verify','/verify.html'],['reviewer','/reviewer.html'],['connection','/connection-test.html'],['sync','/sync-test.html'],['admin-overview','/admin.html'],['admin-courses','/admin.html#admin-courses'],['admin-learners','/admin.html#admin-learners'],['discover','/index.html'],['account','/account.html'],['practice','/practice.html'],['practice-hub','/practice-hub.html'],['questions','/questions.html'],['quiz','/quiz.html'],['capstone','/capstone.html'],['study-tools','/study-tools.html'],['learning-coach','/learning-coach.html'],['reference','/reference.html'],['prompt-library','/prompt-library.html'],['profile','/profile.html'],['tutor','/tutor.html'],['appearance','/admin.html#admin-appearance']];
+ const audit=[];
+ for(const theme of ['light','dark','system'])for(const viewport of [{width:1366,height:900},{width:1024,height:768},{width:768,height:1024},{width:390,height:844},{width:320,height:700}]){
   mode=theme;palette=theme==='system'?'wood':'ocean';
   const context=await browser.newContext({viewport,colorScheme:theme==='system'?'dark':'light',serviceWorkers:'block'});
   for(const [name,route] of pages){
-   if(viewport.width===320&&name!=='appearance')continue;revision=1;palette=theme==='system'?'wood':'ocean';
+   if(viewport.width===320&&!['appearance','tutor','practice-hub','landing','quiz'].includes(name))continue;
+   if(theme==='system'&&![390,1366].includes(viewport.width))continue;
+   revision=1;palette=theme==='system'?'wood':'ocean';
    const page=await context.newPage();
    await page.route('**/assets/scripts/auth-gate.js*',r=>r.fulfill({contentType:'text/javascript',body:"document.documentElement.classList.remove('dalp-auth-checking');window.DALP_AUTH_READY=Promise.resolve({id:'visual-fixture'});"}));
    await page.route('**/*',r=>r.request().url().startsWith(origin)?r.fallback():r.abort());
+   await page.addInitScript(()=>{window.__dlAudit={lcp:0,cls:0};try{new PerformanceObserver(list=>{for(const e of list.getEntries())window.__dlAudit.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.__dlAudit.cls+=e.value}).observe({type:'layout-shift',buffered:true})}catch{}});
    await page.goto(origin+route,{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>document.documentElement.dataset.brandReady==='true',{timeout:10000});
    // Fixture clears only visual gate/loader, not the application's production authorization.
    await page.evaluate(()=>{document.documentElement.classList.remove('dalp-auth-checking');document.getElementById('dlxPageLoader')?.remove();if(location.hash==='#admin-appearance')document.getElementById('brandSettings')?.setAttribute('data-active','');});
    const resolved=theme==='light'?'light':'dark';
    assert.equal(await page.locator('html').getAttribute('data-brand-mode'),resolved,name+' mode');
-   if(name!=='questions')assert(await page.locator('main').count()>0,name+' main missing');
+   if(!['questions','verify','connection','sync','career-path'].includes(name))assert(await page.locator('main').count()>0,name+' main missing');
    const sizes=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
    if(sizes.scroll>sizes.width+8)console.warn('Visual overflow candidate',name,theme,viewport.width,sizes);
    await page.waitForFunction(()=>document.getElementById('dl-published-appearance')?.sheet);
+   const findings=await page.evaluate(()=>{
+    const root=document.documentElement,rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom}};
+    const main=document.querySelector('main:not([hidden])');const visible=el=>{if(!el)return false;const s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};
+    const broken=[...document.querySelectorAll('img')].filter(e=>visible(e)&&e.complete&&e.naturalWidth===0&&e.getBoundingClientRect().top<innerHeight).length;
+    const unlabeled=[...document.querySelectorAll('button:not([disabled])')].filter(e=>visible(e)&&!e.textContent.trim()&&!e.getAttribute('aria-label')&&!e.getAttribute('aria-labelledby')&&!e.getAttribute('title')&&!e.querySelector('img[alt]:not([alt=""])')).length;
+    return {width:root.clientWidth,scrollWidth:root.scrollWidth,main:main?rect(main):null,brokenImages:broken,unlabeledButtons:unlabeled,metrics:{...window.__dlAudit},localResources:performance.getEntriesByType('resource').filter(e=>e.name.startsWith(location.origin)).length};
+   });
+   audit.push({page:name,route,theme,viewport:viewport.width,...findings});
+   if(findings.scrollWidth>findings.width+8)console.warn('Audit horizontal overflow',name,theme,viewport.width,findings.scrollWidth-findings.width);
+   if(name==='tutor'&&viewport.width<=900){
+    const composer=page.locator('#chatQuestion');await composer.waitFor({state:'visible'});
+    const geometry=await page.evaluate(()=>{const input=document.getElementById('chatQuestion').getBoundingClientRect(),chat=document.querySelector('.tutor-chat').getBoundingClientRect();return {inputTop:input.top,inputBottom:input.bottom,chatHeight:chat.height,viewport:innerHeight,scrim:getComputedStyle(document.getElementById('tutorToolsScrim')).display}});
+    assert(geometry.chatHeight>250&&geometry.inputTop>=0&&geometry.inputBottom<=geometry.viewport+4&&geometry.scrim==='none','mobile Tutor composer is inside viewport');
+    const tools=page.locator('#tutorToolsToggle');await tools.click();await page.locator('#tutorToolsPanel.tutor-drawer-open').waitFor({state:'visible'});await page.locator('#tutorCloseSettings').click();
+    assert.equal(await tools.getAttribute('aria-expanded'),'false');
+   }
+   const pairs= name==='account'?['.mld-hero .mld-btn-outline']:name==='learning-coach'?['.dlst-hero .dlst-btn-primary']:['reference','prompt-library'].includes(name)?['.dlst-hero .dl-lib-btn-primary','.dlst-hero .dl-lib-btn-ghost','.dl-lib-hero-preview strong']:['quiz','questions'].includes(name)?['.za-mastery-launch-stats>span>b']:[];
+   if(pairs.length){
+    const contrast=await page.evaluate(selectors=>{const lum=c=>{const a=c.match(/[\d.]+/g);if(!a||a.length<3)return null;return a.slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0)};return selectors.map(s=>{const el=document.querySelector(s);if(!el)return [s,null];let bg=null;for(let p=el;p;p=p.parentElement){const c=getComputedStyle(p).backgroundColor;if(c!=='rgba(0, 0, 0, 0)'&&c!=='transparent'){bg=lum(c);break}}const fg=lum(getComputedStyle(el).webkitTextFillColor);return [s,fg!==null&&bg!==null?(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05):null]})},pairs);
+    for(const [label,value] of contrast)if(value!==null)assert(value>=4.45,name+' '+label+' contrast '+value.toFixed(2));
+   }
    if(['landing','practice-hub','appearance'].includes(name)){
     const scroll=await page.evaluate(()=>{
      const root=document.documentElement;
@@ -132,5 +158,7 @@ try{
   }
   await context.close();
  }
- console.log('PASS browser appearance snapshots: public and private fixtures, three modes, desktop and mobile');
+ fs.writeFileSync(path.join(output,'route-visual-audit.json'),JSON.stringify({note:'Local browser fixtures, not signed-in production data; LCP and CLS are diagnostic lab observations; missing scores are zero.',routes:pages.length,checks:audit.length,findings:audit},null,2));
+ console.log('PASS page-by-page browser appearance audit: '+pages.length+' routes, '+audit.length+' viewport/theme combinations');
+ console.log('Audit summary: '+audit.filter(x=>x.scrollWidth>x.width+8).length+' overflow candidates, '+audit.filter(x=>x.brokenImages>0).length+' broken-image candidates, '+audit.filter(x=>x.unlabeledButtons>0).length+' accessible-name candidates (reported for review)');
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve))}

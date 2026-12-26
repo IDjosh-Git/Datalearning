@@ -57,11 +57,13 @@
   svg.classList.add('dl-icon');svg.innerHTML=paths[name];return svg;
  };
  // Upgrade only known decorative UI slots, never arbitrary lesson content or code.
- const decorative='.za-tool-icon,.dl-intro-icon,.dl-note-icon,.dlx-hub-icon,.dlx-tools-icon,.ps-icon,.ps-arrow,.dlp-callout-symbol,.dlp-outcome-icon,[data-dl-icon]';
+ const decorative='.za-tool-icon,.dl-intro-icon,.dl-note-icon,.dlx-hub-icon,.dlx-tools-icon,.ps-icon,.ps-arrow,.dlp-callout-symbol,.dlp-outcome-icon,.tutor-avatar,.tutor-side-symbol,.tutor-drawer-emblem,.za-mastery-launch-symbol,.dl-lib-guide-icon,.tutor-prompt-list .prompt-chip>span:first-child,.za-cap-icon,[data-dl-icon]';
  function upgrade(root=document){
   const slots=[...(root.matches?.(decorative)?[root]:[]),...root.querySelectorAll(decorative)];
   slots.forEach(el=>{if(el.closest('pre,code,textarea,[contenteditable=true],.monaco-editor,.cm-editor,.ace_editor')||el.querySelector('svg,img'))return;
-   const name=el.getAttribute('data-dl-icon')||glyphs[el.textContent.trim()];const svg=icon(name);if(!svg)return;
+   const course=el.closest('.cap-track')?.dataset.course;
+   const courseIcon=({introduction:'target',excel:'grid',sql:'database',powerbi:'chart',tableau:'chart',powerquery:'route',python:'code-2',ai:'sparkles',statistics:'chart'})[course];
+   const name=el.getAttribute('data-dl-icon')||courseIcon||glyphs[el.textContent.trim()]||({'▤':'clipboard-check','◫':'grid','⌗':'code-2','∑':'chart','Σ':'chart','⇆':'route'})[el.textContent.trim()];const svg=icon(name);if(!svg)return;
    el.replaceChildren(svg);if(!el.matches('button,a,[role=button]'))el.setAttribute('aria-hidden','true');
   });
  }

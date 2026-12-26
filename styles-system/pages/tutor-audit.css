@@ -1,0 +1,32 @@
+
+/* One mobile viewport owner. The hidden scrim must not consume a grid row.
+   Keep the existing keyboard-aware composer and accessible drawer controller. */
+html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] .tutor-grid>.tutor-tools-scrim:not(.tutor-scrim-open){display:none!important}
+html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] main.tutor-main .tutor-chat{
+ background:var(--dl-card-bg)!important;color:var(--dl-card-text)!important;border-color:var(--dl-card-border)!important;
+}
+html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] .tutor-chat :is(.messages,.tutor-context-bar,.tutor-followups,.chat-note,.tutor-composer){background:var(--dl-card-bg)!important;color:var(--dl-card-text)!important;border-color:var(--dl-card-border)!important}
+html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] .tutor-chat .tutor-toolbar{background:var(--dl-nav-bg)!important;background-image:none!important;color:var(--dl-nav-text)!important}
+html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] .tutor-chat .tutor-toolbar :is(h1,.tutor-subtitle,.tutor-toolbar-tag){color:var(--dl-nav-text)!important;-webkit-text-fill-color:var(--dl-nav-text)!important}
+html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] .tutor-chat .tutor-composer textarea{background:var(--dl-card-bg)!important;color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
+html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] .tutor-chat .tutor-composer textarea::placeholder{color:var(--dl-surface-muted)!important;-webkit-text-fill-color:var(--dl-surface-muted)!important}
+html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] .tutor-chat #sendQuestion{background:var(--dl-action-bg)!important;color:var(--dl-action-text)!important;-webkit-text-fill-color:var(--dl-action-text)!important}
+@media(max-width:900px){
+ html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"]{display:flex!important;flex-direction:column!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important}
+ html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] > [data-academy-navigation]{flex:0 0 auto!important;min-height:0!important}
+ html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] > footer{display:none!important}
+ html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] main.tutor-main,
+ html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] main.tutor-main>.tutor-shell,
+ html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] main.tutor-main .tutor-grid{
+ display:flex!important;flex-direction:column!important;flex:1 1 0!important;min-height:0!important;max-height:100%!important;height:auto!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;gap:0!important;overflow:hidden!important;box-sizing:border-box!important}
+ html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] main.tutor-main .tutor-grid>.tutor-chat{display:flex!important;flex-direction:column!important;flex:1 1 0!important;min-height:0!important;max-height:100%!important;height:auto!important;width:100%!important;order:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+ html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] .tutor-chat .messages{flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;padding:12px!important}
+ html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] .tutor-chat :is(.tutor-toolbar,.tutor-context-bar,.tutor-composer,.tutor-followups,.chat-note){flex:0 0 auto!important}
+ html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] .tutor-chat .tutor-composer{margin:6px 8px max(8px,env(safe-area-inset-bottom,0px))!important;min-width:0!important;box-sizing:border-box!important}
+ html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] .tutor-chat #chatQuestion{font-size:16px!important;min-width:0!important}
+ html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] .tutor-grid>.tutor-sidebar{position:fixed!important;inset:0 auto 0 0!important;z-index:30012!important;transform:translate3d(-110%,0,0)!important;visibility:hidden!important;pointer-events:none!important;max-height:100dvh!important;height:100dvh!important;width:min(380px,calc(100vw - 22px))!important;border-radius:0 20px 20px 0!important;background:var(--dl-card-bg)!important;background-image:none!important}
+ html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] .tutor-grid>.tutor-sidebar.tutor-drawer-open{transform:translate3d(0,0,0)!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+ html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] .tutor-grid>.tutor-tools-scrim.tutor-scrim-open{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:30011!important}
+ html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] #tutorToolsPanel .lc-launch.lc-pulse-trigger{position:static!important;inset:auto!important;transform:none!important;width:100%!important;max-width:none!important;height:auto!important;min-height:44px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;margin-top:12px!important}
+ html[data-brand-ready][data-theme] body.dlx-rebuilt[data-responsive-page="tutor"] #tutorToolsPanel .lc-launch-label{display:inline!important}
+}

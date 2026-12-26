@@ -27,6 +27,8 @@ export function optimizeDeployment(output){
  const report=walk(output).filter(f=>f.endsWith('.html')&&!f.includes(path.sep+'downloads'+path.sep)).map(f=>{
   const page=path.relative(output,f).split(path.sep).join('/'),html=fs.readFileSync(f,'utf8'),base=new URL(page,'https://local.invalid/'),files=new Set();
   for(const m of html.matchAll(/(?:src|href)=["']([^"']+\.(?:css|js)(?:\?[^"']*)?)["']/gi)){const u=new URL(m[1],base);if(u.origin===base.origin){const file=path.join(output,u.pathname.slice(1));if(fs.existsSync(file))files.add(file)}}
+  // Include the dynamic published stylesheet, not just link elements.
+  if(html.includes('brand-runtime.js'))files.add(path.join(output,'assets/styles/brand-runtime.css'));
   let bytes=0,gzip=0,css=0;for(const f of files){const raw=fs.readFileSync(f);bytes+=raw.length;gzip+=gzipSync(raw).length;if(f.endsWith('.css'))css+=raw.length;}
   return {page,assets:files.size,bytes,gzip,css};
  });

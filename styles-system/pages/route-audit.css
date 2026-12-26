@@ -1,0 +1,43 @@
+
+/* Page-by-page findings from the v4 Chromium snapshots: explicit surface ownership.
+   Do not blanket-style editor internals, charts, correctness indicators or dialogs. */
+html[data-brand-ready] body :is(.mld-hero,.dlst-hero,.dlx-tools-hero,.cap-hero,.za-quiz-hero,.profile-hero,.dl-home-hero) :is(h1,h2){color:var(--dl-hero-text)!important;-webkit-text-fill-color:var(--dl-hero-text)!important}
+html[data-brand-ready] body :is(.dlst-hero,.dlx-tools-hero,.cap-hero,.profile-hero,.dl-home-hero) h1 em{color:var(--dl-hero-accent)!important;-webkit-text-fill-color:var(--dl-hero-accent)!important}
+html[data-brand-ready] body :is(.mld-hero,.dlst-hero,.dlx-tools-hero,.cap-hero,.za-quiz-hero,.profile-hero,.dl-home-hero) :is(.dl-lib-eyebrow,.lp-eyebrow,.account-eyebrow,.dlst-eyebrow,.dlx-tools-eyebrow,.za-hero-kicker){color:var(--dl-hero-text)!important;-webkit-text-fill-color:var(--dl-hero-text)!important}
+html[data-brand-ready] body :is(.dlst-hero,.mld-hero,.dlx-tools-hero,.cap-hero) :is(.dlst-btn-primary,.dl-lib-btn-primary,.mld-btn-primary,.dlx-v5-primary){
+ background:var(--dl-action-bg)!important;background-image:none!important;color:var(--dl-action-text)!important;-webkit-text-fill-color:var(--dl-action-text)!important;border-color:var(--dl-action-bg)!important;
+}
+html[data-brand-ready] body :is(.dlst-hero,.mld-hero,.dlx-tools-hero,.cap-hero) :is(.dlst-btn-primary,.dl-lib-btn-primary,.mld-btn-primary,.dlx-v5-primary) :is(span,svg){color:inherit!important;-webkit-text-fill-color:currentColor!important;stroke:currentColor}
+html[data-brand-ready] body :is(.dlst-hero,.mld-hero,.dlx-tools-hero,.cap-hero) :is(.dlst-btn-soft,.dl-lib-btn-ghost,.mld-btn-outline,.dlx-v5-secondary){
+ background:var(--dl-nav-selected-bg)!important;background-image:none!important;color:var(--dl-nav-selected-text)!important;-webkit-text-fill-color:var(--dl-nav-selected-text)!important;border:1px solid var(--dl-nav-border)!important;
+}
+html[data-brand-ready] body :is(.dlst-hero,.mld-hero,.dlx-tools-hero,.cap-hero) :is(.dlst-btn-soft,.dl-lib-btn-ghost,.mld-btn-outline,.dlx-v5-secondary) :is(span,svg){color:inherit!important;-webkit-text-fill-color:currentColor!important;stroke:currentColor}
+html[data-brand-ready] body .mld-hero .account-studio-link :is(a,span){color:var(--dl-hero-text)!important;-webkit-text-fill-color:var(--dl-hero-text)!important}
+html[data-brand-ready] body .mld-hero .account-studio-link a{text-decoration:underline;text-underline-offset:3px}
+html[data-brand-ready] body :is(.dlx-v5-context-strip,.za-quiz-crumb) :is(a,span){color:var(--dl-text)!important;-webkit-text-fill-color:var(--dl-text)!important}
+html[data-brand-ready] body :is(.dl-lib-section-label,.dlx-tools-section-kicker,.za-mastery-kicker,.cap-rebuild-eyebrow,.cap-kicker,.dl-lib-preview-label){color:var(--dl-link)!important;-webkit-text-fill-color:var(--dl-link)!important}
+html[data-brand-ready] body .dl-library .dl-lib-hero-preview{background:var(--dl-card-bg)!important;background-image:none!important;color:var(--dl-card-text)!important;border:1px solid var(--dl-card-border)!important;border-radius:var(--dl-radius-card)!important}
+html[data-brand-ready] body .dl-library .dl-lib-hero-preview :is(strong,p,small,b,span){color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
+html[data-brand-ready] body .dl-library .dl-lib-hero-preview .dl-lib-preview-tools span{background:var(--dl-soft)!important;border:1px solid var(--dl-card-border)!important}
+html[data-brand-ready] body .dl-library .dl-lib-workspace .dl-lib-secondary-link{color:var(--dl-link)!important;-webkit-text-fill-color:var(--dl-link)!important}
+html[data-brand-ready] body .za-mastery-launch-stats>span{background:var(--dl-card-bg)!important;border:1px solid var(--dl-card-border)!important;color:var(--dl-card-text)!important;border-radius:var(--dl-radius-control)!important}
+html[data-brand-ready] body .za-mastery-launch-stats>span>b{color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
+html[data-brand-ready] body .za-mastery-launch :is(.za-mastery-course-card,.za-mastery-how>div){background:var(--dl-card-bg)!important;color:var(--dl-card-text)!important;border-color:var(--dl-card-border)!important}
+html[data-brand-ready] body .za-mastery-launch .za-mastery-course-card :is(strong,small,.za-mastery-course-arrow){color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
+html[data-brand-ready] body.home .premium-hero h1 em{color:var(--dl-link)!important;-webkit-text-fill-color:var(--dl-link)!important}
+html[data-brand-ready] body :is(a.skip,a.za-skip,a.dalp-skip-link,a.dlp-skip-link):not(:focus):not(:focus-visible){position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+html[data-brand-ready] body :is(a.skip,a.za-skip,a.dalp-skip-link,a.dlp-skip-link):focus-visible{position:fixed!important;top:8px!important;left:8px!important;width:auto!important;height:auto!important;clip-path:none!important;padding:12px!important;z-index:2147483000!important;background:var(--dl-card-bg)!important;color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important;outline:2px solid var(--dl-focus-ring)!important}
+html[data-brand-ready] body .cap-hero .cap-hero-layout{align-items:center!important;gap:var(--ds-space-lg)!important}
+html[data-brand-ready] body .cap-hero .cap-dashboard-preview img{display:block;max-width:100%;height:auto;object-fit:contain}
+html[data-brand-ready] body .cap-rebuild-steps>a{min-width:0;overflow-wrap:anywhere}
+html[data-brand-ready] body :is(.tutor-avatar,.tutor-side-symbol,.tutor-drawer-emblem,.za-mastery-launch-symbol,.dl-lib-guide-icon,.za-cap-icon) svg{width:var(--dl-icon-size)!important;height:var(--dl-icon-size)!important;stroke-width:var(--dl-icon-stroke)!important;stroke:currentColor!important}
+@media(max-width:767px){
+ html[data-brand-ready] body .dlx-hub-hero .dlx-hub-actions{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+ html[data-brand-ready] body .dlx-hub-hero .dlx-hub-actions>a{width:100%!important;min-width:0;justify-content:center;white-space:normal;text-align:center}
+ html[data-brand-ready] body .cap-hero{min-height:0!important;height:auto!important;padding-block:var(--ds-space-lg)!important;margin-top:var(--ds-space-md)!important}
+ html[data-brand-ready] body .cap-hero .cap-hero-layout{grid-template-columns:minmax(0,1fr)!important}
+ html[data-brand-ready] body .cap-hero .cap-dashboard-preview{max-width:min(100%,320px)!important;width:100%!important;margin-inline:auto}
+ html[data-brand-ready] body .dl-library .dlst-hero[data-lib-hero=true]{min-height:0!important;height:auto!important;padding:var(--ds-space-lg)!important}
+ html[data-brand-ready] body.ds-mobile-hub #dl-float-coach:not(.is-open){bottom:calc(var(--ds-mobile-nav-height) + 12px + env(safe-area-inset-bottom,0px))!important;right:calc(68px + env(safe-area-inset-right,0px))!important}
+ html[data-brand-ready] body.ds-mobile-hub .lc-launch.lc-pulse-trigger{bottom:calc(var(--ds-mobile-nav-height) + 12px + env(safe-area-inset-bottom,0px))!important;right:calc(12px + env(safe-area-inset-right,0px))!important}
+}
