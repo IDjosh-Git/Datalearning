@@ -11,3 +11,5 @@ Prior v4 light, dark and system mobile/desktop screenshot contact sheets reveale
 
 ## 4.2 evidence and regression
 The audit retains failed route screenshots and records failures instead of stopping at the first. Synthetic local dashboard records enable populated fixtures without changing production authentication. Learner recommendations derive only from existing progress and quiz records; administration adds scoped outcome summaries and groups records before processing each account. No new persistent data or AI requests.
+
+The critical contrast layer wins over legacy unlayered important colour rules only for enumerated surfaces; foreground and background change together. See docs/RELEASE_4_2_VISUAL_AUDIT.md for measured audit limitations and database migration evidence.

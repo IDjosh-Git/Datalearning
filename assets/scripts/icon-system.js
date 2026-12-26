@@ -43,6 +43,9 @@
   "info":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v6m0-10h.01\"/>",
   "folder-open":"<path d=\"M3 7h7l2 2h9l-3 11H3zM3 7V4h7l2 3h7\"/>",
   "cloud":"<path d=\"M6 18a4 4 0 0 1-1-8 7 7 0 0 1 13-1 4.5 4.5 0 0 1-1 9z\"/>",
+  'table':'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/>',
+  'flask':'<path d="M9 3h6M10 3v7l-5.4 8.4A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.6L14 10V3M8.2 16h7.6"/>',
+  'brain':'<path d="M12 6a4 4 0 1 0-7.3 2.3A4 4 0 0 0 6 16a3.5 3.5 0 0 0 6 3M12 6a4 4 0 1 1 7.3 2.3A4 4 0 0 1 18 16a3.5 3.5 0 0 1-6 3M12 6v13M8 10c2 0 3 1 4 2M16 10c-2 0-3 1-4 2"/>',
   'route':'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/>'
  };
  const glyphs={"⌘":"code-2","✦":"sparkles","✧":"sparkles","◉":"target","◈":"graduation-cap","↗":"arrow-up-right","→":"arrow-right","←":"arrow-left","✓":"check","?":"circle-help","◇":"briefcase","▦":"grid","◎":"compass","☰":"menu","×":"x","＋":"plus","⋯":"ellipsis"};

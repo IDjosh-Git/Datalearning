@@ -55,6 +55,7 @@ try{
    const sizes=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
    if(sizes.scroll>sizes.width+8)console.warn('Visual overflow candidate',name,theme,viewport.width,sizes);
    await page.waitForFunction(()=>document.getElementById('dl-published-appearance')?.sheet);
+   await page.waitForFunction(()=>document.documentElement.dataset.brandPending===undefined);
    if(name==='account')await page.waitForFunction(()=>document.getElementById('learningInsightsCards')?.children.length>=2,null,{timeout:12000});
    if(name.startsWith('admin-'))await page.waitForFunction(()=>document.getElementById('adminTotal')?.textContent.trim()==='1',null,{timeout:12000});
    const findings=await page.evaluate(()=>{
@@ -73,10 +74,10 @@ try{
     const tools=page.locator('#tutorToolsToggle');await tools.click();await page.locator('#tutorToolsPanel.tutor-drawer-open').waitFor({state:'visible'});await page.locator('#tutorCloseSettings').click();
     assert.equal(await tools.getAttribute('aria-expanded'),'false');
    }
-   const pairs= name==='account'?['.mld-hero .mld-btn-outline']:name==='learning-coach'?['.dlst-hero .dlst-btn-primary']:['reference','prompt-library'].includes(name)?['.dlst-hero .dl-lib-btn-primary','.dlst-hero .dl-lib-btn-ghost','.dl-lib-hero-preview strong']:['quiz','questions'].includes(name)?['.za-mastery-launch-stats>span>b']:[];
+   const pairs= name==='account'?['.mld-hero .mld-btn-outline']:name==='preview'?['.sample-hero h1','.sample-hero p']:name==='career-path'?['.career-page-heading h1','.career-page-heading p','.career-page-heading .za-btn-primary']:name==='learning-coach'?['.dlst-hero .dlst-btn-primary']:['reference','prompt-library'].includes(name)?['.dlst-hero .dl-lib-btn-primary','.dlst-hero .dl-lib-btn-ghost','.dl-lib-hero-preview strong']:['quiz','questions'].includes(name)?['.za-mastery-launch-stats>span>b']:[];
    if(pairs.length){
     const contrast=await page.evaluate(selectors=>{const lum=c=>{const a=c.match(/[\d.]+/g);if(!a||a.length<3)return null;return a.slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0)};return selectors.map(s=>{const el=document.querySelector(s);if(!el)return [s,null];let bg=null;for(let p=el;p;p=p.parentElement){const c=getComputedStyle(p).backgroundColor;if(c!=='rgba(0, 0, 0, 0)'&&c!=='transparent'){bg=lum(c);break}}const fg=lum(getComputedStyle(el).webkitTextFillColor);return [s,fg!==null&&bg!==null?(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05):null,getComputedStyle(el).webkitTextFillColor,getComputedStyle(el).backgroundColor,getComputedStyle(el).backgroundImage]})},pairs);
-    for(const [label,value,ink,surface,image] of contrast)if(value!==null)assert(value>=4.45,name+' '+label+' contrast '+value.toFixed(2)+' ink='+ink+' surface='+surface+' image='+image);
+    for(const [label,value,ink,surface,image] of contrast){if(value===null){if(name==='quiz'||name==='questions')continue;assert.fail(name+' missing contrast target '+label)}assert(value>=4.45,name+' '+label+' contrast '+value.toFixed(2)+' ink='+ink+' surface='+surface+' image='+image);}
    }
    if(['landing','practice-hub','appearance'].includes(name)){
     const scroll=await page.evaluate(()=>{

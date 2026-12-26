@@ -17,7 +17,7 @@
   target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
   library:'<path d="M4 4h4v16H4zM10 4h4v16h-4zM16 6h4v14h-4z"/>'
  };
- function icon(key){const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','20');svg.setAttribute('height','20');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.85');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.innerHTML=art[key]||art.book;return svg;}
+ function icon(key){const shared=window.DataLearningIcons?.create(({book:'book-open',code:'code-2',sparkle:'sparkles'})[key]||key);if(shared)return shared;const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','20');svg.setAttribute('height','20');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.85');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.innerHTML=art[key]||art.book;return svg;}
  function init(){const header=document.querySelector('.dalp-global-header');if(!header)return;
   const courseIcons=['book','table','database','chart','code','brain'];
   header.querySelectorAll('.dalp-course-option').forEach((link,i)=>{const slot=link.querySelector('.dalp-course-number');if(!slot||slot.querySelector('svg'))return;slot.textContent='';slot.classList.add('dalp-menu-symbol');slot.append(icon(courseIcons[i%courseIcons.length]));});

@@ -19,7 +19,7 @@ assert(brand.resolve({...b,settings:{mode:'system'}},true).dark);
 assert(!brand.resolve({...b,settings:{mode:'system'}},false).dark);
 assert.equal(brand.resolve({...b,settings:{radius:'rounded',width:'wide'}},false).values['--dl-layout-width'],'1600px');
 const luminance=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((s,c,i)=>s+c*[.2126,.7152,.0722][i],0);
-for(const theme of [light,dark])for(const [fg,bg] of [['--dl-text','--dl-brand-background'],['--dl-card-text','--dl-card-bg'],['--dl-action-text','--dl-action-bg'],['--dl-nav-active-text','--dl-nav-active-bg']]){const a=luminance(theme.values[fg]),b=luminance(theme.values[bg]);assert((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,fg);}
+for(const theme of [light,dark])for(const [fg,bg] of [['--dl-text','--dl-brand-background'],['--dl-card-text','--dl-card-bg'],['--dl-action-text','--dl-action-bg'],['--dl-nav-active-text','--dl-nav-active-bg'],['--dl-nav-selected-text','--dl-nav-selected-bg'],['--dl-hero-text','--dl-hero-bg']]){const a=luminance(theme.values[fg]),b=luminance(theme.values[bg]);assert((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,fg);}
 const api=fs.readFileSync('api/branding.js','utf8');assert(api.includes('adminAccess(req)')&&api.includes('expectedVersion')&&!api.includes('/rest/v1/app_branding_history'));assert(api.includes('Theme history has been retired'));
 const html=fs.readFileSync('admin.html','utf8');assert(!html.includes('id="brand-history"'));
 const adminJs=fs.readFileSync('assets/scripts/admin-brand-settings.js','utf8');const presetMatch=adminJs.match(/const presets=(\{[^\n]+\});/);const presets=JSON.parse(presetMatch[1]);assert.equal(Object.keys(presets).length,32);
