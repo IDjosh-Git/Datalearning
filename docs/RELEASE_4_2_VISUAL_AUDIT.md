@@ -13,3 +13,6 @@ GitHub Actions run 51933023661 at commit 5be2e8f: 51 named routes, 520 viewport/
 
 ## Measurement limitations and open work
 Baseline observer data recorded LCP in 511 samples; 24 CLS samples exceeded 0.1. These are diagnostics from local fixtures and are not real-user metrics. Missing LCP observations are not zero-duration loads. Continue measuring actual users before claiming Core Web Vitals compliance. Full legacy source retirement requires functional and visual equivalence; avoid indiscriminate source removal. Remaining shared-database advisories include separate permissive read policies, a deliberately aggregate public course activity RPC, and project-wide leaked-password protection. No unrelated app schema or authentication settings were changed. No Vercel preview is required for the local browser audit.
+
+## Follow-up budget fix
+Run 51933901757 stopped before Chromium because the added shared CSS exceeded the unchanged route ceiling. Consolidated redundant unlayered action rules into the existing critical contrast layer; all primary and secondary hero action selectors remain represented. No budget increases or removed contrast assertions.

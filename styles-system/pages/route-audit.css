@@ -4,15 +4,6 @@
 html[data-brand-ready] body :is(.mld-hero,.dlst-hero,.dlx-tools-hero,.cap-hero,.za-quiz-hero,.profile-hero,.dl-home-hero) :is(h1,h2){color:var(--dl-hero-text)!important;-webkit-text-fill-color:var(--dl-hero-text)!important}
 html[data-brand-ready] body :is(.dlst-hero,.dlx-tools-hero,.cap-hero,.profile-hero,.dl-home-hero) h1 em{color:var(--dl-hero-accent)!important;-webkit-text-fill-color:var(--dl-hero-accent)!important}
 html[data-brand-ready] body :is(.mld-hero,.dlst-hero,.dlx-tools-hero,.cap-hero,.za-quiz-hero,.profile-hero,.dl-home-hero) :is(.dl-lib-eyebrow,.lp-eyebrow,.account-eyebrow,.dlst-eyebrow,.dlx-tools-eyebrow,.za-hero-kicker){color:var(--dl-hero-text)!important;-webkit-text-fill-color:var(--dl-hero-text)!important}
-html[data-brand-ready] body :is(.dlst-hero,.mld-hero,.dlx-tools-hero,.cap-hero) :is(.dlst-btn-primary,.dl-lib-btn-primary,.mld-btn-primary,.dlx-v5-primary){
- background:var(--dl-action-bg)!important;background-image:none!important;color:var(--dl-action-text)!important;-webkit-text-fill-color:var(--dl-action-text)!important;border-color:var(--dl-action-bg)!important;
-}
-html[data-brand-ready] body :is(.dlst-hero,.mld-hero,.dlx-tools-hero,.cap-hero) :is(.dlst-btn-primary,.dl-lib-btn-primary,.mld-btn-primary,.dlx-v5-primary) :is(span,svg){color:inherit!important;-webkit-text-fill-color:currentColor!important;stroke:currentColor}
-html[data-brand-ready] body :is(.dlst-hero,.mld-hero,.dlx-tools-hero,.cap-hero) :is(.dlst-btn-soft,.dl-lib-btn-ghost,.mld-btn-outline,.dlx-v5-secondary){
- background:var(--dl-nav-selected-bg)!important;background-image:none!important;color:var(--dl-nav-selected-text)!important;-webkit-text-fill-color:var(--dl-nav-selected-text)!important;border:1px solid var(--dl-nav-border)!important;
-}
-html[data-brand-ready] body :is(.dlst-hero,.mld-hero,.dlx-tools-hero,.cap-hero) :is(.dlst-btn-soft,.dl-lib-btn-ghost,.mld-btn-outline,.dlx-v5-secondary) :is(span,svg){color:inherit!important;-webkit-text-fill-color:currentColor!important;stroke:currentColor}
-html[data-brand-ready] body .mld-hero .account-studio-link :is(a,span){color:var(--dl-hero-text)!important;-webkit-text-fill-color:var(--dl-hero-text)!important}
 html[data-brand-ready] body .mld-hero .account-studio-link a{text-decoration:underline;text-underline-offset:3px}
 html[data-brand-ready] body :is(.dlx-v5-context-strip,.za-quiz-crumb) :is(a,span){color:var(--dl-text)!important;-webkit-text-fill-color:var(--dl-text)!important}
 html[data-brand-ready] body :is(.dl-lib-section-label,.dlx-tools-section-kicker,.za-mastery-kicker,.cap-rebuild-eyebrow,.cap-kicker,.dl-lib-preview-label){color:var(--dl-link)!important;-webkit-text-fill-color:var(--dl-link)!important}
@@ -42,24 +33,6 @@ html[data-brand-ready] body :is(.tutor-avatar,.tutor-side-symbol,.tutor-drawer-e
  html[data-brand-ready] body.ds-mobile-hub .lc-launch.lc-pulse-trigger{bottom:calc(var(--ds-mobile-nav-height) + 12px + env(safe-area-inset-bottom,0px))!important;right:calc(12px + env(safe-area-inset-right,0px))!important}
 }
 
-/* Explicit pair ownership over legacy route-specific primary and secondary actions. */
-html[data-brand-ready][data-theme] body.dalp-account-page main .mld-hero a.mld-btn-outline,
-html[data-brand-ready][data-theme] body.dalp-account-page main .mld-hero a.mld-btn-outline:is(:hover,:focus-visible){
- background:var(--dl-nav-selected-bg)!important;background-image:none!important;color:var(--dl-nav-selected-text)!important;-webkit-text-fill-color:var(--dl-nav-selected-text)!important;border-color:var(--dl-nav-border)!important;
-}
-html[data-brand-ready][data-theme] body main .dlst-hero a.dlst-btn-primary,
-html[data-brand-ready][data-theme] body main .dlst-hero a.dl-lib-btn-primary{
- background:var(--dl-action-bg)!important;background-image:none!important;color:var(--dl-action-text)!important;-webkit-text-fill-color:var(--dl-action-text)!important;border-color:var(--dl-action-bg)!important;
-}
-html[data-brand-ready][data-theme] body main .dlst-hero a.dl-lib-btn-ghost{
- background:var(--dl-nav-selected-bg)!important;background-image:none!important;color:var(--dl-nav-selected-text)!important;-webkit-text-fill-color:var(--dl-nav-selected-text)!important;border-color:var(--dl-nav-border)!important;
-}
-
-/* Named action: own both sides of the contrast pair. */
-html[data-brand-ready] body #my-learning-overview #dashPracticeAction,
-html[data-brand-ready] body #my-learning-overview #dashPracticeAction:is(:hover,:focus-visible){background:var(--dl-card-bg)!important;background-image:none!important;color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important;border-color:var(--dl-card-border)!important}
-html[data-brand-ready] body #my-learning-overview #dashPracticeAction svg{color:inherit!important;stroke:currentColor!important}
-
 html[data-brand-ready] body :is(#learningInsights,#adminLearningInsights){min-width:0;background:var(--dl-card-bg)!important;border:1px solid var(--dl-card-border)!important;color:var(--dl-card-text)!important;border-radius:var(--dl-radius-card)!important;padding:var(--ds-space-lg);margin-block:var(--ds-space-md)}
 html[data-brand-ready] body :is(#learningInsights,#adminLearningInsights) :is(h2,h3,p,strong,small,span){color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
 html[data-brand-ready] body :is(#learningInsights,#adminLearningInsights) h2{margin:0 0 8px;font-size:clamp(1.15rem,2.4vw,1.6rem)}
@@ -73,14 +46,14 @@ html[data-brand-ready] body .ds-insight-grid>article a{color:var(--dl-link)!impo
    precedence over old unlayered !important declarations. Keep scope narrow.
    Only transform and elevation may animate; published colour pairs are atomic. */
 @layer dl-critical-contrast {
- html[data-brand-ready] body :is(#dashPracticeAction,.dlst-hero .dl-lib-btn-ghost,.dlst-hero .dlst-btn-soft){
-  background:var(--dl-card-bg)!important;background-image:none!important;color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important;border-color:var(--dl-card-border)!important;transition-property:transform,box-shadow!important;
+ html[data-brand-ready] body :is(#dashPracticeAction,:is(.dlst-hero,.mld-hero,.dlx-tools-hero,.cap-hero) :is(.dlst-btn-soft,.dl-lib-btn-ghost,.mld-btn-outline,.dlx-v5-secondary)){
+  background:var(--dl-card-bg)!important;background-image:none!important;color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important;border:1px solid var(--dl-card-border)!important;transition-property:transform,box-shadow!important;
  }
- html[data-brand-ready] body :is(.dl-library .dl-lib-btn-primary,.dlst-hero .dlst-btn-primary,.career-page-heading .za-btn-primary){
+ html[data-brand-ready] body :is(.dl-library .dl-lib-btn-primary,:is(.dlst-hero,.mld-hero,.dlx-tools-hero,.cap-hero) :is(.dlst-btn-primary,.dl-lib-btn-primary,.mld-btn-primary,.dlx-v5-primary),.career-page-heading .za-btn-primary){
   background:var(--dl-action-bg)!important;background-image:none!important;color:var(--dl-action-text)!important;-webkit-text-fill-color:var(--dl-action-text)!important;border-color:var(--dl-action-bg)!important;transition-property:transform,box-shadow!important;
  }
- html[data-brand-ready] body :is(#dashPracticeAction,.dl-library .dl-lib-btn-primary,.dlst-hero .dl-lib-btn-ghost,.dlst-hero .dlst-btn-primary,.dlst-hero .dlst-btn-soft,.career-page-heading .za-btn-primary) :is(span,svg){
-  color:inherit!important;-webkit-text-fill-color:currentColor!important;transition-property:transform!important;
+ html[data-brand-ready] body :is(#dashPracticeAction,.dl-library .dl-lib-btn-primary,:is(.dlst-hero,.mld-hero,.dlx-tools-hero,.cap-hero) :is(.dlst-btn-primary,.dl-lib-btn-primary,.mld-btn-primary,.dlx-v5-primary,.dlst-btn-soft,.dl-lib-btn-ghost,.mld-btn-outline,.dlx-v5-secondary),.career-page-heading .za-btn-primary) :is(span,svg){
+  color:inherit!important;-webkit-text-fill-color:currentColor!important;transition-property:transform!important;stroke:currentColor;
  }
  html[data-brand-ready] body :is(.sample-hero,.career-page-hero .career-page-heading){
   background:var(--dl-hero-bg)!important;background-image:none!important;color:var(--dl-hero-text)!important;border-color:var(--dl-hero-bg)!important;border-radius:var(--dl-radius-card)!important;transition-property:transform,box-shadow!important;
