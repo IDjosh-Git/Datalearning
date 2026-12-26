@@ -20,10 +20,11 @@ for(const slug of ['introduction','excel','sql','powerbi','tableau','powerquery'
  assert.equal((html.match(/id="dlcOverviewBar"/g)||[]).length,1);
  assert(html.indexOf('id="dlcOverviewBar"')<html.indexOf('id="zaLessonTitle"'),`${slug}: progress appears ahead of lesson`);
 }
-for(const slug of ['python-extension','ai-extension']){
+for(const slug of ['python','ai']){
+ assert(!fs.existsSync(path.join(root,`courses/${slug}-extension.html`)),`${slug}: obsolete extension source must be removed`);
  const html=read(`courses/${slug}.html`);
- assert(html.includes('specialist-course-premium.css?v=course-ux-20261110-r1'),`${slug}: specialist premium theme missing`);
  assert(html.includes('public-search-premium.css'),`${slug}: preserve unified search styling`);
+ const redirect=JSON.parse(read('vercel.json')).redirects.find(r=>r.source===`/courses/${slug}-extension.html`);assert.equal(redirect?.destination,`/courses/${slug}.html`);
 }
 for(const slug of ['python','ai'])assert(read(`courses/${slug}.html`).includes('course-experience-premium.css'),`${slug}: first-class unified reader missing`);
 for(const marker of ['za-course-frame','za-lesson-hero','dlc-course-overview','dlc-guided-courses','dlp-outcomes','max-width:680px','prefers-reduced-motion']) assert(courseCSS.includes(marker),`Course premium stylesheet missing ${marker}`);
@@ -32,4 +33,4 @@ for(const marker of ['dlcOverviewBar','dlcOverviewCompleted','dlcCurrentWeek','d
 const courseData=JSON.parse(read('assets/data/academy-curriculum.json'));
 assert.equal(courseData.length,7);
 assert.equal(courseData.reduce((n,c)=>n+c.weeks.length,0),70);
-console.log('PASS premium course experience: 7 guided courses, 70 stable lessons, 2 specialist extension resources, 4-level explorer, responsive filters/progress/navigation');
+console.log('PASS premium course experience: 7 guided courses, 70 stable lessons, 2 canonical specialist readers, 4-level explorer, responsive filters/progress/navigation');

@@ -6,7 +6,8 @@ const root=process.cwd();
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 for(const slug of ['python','ai']){
  assert(!fs.existsSync(path.join(root,`courses/${slug}-roadmap.html`)),`${slug} legacy roadmap still in project`);
- for(const page of [`courses/${slug}.html`,`courses/${slug}-extension.html`]){
+ assert(!fs.existsSync(path.join(root,`courses/${slug}-extension.html`)),`${slug} retired extension source still exists`);
+ for(const page of [`courses/${slug}.html`]){
   const html=read(page);
   assert(!html.includes(`${slug}-roadmap.html`),`${page} links to legacy roadmap`);
   assert(html.includes('career-path.html#masterLearningPath') || html.includes('advanced-learning-library.html') || html.includes('masterLearningPath') || html.includes('course'),`${page} missing course or library navigation`);
@@ -27,7 +28,7 @@ const css=read('assets/styles/master-pathway.css');
 for(const expected of ['.dlp-levels','.dlp-module-list','@media(max-width:580px)']) assert(css.includes(expected));
 const manifest=JSON.parse(read('docs/SITE_ROUTE_MANIFEST.json'));
 assert(!manifest.categories.supplementary_course_guides.some(route=>route.includes('-roadmap.html')));
-for(const extension of ['courses/python-extension.html','courses/ai-extension.html']) assert(manifest.categories.supplementary_course_guides.includes(extension));
+for(const slug of ['python','ai']){assert(!manifest.categories.supplementary_course_guides.includes(`courses/${slug}-extension.html`));assert.equal(manifest.redirects[`/courses/${slug}-extension.html`],`/courses/${slug}.html`);const redirect=JSON.parse(read('vercel.json')).redirects.find(r=>r.source===`/courses/${slug}-extension.html`);assert.equal(redirect?.destination,`/courses/${slug}.html`);}
 for(const file of fs.readdirSync(path.join(root,'courses'))){
  if(!file.endsWith('.html'))continue;
  const src=read(`courses/${file}`);

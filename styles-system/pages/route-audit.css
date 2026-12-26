@@ -81,3 +81,16 @@ html[data-brand-ready] body .career-page-heading{
 html[data-brand-ready] body .career-page-heading h1{max-width:24ch;line-height:1.14!important;overflow-wrap:anywhere}
 html[data-brand-ready] body .career-page-heading p{max-width:72ch}
 html[data-brand-ready] body #masterLearningPath{margin-top:var(--ds-space-lg)!important}
+
+/* Stable initial geometry, before navigation and lesson scripts populate their slots.
+   The authentication guard remains authoritative. No hiding or delaying content. */
+html:not(.dalp-auth-checking) body [data-academy-navigation]:empty{min-block-size:64px}
+@media(min-width:1181px){html:not(.dalp-auth-checking) body [data-academy-navigation]:empty{min-block-size:68px}}
+html body[data-course] #zaLessonBody:empty{min-block-size:60vh}
+html body[data-course] #zaLessonTitle{min-block-size:2lh;overflow-wrap:anywhere}
+html body[data-course] #zaLessonOutcome{min-block-size:2lh;overflow-wrap:anywhere}
+html[data-brand-ready] body #learningInsightsCards>article{min-block-size:184px}
+html[data-brand-ready] body #learningInsightsCards[aria-busy=true]>article{justify-content:center}
+html[data-brand-ready] body #learningInsightsCards[aria-busy=true] .ds-insight-placeholder{display:block;width:80%;height:10px;border-radius:8px;background:var(--dl-soft)}
+html[data-brand-ready] body #learningInsightsCards[aria-busy=true] .ds-insight-placeholder+span{width:60%}
+@media(max-width:767px){html body[data-course] #zaLessonOutcome{min-block-size:3lh}}

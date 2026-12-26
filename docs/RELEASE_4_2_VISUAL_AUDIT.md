@@ -16,3 +16,6 @@ Baseline observer data recorded LCP in 511 samples; 24 CLS samples exceeded 0.1.
 
 ## Follow-up budget fix
 Run 51933901757 stopped before Chromium because the added shared CSS exceeded the unchanged route ceiling. Consolidated redundant unlayered action rules into the existing critical contrast layer; all primary and secondary hero action selectors remain represented. No budget increases or removed contrast assertions.
+
+## Layout stability and source retirement
+Run 51934205447: 51 routes, 520 viewport/theme combinations, 0 assertion failures, no detected overflow/broken-image/unlabelled-button candidates. 24 cumulative layout-shift samples remained above 0.1. Reserve the navigation mount and initial lesson geometry, batch initial account recommendation rendering with accessible placeholders, and collect session-window CLS plus shifted element geometry. Remove both unpublished specialist extension HTML sources; redirect and canonical reader tests replace tests of obsolete UI. Retired catalogue, progress and overview source files still have historic test dependencies; active legacy CSS and controllers require further equivalence testing before removal. No assertion thresholds or performance ceilings increased.

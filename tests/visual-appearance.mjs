@@ -44,7 +44,17 @@ try{
    if(populated)await page.route('**/assets/scripts/auth-gate.js*',r=>r.fulfill({contentType:'text/javascript',body:'document.documentElement.classList.remove("dalp-auth-checking");window.DALP_AUTH_USER='+JSON.stringify(who)+';window.DALP_ROLE='+JSON.stringify(role)+';window.DALP_AUTH_READY=Promise.resolve(window.DALP_AUTH_USER);window.DALP_AUTH_GATE={whenReady:window.DALP_AUTH_READY};document.addEventListener("DOMContentLoaded",()=>window.dispatchEvent(new CustomEvent("dalp:auth-ready",{detail:{role:window.DALP_ROLE}})),{once:true});'}));
    else await page.route('**/assets/scripts/auth-gate.js*',r=>r.fulfill({contentType:'text/javascript',body:"document.documentElement.classList.remove('dalp-auth-checking');window.DALP_AUTH_READY=Promise.resolve({id:'visual-fixture'});"}));
    await page.route('**/*',r=>r.request().url().startsWith(origin)?r.fallback():r.abort());
-   await page.addInitScript(()=>{window.__dlAudit={lcp:0,cls:0};try{new PerformanceObserver(list=>{for(const e of list.getEntries())window.__dlAudit.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.__dlAudit.cls+=e.value}).observe({type:'layout-shift',buffered:true})}catch{}});
+   await page.addInitScript(()=>{
+    const audit=window.__dlAudit={lcp:0,cls:0,clsSession:0,shiftSources:[]};
+    let start=0,last=0,session=0;
+    try{new PerformanceObserver(list=>{for(const e of list.getEntries())audit.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});
+    new PerformanceObserver(list=>{for(const e of list.getEntries()){if(e.hadRecentInput)continue;
+     audit.cls+=e.value; // retain comparable historical cumulative sum
+     if(!session||e.startTime-last>=1000||e.startTime-start>=5000){start=e.startTime;session=0}
+     session+=e.value;last=e.startTime;audit.clsSession=Math.max(audit.clsSession,session);
+     if(e.value>.015&&audit.shiftSources.length<20)audit.shiftSources.push({at:Math.round(e.startTime),value:e.value,nodes:e.sources.map(s=>({node:s.node?.id?'#'+s.node.id:s.node?.tagName?.toLowerCase()+(typeof s.node?.className==='string'&&s.node.className?' '+s.node.className.split(/\s+/).slice(0,2).join('.'):'')||'unknown',before:{x:s.previousRect.x,y:s.previousRect.y,w:s.previousRect.width,h:s.previousRect.height},after:{x:s.currentRect.x,y:s.currentRect.y,w:s.currentRect.width,h:s.currentRect.height}}))});
+    }}).observe({type:'layout-shift',buffered:true})}catch{}
+   });
    await page.goto(origin+route,{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>document.documentElement.dataset.brandReady==='true',{timeout:10000});
    // Fixture clears only visual gate/loader, not the application's production authorization.
@@ -56,7 +66,7 @@ try{
    if(sizes.scroll>sizes.width+8)console.warn('Visual overflow candidate',name,theme,viewport.width,sizes);
    await page.waitForFunction(()=>document.getElementById('dl-published-appearance')?.sheet);
    await page.waitForFunction(()=>document.documentElement.dataset.brandPending===undefined);
-   if(name==='account')await page.waitForFunction(()=>document.getElementById('learningInsightsCards')?.children.length>=2,null,{timeout:12000});
+   if(name==='account')await page.waitForFunction(()=>document.getElementById('learningInsightsCards')?.getAttribute('aria-busy')==='false'&&document.getElementById('learningInsightsCards')?.children.length>=2,null,{timeout:12000});
    if(name.startsWith('admin-'))await page.waitForFunction(()=>document.getElementById('adminTotal')?.textContent.trim()==='1',null,{timeout:12000});
    const findings=await page.evaluate(()=>{
     const root=document.documentElement,rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom}};
@@ -66,6 +76,7 @@ try{
     return {width:root.clientWidth,scrollWidth:root.scrollWidth,main:main?rect(main):null,brokenImages:broken,unlabeledButtons:unlabeled,metrics:{...window.__dlAudit},localResources:performance.getEntriesByType('resource').filter(e=>e.name.startsWith(location.origin)).length};
    });
    audit.push({page:name,route,theme,viewport:viewport.width,...findings});
+   if(findings.metrics.clsSession>.1)console.warn('Layout stability candidate',name,theme,viewport.width,findings.metrics.clsSession.toFixed(3),JSON.stringify(findings.metrics.shiftSources.slice(0,3)));
    if(findings.scrollWidth>findings.width+8)console.warn('Audit horizontal overflow',name,theme,viewport.width,findings.scrollWidth-findings.width);
    if(name==='tutor'&&viewport.width<=900){
     const composer=page.locator('#chatQuestion');await composer.waitFor({state:'visible'});
@@ -171,8 +182,9 @@ try{
   }
   await context.close();
  }
- fs.writeFileSync(path.join(output,'route-visual-audit.json'),JSON.stringify({note:'Local browser fixtures, not signed-in production data; LCP and CLS are diagnostic lab observations; missing scores are zero.',routes:pages.length,checks:audit.length,findings:audit,failures},null,2));
+ fs.writeFileSync(path.join(output,'route-visual-audit.json'),JSON.stringify({note:'Local browser fixtures, not signed-in production data; LCP and CLS are diagnostic lab observations; lcp=0 means unobserved, cls is historical total, clsSession is maximum 5-second/1-second-gap session window; shift sources contain geometry and selectors only.',routes:pages.length,checks:audit.length,findings:audit,failures},null,2));
  console.log('Page-by-page browser appearance audit: '+pages.length+' routes, '+audit.length+' measured viewport/theme combinations, '+failures.length+' assertion failures');
+ console.log('Layout stability summary: '+audit.filter(x=>x.metrics.clsSession>.1).length+' session-window CLS samples above 0.1; '+audit.filter(x=>x.metrics.cls>.1).length+' cumulative-shift samples above 0.1 (historical comparison)');
  console.log('Audit summary: '+audit.filter(x=>x.scrollWidth>x.width+8).length+' overflow candidates, '+audit.filter(x=>x.brokenImages>0).length+' broken-image candidates, '+audit.filter(x=>x.unlabeledButtons>0).length+' accessible-name candidates (reported for review)');
  assert.equal(failures.length,0,'Route audit failures: '+failures.map(f=>f.name+'/'+f.theme+'/'+f.viewport).join(', '));
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
