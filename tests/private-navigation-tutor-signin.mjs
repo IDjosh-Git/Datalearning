@@ -12,7 +12,7 @@ for(const file of privatePages){
  const html=read(file);
  assert.equal((html.match(/assets\/scripts\/private-navigation\.js/g)||[]).length,1,`${file}: exactly one shared navigation`);
  assert.equal((html.match(/assets\/styles\/(?:private|admin)-workspace\.css/g)||[]).length,1,`${file}: one private layout skin`);
- assert(!html.includes('learner-companion.js'),`${file}: no Learning Coach`);
+ if(file==='account.html'){assert(html.includes('learner-companion.js')&&html.includes('floating-learning-ai.js'),`${file}: both learner tools available`)}else{assert(!html.includes('learner-companion.js')&&!html.includes('floating-learning-ai.js'),`${file}: no floating learner tools`)}
  assert(!html.includes('public-navigation.js'),`${file}: no conflicting public menu`);
  assert(!html.includes('dalp-global-header')&&!html.includes('dalp-utility-header'),`${file}: obsolete header removed`);
  assert(html.includes('auth-gate.js'),`${file}: must verify identity`);
@@ -45,4 +45,4 @@ assert(auth.includes('linear-gradient(')&&auth.includes('radial-gradient(')&&aut
 assert(auth.includes('prefers-reduced-motion:reduce'),'Sign-in respects reduced motion');
 assert(auth.length < 30000,'Remove obsolete cross-page theme rules from sign-in stylesheet');
 assert(!auth.includes('.auth-story::before,.auth-story::after{display:none!important'),'Decorative gradient shapes must not be hidden');
-console.log(`PASS shared private navigation on ${privatePages.length} role-gated pages, no coach or duplicate headers, accessible Tutor composer and motion-aware sign-in gradient`);
+console.log(`PASS shared private navigation on ${privatePages.length} role-gated pages, learner-only dashboard tools, no admin coach or duplicate headers, accessible Tutor composer and motion-aware sign-in gradient`);
