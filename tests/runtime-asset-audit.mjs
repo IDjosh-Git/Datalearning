@@ -51,12 +51,12 @@ for (const slug of ['introduction','excel','sql','powerbi','tableau','powerquery
 }
 for (const slug of ['ai','python']) {
   assert(fs.existsSync(path.join(pagesDir, slug + '.html')), `Missing native specialist course ${slug}`);
-  assert(fs.existsSync(path.join(pagesDir, slug + '-extension.html')), `Missing curriculum extension ${slug}`);
+  assert(!fs.existsSync(path.join(pagesDir, slug + '-extension.html')), `Obsolete extension source still exists: ${slug}`);
   assert(!fs.existsSync(path.join(pagesDir, slug + '-roadmap.html')), `Obsolete course roadmap must not ship: ${slug}`);
 }
 const config = JSON.parse(fs.readFileSync(path.join(root,'vercel.json'),'utf8'));
-for(const slug of ['introduction','excel','sql','powerbi']) {
-  for(const suffix of ['roadmap','extension']) {
+for(const slug of ['introduction','excel','sql','powerbi','python','ai']) {
+  for(const suffix of (['python','ai'].includes(slug)?['extension']:['roadmap','extension'])) {
     const old = `/courses/${slug}-${suffix}.html`;
     assert(!fs.existsSync(path.join(root, old.slice(1))), `Unreferenced old guide still shipped: ${old}`);
     assert(config.redirects?.some(x=>x.source===old && x.destination===`/courses/${slug}.html`),
@@ -67,4 +67,4 @@ const legacy = JSON.parse(fs.readFileSync(path.join(root, 'docs/SITE_ROUTE_MANIF
 for(const list of Object.values(legacy.categories)) {
   for(const href of list) assert(fs.existsSync(path.join(root, href)), `Stale route manifest entry: ${href}`);
 }
-console.log(`PASS cleaned deploy assets: ${pages.length} pages; ${referencedStyles.size} CSS; ${referencedScripts.size} JS; ${checked} local file references; 8 legacy redirects`);
+console.log(`PASS cleaned deploy assets: ${pages.length} pages; ${referencedStyles.size} CSS; ${referencedScripts.size} JS; ${checked} local file references; 10 legacy redirects`);

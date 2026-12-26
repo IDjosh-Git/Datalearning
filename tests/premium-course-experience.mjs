@@ -9,7 +9,7 @@ const cat=read('catalog.html');
 const app=read('assets/scripts/academy-app.js');
 const explorer=read('assets/scripts/master-pathway.js');
 const courseCSS=read('assets/styles/course-experience-premium.css');
-const specialCSS=read('assets/styles/specialist-course-premium.css');
+for(const file of ['specialist-course-premium.css','course-guide-pages.css'])assert(!fs.existsSync(path.join(root,'assets/styles',file)),file+' retired with the extension pages');
 for(const marker of ['id="guidedCourses"','dlc-catalog-hero','id="zaCatalogCards"','id="zaCourseSearch"','id="dlcCatalogCount"','href="career-path.html"','data-dlc-filter="all"','data-dlc-filter="analytics"','data-dlc-filter="bi"','data-dlc-filter="technical"']) assert(cat.includes(marker),`Catalog missing ${marker}`);
 assert(cat.includes('course-experience-premium.css?v=mastery-nine-20261111'));
 for(const marker of ['dlc-card-progress','dlc-course-card','dlc-week-number','render();','za-week-peek','window.addEventListener(\'storage\',render)','aria-valuenow','aria-pressed']) assert(app.includes(marker),`Catalog renderer missing ${marker}`);
@@ -28,7 +28,7 @@ for(const slug of ['python','ai']){
 }
 for(const slug of ['python','ai'])assert(read(`courses/${slug}.html`).includes('course-experience-premium.css'),`${slug}: first-class unified reader missing`);
 for(const marker of ['za-course-frame','za-lesson-hero','dlc-course-overview','dlc-guided-courses','dlp-outcomes','max-width:680px','prefers-reduced-motion']) assert(courseCSS.includes(marker),`Course premium stylesheet missing ${marker}`);
-for(const marker of ['dlp97-learning-page','guide-container','course-portal-links','dl-lesson-rail','max-width:520px']) assert(specialCSS.includes(marker),`Specialist stylesheet missing ${marker}`);
+for(const slug of ['python','ai']){const html=read(`courses/${slug}.html`);for(const marker of ['id="zaLessonBody"','id="zaWeekList"','id="dlcOverviewBar"','id="dlcNextWeek"','academy-app.js'])assert(html.includes(marker),`${slug}: canonical specialist reader missing ${marker}`)}
 for(const marker of ['dlcOverviewBar','dlcOverviewCompleted','dlcCurrentWeek','dlcPreviousWeek','dlcNextWeek','saveWeek(slug,week,true)','quizHref(slug,week)']) assert(app.includes(marker),`Reader controller missing ${marker}`);
 const courseData=JSON.parse(read('assets/data/academy-curriculum.json'));
 assert.equal(courseData.length,7);
