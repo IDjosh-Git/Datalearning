@@ -17,16 +17,16 @@ export function prepareSharedAssets(output){
   // one final render-blocking link with the runtime's existing id instead.
   if(html.includes('brand-runtime.js')){
    html=html.replace(/<link\b[^>]*>/gi,tag=>/\brel=["']stylesheet["']/i.test(tag)&&/\bhref=["'][^"']*\/brand-runtime\.css(?:\?[^"']*)?["']/i.test(tag)?'':tag);
-   html=html.replace('</head>','<link id="dl-published-appearance" rel="stylesheet" href="/assets/styles/brand-runtime.css?v=floating-50">\n</head>');shared++;
+   html=html.replace('</head>','<link id="dl-published-appearance" rel="stylesheet" href="/assets/styles/brand-runtime.css?v=floating-51">\n</head>');shared++;
   }
   // Shared feedback and floating controls on each branded, deployed route.
-  if(html.includes('brand-runtime.js')&&!html.includes('notification-policy.js'))html=html.replace('</body>','<script defer src="/assets/scripts/notification-policy.js?v=floating-50"></script>\n</body>');
+  if(html.includes('brand-runtime.js')&&!html.includes('notification-policy.js'))html=html.replace('</body>','<script defer src="/assets/scripts/notification-policy.js?v=floating-51"></script>\n</body>');
   // Remove only the obsolete authored loader SVG; do not modify course artwork.
   if(html.includes('id="dlxPageLoader"')){
    html=html.replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi,svg=>svg.includes('id="dlxInsightLine"')?'':svg);
    html=html.replace(/(<script\b[^>]*\bsrc=["'][^"']*\/brand-runtime\.js)(?:\?[^"']*)?(?=["'])/gi,'$1?v=loader-identity-48');
   }
-  html=html.replace(/(<script\b[^>]*\bsrc=["'][^"']*\/(?:notification-policy|floating-learning-ai|learner-companion)\.js)(?:\?[^"']*)?(?=["'])/gi,'$1?v=floating-50');
+  html=html.replace(/(<script\b[^>]*\bsrc=["'][^"']*\/(?:notification-policy|floating-learning-ai|learner-companion)\.js)(?:\?[^"']*)?(?=["'])/gi,'$1?v=floating-51');
   // Keep authored loading priority for hero images. Mark only known below-fold assets.
   html=html.replace(/<img\b[^>]*>/gi,tag=>/\bclass=["'][^"']*(?:dl-course-logo|dl-compact-course-logo|dl-course-card-image)[^"']*["']/i.test(tag)&&!/\bloading=|\bfetchpriority=/i.test(tag)?tag.replace(/<img\b/i,'<img loading="lazy" decoding="async"'):tag);
   fs.writeFileSync(f,html);

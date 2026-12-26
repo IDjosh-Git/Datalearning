@@ -89,7 +89,13 @@ function ensureCourseData(){
  if(!courseDataPromise){courseDataPromise=new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src=root+'assets/scripts/course-studio-data.js?v=20261021.3';sc.onload=resolve;sc.onerror=()=>reject(new Error('Course skill catalogue could not be loaded'));document.head.append(sc)}).catch(e=>{courseDataPromise=null;console.warn(e)});}
  return courseDataPromise;
 }
-async function open(){panel.hidden=false;backdrop.hidden=false;document.body.classList.add('lc-dialog-open');launch.setAttribute('aria-expanded','true');panel.innerHTML='<div class="lc-top"><h2 id="lc-panel-heading">Study Pulse</h2></div><p class="lc-feedback">Opening Study Pulse…</p>';const [,cloudLoaded]=await Promise.all([ensureCourseData(),window.DALP_CLOUD_WORKSPACE?.hydrate?.().catch(()=>false)]);if(panel.hidden)return;refreshFromCloud(cloudLoaded===true);panel.querySelector('.lc-close')?.focus()}
+let panelCss;
+function ensurePanelCss(){
+ if(document.body.dataset.responsivePage!=='account')return Promise.resolve();
+ if(!panelCss)panelCss=new Promise((resolve,reject)=>{const link=document.createElement('link');link.rel='stylesheet';link.href='/assets/styles/public-header-unified.css?v=floating-51';link.onload=resolve;link.onerror=()=>{link.remove();panelCss=null;reject(new Error('Study Pulse styles could not load'))};document.head.append(link)});
+ return panelCss;
+}
+async function open(){if(document.body.dataset.responsivePage==='account'){launch.setAttribute('aria-busy','true');try{await ensurePanelCss()}catch{window.DALP_NOTIFICATION_POLICY?.notify('Study Pulse could not load. Please retry.','critical');return}finally{launch.removeAttribute('aria-busy')}}panel.hidden=false;backdrop.hidden=false;document.body.classList.add('lc-dialog-open');launch.setAttribute('aria-expanded','true');panel.innerHTML='<div class="lc-top"><h2 id="lc-panel-heading">Study Pulse</h2></div><p class="lc-feedback">Opening Study Pulse…</p>';const [,cloudLoaded]=await Promise.all([ensureCourseData(),window.DALP_CLOUD_WORKSPACE?.hydrate?.().catch(()=>false)]);if(panel.hidden)return;refreshFromCloud(cloudLoaded===true);panel.querySelector('.lc-close')?.focus()}
 function close(){panel.hidden=true;backdrop.hidden=true;document.body.classList.remove('lc-dialog-open');launch.setAttribute('aria-expanded','false');(lastOpenTrigger?.isConnected?lastOpenTrigger:launch).focus({preventScroll:true})}
 let lastOpenTrigger=null;
 // The footer and coach button open one consistent in-page coaching panel.
