@@ -114,6 +114,18 @@ try{
    await page.waitForFunction(()=>document.documentElement.dataset.brandPending===undefined);
    if(name==='account')await page.waitForFunction(()=>document.getElementById('learningInsightsCards')?.getAttribute('aria-busy')==='false'&&document.getElementById('learningInsightsCards')?.children.length>=2,null,{timeout:12000});
    if(name.startsWith('admin-'))await page.waitForFunction(()=>document.getElementById('adminTotal')?.textContent.trim()==='1',null,{timeout:12000});
+   if((name==='practice-hub'||name==='account')&&[390,1366].includes(viewport.width)){
+    await page.waitForFunction(()=>document.body.classList.contains('ds-has-ai'));
+    const geometry=await page.evaluate(()=>{const ai=document.querySelector('.dl-float-launcher').getBoundingClientRect(),pulse=document.querySelector('.lc-pulse-trigger').getBoundingClientRect();return {ai:{x:ai.x,y:ai.y,w:ai.width,h:ai.height},pulse:{x:pulse.x,y:pulse.y,w:pulse.width,h:pulse.height}}});
+    assert.equal(geometry.ai.w,48);assert.equal(geometry.pulse.w,48);
+    if(viewport.width===390){assert(Math.abs(geometry.ai.y-geometry.pulse.y)<=2);assert(geometry.pulse.x+48<=geometry.ai.x)}else{assert(Math.abs(geometry.ai.x-geometry.pulse.x)<=2);assert(geometry.pulse.y+48<=geometry.ai.y)}
+    await page.evaluate(()=>{const n=window.DALP_NOTIFICATION_POLICY;n.notify('Fixture saved','success');n.notify('Fixture saved','success');n.notify('Fixture notice','info');n.notify('Fixture warning','warning')});
+    const count=await page.locator('#dl-toast-stack .ds-toast').count();assert.equal(count,viewport.width===390?1:3);
+    const toast=await page.locator('#dl-toast-stack').boundingBox();assert(toast.y<geometry.ai.y);
+    await page.screenshot({path:path.join(output,'floating-'+name+'-'+theme+'-'+viewport.width+'.png'),animations:'disabled'});
+    await page.locator('#dl-toast-stack .ds-toast-close').first().click();
+   }
+   if(name==='quiz')assert.equal(await page.locator('.dl-float-launcher,.lc-pulse-trigger').count(),0,'Assessment tools must not initialize');
    const findings=await page.evaluate(()=>{
     const root=document.documentElement,rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom}};
     const main=document.querySelector('main:not([hidden])');const visible=el=>{if(!el)return false;const s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};

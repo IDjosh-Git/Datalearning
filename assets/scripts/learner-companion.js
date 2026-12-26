@@ -1,5 +1,5 @@
 (()=>{'use strict';
-if(document.body?.dataset.privateWorkspace==='true'||/^(admin|progress|reviewer|account|certificate|connection-test|sync-test)\.html$/i.test(location.pathname.split('/').pop()||''))return;
+if((document.body?.dataset.privateWorkspace==='true'&&document.body.dataset.responsivePage!=='account')||/^(admin|progress|reviewer|certificate|connection-test|sync-test|quiz|questions|auth|verify|career-setup)(?:\.html)?$/i.test(location.pathname.split('/').pop()||''))return;
 // Study Pulse uses the private Supabase-backed workspace. Unsynced edits exist only in memory.
 const ownerId=()=>window.DALP_CLOUD_WORKSPACE?.userId||window.DALP_AUTH_USER?.id||'';
 const makeKey=id=>'dalp-companion-v1:'+(id||'guest');
@@ -52,12 +52,8 @@ function review(key,grade){const old=state.review[key]||{interval:0,level:0};con
 const launch=document.createElement('button');launch.type='button';launch.className='lc-launch lc-pulse-trigger';launch.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h3l2.5-6 4 12 2.8-7 1.7 1H21"/><path d="M7 3.5c1.8-1.3 3.8-1.1 5 1 1.4-2.2 4-2.3 5.6-.8"/></svg><span class="lc-launch-label">Study Pulse</span>';launch.title='Open Study Pulse — habits and quick revision';launch.setAttribute('aria-label','Open Study Pulse');launch.setAttribute('aria-expanded','false');const panel=document.createElement('aside');panel.className='lc-panel lc-pulse-panel';panel.hidden=true;panel.id='learningCoach';panel.setAttribute('aria-label','Study Pulse habits and quick review');panel.setAttribute('aria-labelledby','lc-panel-heading');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');launch.setAttribute('aria-controls',panel.id);const backdrop=document.createElement('div');backdrop.className='lc-backdrop';backdrop.hidden=true;document.body.append(launch,backdrop,panel);backdrop.addEventListener('click',()=>close());
 /* A consistent bottom-left launcher; no more inserting it into header navigation. */
 if(!launch.isConnected)document.body.appendChild(launch);
- // The immersive Tutor has its own mobile tool drawer. Move Study Pulse into it
- // rather than placing an overlapping floating button above the chat composer.
- if(document.body.dataset.responsivePage==='tutor'){
-  const bp=matchMedia('(max-width:900px)');const place=()=>{const host=bp.matches?document.getElementById('tutorToolsPanel'):document.body;if(host&&launch.parentElement!==host)host.append(launch)};
-  place();bp.addEventListener('change',place);
- }
+ // Tutor and Practice Arena placement is owned by the shared floating controller.
+ if(document.body.dataset.responsivePage==='tutor'){const tools=document.getElementById('tutorToolsPanel');if(tools)tools.append(launch)}
 function render(){
  const due=pending(),todayCount=state.sessions[today]||0,mastered=Object.values(state.review).filter(r=>r.level>=3).length;
  const progress=Math.min(100,Math.round(todayCount/Math.max(1,state.goal)*100));

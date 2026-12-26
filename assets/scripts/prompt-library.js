@@ -53,7 +53,7 @@
   }
   function toast(message) {
     const element = $('promptToast');
-    const kind = /unavailable|failed|save a prompt|select the full/i.test(message) ? 'critical' : 'routine';
+    const kind = /unavailable|failed|save a prompt|select the full/i.test(message) ? 'critical' : /copied|saved|removed|exported/i.test(message) ? 'success' : 'routine';
     if (window.DALP_NOTIFICATION_POLICY) window.DALP_NOTIFICATION_POLICY.feedback(element, message, kind);
     else { element.textContent = message; element.classList.toggle('show', kind === 'critical'); }
     clearTimeout(toastHandle);

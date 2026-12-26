@@ -11,3 +11,5 @@ for(const page of ['reference','prompt-library']){
 }
 assert.match(fs.readFileSync('assets/scripts/cloud-workspace.js','utf8'),/Review saved draft/);
 console.log('PASS learner routine feedback inline, critical notifications retained, draft recovery retained');
+
+assert(policy.includes('success:3000,info:4000,warning:6000,critical:0'));assert(policy.includes('recent.has(key)'));assert(policy.includes('Dismiss notification'));assert(policy.includes('mobile.matches?1:3'));

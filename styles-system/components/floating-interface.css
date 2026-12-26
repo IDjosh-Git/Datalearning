@@ -1,0 +1,40 @@
+
+/* One owner for launcher geometry and toast stacking. Important layered rules
+   intentionally outrank older unlayered page-specific declarations. */
+@layer dl-floating-interface{
+body{--ds-float-edge:24px;--ds-float-base:24px;--ds-float-size:48px;--ds-float-gap:10px}
+body.ds-mobile-hub{--ds-float-base:24px}
+body :is(#dl-float-coach:not(.is-open),#dl-public-ai,button.lc-launch.lc-pulse-trigger){position:fixed!important;inset:auto calc(var(--ds-float-edge) + env(safe-area-inset-right,0px)) calc(var(--ds-float-base) + env(safe-area-inset-bottom,0px)) auto!important;transform:none!important;z-index:2147481000!important}
+body button.lc-launch.lc-pulse-trigger{bottom:calc(var(--ds-float-base) + env(safe-area-inset-bottom,0px))!important}
+body.ds-has-ai button.lc-launch.lc-pulse-trigger{bottom:calc(var(--ds-float-base) + var(--ds-float-size) + var(--ds-float-gap) + env(safe-area-inset-bottom,0px))!important}
+body :is(#dl-float-coach .dl-float-launcher,#dl-public-ai,button.lc-launch.lc-pulse-trigger){box-sizing:border-box!important;display:grid!important;place-items:center!important;width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;max-width:48px!important;padding:0!important;margin:0!important;border-radius:14px!important;cursor:pointer;text-decoration:none!important;box-shadow:0 5px 16px color-mix(in srgb,var(--dl-brand-secondary) 18%,transparent)!important}
+body :is(#dl-float-coach .dl-float-launcher,#dl-public-ai){background:var(--dl-action-bg)!important;background-image:none!important;color:var(--dl-action-text)!important;-webkit-text-fill-color:var(--dl-action-text)!important;border:1px solid var(--dl-action-bg)!important}
+body button.lc-launch.lc-pulse-trigger{background:var(--dl-card-bg)!important;background-image:none!important;color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important;border:1px solid var(--dl-card-border)!important}
+body :is(#dl-float-coach .dl-float-launcher,#dl-public-ai,button.lc-launch.lc-pulse-trigger) svg{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;color:inherit!important;stroke-width:var(--dl-icon-stroke,1.8)!important}
+body .lc-pulse-trigger .lc-launch-label{display:none!important}
+body #dl-float-coach.is-open .dl-float-launcher{display:none!important}
+body.lc-dialog-open #dl-float-coach,body:has(#dl-float-coach.is-open) .lc-pulse-trigger,body:has(dialog[open]) :is(#dl-float-coach:not(.is-open),#dl-public-ai,.lc-pulse-trigger),body.ds-keyboard-open :is(#dl-float-coach:not(.is-open),#dl-public-ai,.lc-pulse-trigger),body:has(.hub-overlay:not([hidden])) :is(#dl-float-coach:not(.is-open),.lc-pulse-trigger),body[data-floating-context="none"] :is(#dl-float-coach,.lc-pulse-trigger,#dl-public-ai),body[data-floating-context="public"] .lc-pulse-trigger{visibility:hidden!important;pointer-events:none!important}
+body[data-floating-context="practice"] .hub-actions :is(#dl-float-coach:not(.is-open),.lc-pulse-trigger),body[data-floating-context="tutor"] #tutorToolsPanel .lc-pulse-trigger{position:static!important;inset:auto!important;transform:none!important;flex:0 0 auto!important;z-index:auto!important}
+body[data-floating-context="tutor"] #tutorToolsPanel .lc-pulse-trigger{display:flex!important;justify-content:center!important;gap:8px!important;width:100%!important;max-width:none!important;margin-top:12px!important}
+body[data-floating-context="tutor"] #tutorToolsPanel .lc-launch-label{display:inline!important;visibility:visible!important;position:static!important;width:auto!important;height:auto!important}
+body #dl-toast-stack{position:fixed!important;inset:calc(max(var(--ds-toast-top,0px),env(safe-area-inset-top,0px)) + 12px) calc(24px + env(safe-area-inset-right,0px)) auto auto!important;width:min(360px,calc(100vw - 48px))!important;z-index:2147483000!important;display:grid;gap:8px;pointer-events:none}
+body .ds-toast{display:grid;grid-template-columns:24px minmax(0,1fr) 36px;align-items:center;gap:10px;background:var(--dl-card-bg)!important;color:var(--dl-card-text)!important;border:1px solid var(--dl-card-border);border-inline-start:3px solid var(--dl-link);border-radius:12px;padding:10px 8px 10px 12px;box-shadow:var(--dl-card-shadow);pointer-events:auto;font:400 .84rem/1.4 var(--dl-font-body);overflow-wrap:anywhere}
+body .ds-toast :is(strong,span,button){color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
+body .ds-toast strong{display:block;font-weight:700}body .ds-toast span{display:block}
+body .ds-toast .ds-toast-icon{display:grid;place-items:center;background:var(--dl-icon-bg);border-radius:8px;width:24px;height:24px;font-weight:800}
+body .ds-toast-close{background:transparent!important;border:0!important;width:36px;height:44px;cursor:pointer;font-size:24px}
+body .ds-toast-close:focus-visible,body :is(#dl-public-ai,.lc-pulse-trigger,.dl-float-launcher):focus-visible{outline:2px solid var(--dl-focus-ring)!important;outline-offset:2px}
+body :is(.toast.show,.notification-toast.is-visible,.toast.is-visible,.dl-lib-toast.show){position:fixed!important;inset:calc(max(var(--ds-toast-top,0px),env(safe-area-inset-top,0px)) + 12px) calc(24px + env(safe-area-inset-right,0px)) auto auto!important;max-width:min(360px,calc(100vw - 48px))!important;transform:none!important;z-index:2147483000!important}
+body #dalp-save-status:is([data-state="cloud"],[data-state="syncing"],[data-state="device"]){display:none!important}
+body #dalp-save-status:is([data-state="conflict"],[data-state="unsaved"]){position:fixed!important;inset:auto auto calc(12px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))!important;max-width:min(240px,55vw)!important;z-index:2147482000!important}
+@media(max-width:767px){
+ body{--ds-float-edge:16px;--ds-float-base:16px;--ds-float-gap:8px}
+ body.ds-mobile-hub{--ds-float-base:calc(var(--ds-mobile-nav-height,64px) + 12px)}
+ body.ds-has-ai button.lc-launch.lc-pulse-trigger{bottom:calc(var(--ds-float-base) + env(safe-area-inset-bottom,0px))!important;right:calc(var(--ds-float-edge) + var(--ds-float-size) + var(--ds-float-gap) + env(safe-area-inset-right,0px))!important}
+ body :is(#dl-float-coach .dl-float-launcher,#dl-public-ai,button.lc-launch.lc-pulse-trigger) svg{width:22px!important;height:22px!important}
+ body #dl-toast-stack,body :is(.toast.show,.notification-toast.is-visible,.toast.is-visible,.dl-lib-toast.show){inset:calc(max(var(--ds-toast-top,0px),env(safe-area-inset-top,0px)) + 8px) max(16px,env(safe-area-inset-right,0px)) auto max(16px,env(safe-area-inset-left,0px))!important;width:auto!important;max-width:360px!important;margin-inline:auto!important}
+ body #dl-float-coach.is-open{inset:auto 0 0 0!important;width:100%!important}
+ body .lc-panel.lc-pulse-panel{inset:auto 0 0 0!important;max-width:100%!important;max-height:82dvh!important}
+}
+@media(prefers-reduced-motion:reduce){body :is(.ds-toast,.lc-pulse-trigger,.dl-float-launcher,#dl-public-ai){animation:none!important;transition:none!important}}
+}

@@ -100,7 +100,7 @@
   function keyOf(row) { return `${row.group}|${row.title}`; }
   function showToast(message) {
     const toast = $('referenceToast');
-    const kind = /unavailable|failed|select the code/i.test(message) ? 'critical' : 'routine';
+    const kind = /unavailable|failed|select the code/i.test(message) ? 'critical' : /copied|saved|removed|exported/i.test(message) ? 'success' : 'routine';
     if (window.DALP_NOTIFICATION_POLICY) window.DALP_NOTIFICATION_POLICY.feedback(toast, message, kind);
     else { toast.textContent = message; toast.classList.toggle('show', kind === 'critical'); }
     clearTimeout(toastTimer);

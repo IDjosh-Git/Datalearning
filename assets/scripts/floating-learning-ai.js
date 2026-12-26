@@ -3,6 +3,7 @@
   'use strict';
   // Tutor Studio already provides its own full AI interface. Do not create a second coach.
   if (/(?:^|\/)tutor\.html$/i.test(location.pathname) || document.body?.dataset.responsivePage === 'tutor') return;
+  if (/\/(?:auth|admin|reviewer|connection-test|sync-test|certificate|quiz|questions|verify|career-setup)(?:\.html)?\/?$/i.test(location.pathname)) return;
   const BASE = location.pathname.includes('/courses/') ? '../' : '';
   const CHAT_URL = '/api/tutor';
   const HISTORY_URL = '/api/ai-history';
@@ -40,7 +41,7 @@
     const root = document.createElement('aside');
     root.id = 'dl-float-coach';root.className = 'dl-float-coach';root.setAttribute('aria-label','Floating learning coach');
     root.innerHTML = `
-      <button class="dl-float-launcher" type="button" aria-expanded="false" aria-controls="dl-float-panel" aria-label="Open AI learning coach">${ICON}</button>
+      <button class="dl-float-launcher" type="button" aria-expanded="false" aria-controls="dl-float-panel" aria-label="Open AI learning coach" title="Learning AI">${ICON}</button>
       <section id="dl-float-panel" class="dl-float-panel" aria-label="AI learning coach" role="dialog" aria-modal="false" hidden>
         <header class="dl-float-head">
           <span class="dl-float-head-icon">${ICON}</span>
@@ -148,7 +149,7 @@
       note(liveEnabled ? 'Ready to help with your lesson.' : 'Live AI is unavailable. Sign in or check the AI provider configuration.');
     }
     function open() {
-      panel.hidden = false;launcher.setAttribute('aria-expanded','true');root.classList.add('is-open');
+      panel.hidden = false;launcher.setAttribute('aria-expanded','true');root.classList.add('is-open');window.dispatchEvent(new Event('datalearning:floating-change'));
       followLatest=true;followMessages(true);
       if (!log.children.length) bubble(`Ask me about ${TOPIC_LABELS[context.topic]||'your current lesson'}. Open AI tools for hints, explanations and worked examples.`, 'assistant', 'Welcome');
       textarea.focus({preventScroll:true});
@@ -162,7 +163,7 @@
         }).catch(() => {liveEnabled=false;syncMode();});
       }
     }
-    function hide() {if (abort) abort.abort();panel.hidden = true;root.classList.remove('is-open');launcher.setAttribute('aria-expanded','false');launcher.focus({preventScroll:true});}
+    function hide() {if (abort) abort.abort();panel.hidden = true;root.classList.remove('is-open');window.dispatchEvent(new Event('datalearning:floating-change'));launcher.setAttribute('aria-expanded','false');launcher.focus({preventScroll:true});}
     launcher.addEventListener('click',()=>panel.hidden?open():hide());close.addEventListener('click',hide);
     document.addEventListener('keydown',event => {if (!panel.hidden && event.key === 'Escape'){event.preventDefault();hide();}});
     for (const prompt of promptsFor(context)) {const button = document.createElement('button');button.type='button';button.textContent=prompt;button.addEventListener('click',()=>{textarea.value=prompt;form.requestSubmit();});suggestions.append(button);}
