@@ -426,12 +426,14 @@ html body.dlx-rebuilt[data-responsive-page="practice"] .ide-results-tabs{backgro
 html body.dlx-rebuilt[data-responsive-page="practice"] .ide-results-tabs button{background:transparent!important;color:var(--dl-brand-secondary,#183047)!important;border:1px solid transparent!important;border-radius:8px!important;min-height:38px!important}
 html body.dlx-rebuilt[data-responsive-page="practice"] .ide-results-tabs button.is-active{background:var(--dl-brand-secondary,#183047)!important;color:#fff!important;border-color:var(--dl-brand-secondary,#183047)!important;box-shadow:0 4px 12px color-mix(in srgb,var(--dl-brand-secondary,#183047) 16%,transparent)!important}
 html body.dlx-rebuilt[data-responsive-page="practice"] .arena-idle{background:color-mix(in srgb,var(--dl-brand-accent,#b66b42) 7%,var(--dl-surface,#fff))!important;border:1px dashed color-mix(in srgb,var(--dl-brand-accent,#b66b42) 45%,var(--dl-border,#d8e1e8))!important;border-radius:11px!important;color:var(--dl-brand-secondary,#183047)!important;padding:18px!important;margin:14px!important}
-html body.dlx-rebuilt[data-responsive-page="practice"] #dl-float-coach{right:20px!important;bottom:20px!important;z-index:2147481000!important}
-html body.dlx-rebuilt[data-responsive-page="practice"] .lc-launch{right:20px!important;bottom:88px!important;z-index:2147480999!important}
+
+
 html body.dlx-rebuilt[data-responsive-page="practice"] .experience-back-top.is-visible{right:96px!important;bottom:20px!important;z-index:999!important}
 html body.dlx-rebuilt[data-responsive-page="practice"] #dalp-save-status{right:96px!important;bottom:78px!important;max-width:min(300px,calc(100vw - 130px))!important}
 html body.dlx-rebuilt[data-responsive-page="practice"] #dalp-recovery-access{right:96px!important;bottom:122px!important;max-width:min(320px,calc(100vw - 130px))!important}
-@media(max-width:760px){html body.dlx-rebuilt[data-responsive-page="practice"] .hub-topbar{align-items:flex-start!important;flex-direction:column!important}.hub-topbar .hub-actions{width:100%;justify-content:space-between;flex-wrap:wrap}html body.dlx-rebuilt[data-responsive-page="practice"] #practiceStats{max-width:100%}html body.dlx-rebuilt[data-responsive-page="practice"] .arena-subject-options{grid-template-columns:1fr!important}html body.dlx-rebuilt[data-responsive-page="practice"] .arena-brief-columns{grid-template-columns:1fr!important}html body.dlx-rebuilt[data-responsive-page="practice"] .experience-back-top.is-visible{right:78px!important;bottom:18px!important}html body.dlx-rebuilt[data-responsive-page="practice"] #dl-float-coach{right:14px!important;bottom:14px!important}html body.dlx-rebuilt[data-responsive-page="practice"] .lc-launch{right:14px!important;bottom:82px!important}html body.dlx-rebuilt[data-responsive-page="practice"] #dalp-save-status{right:78px!important;bottom:68px!important;max-width:calc(100vw - 108px)!important}html body.dlx-rebuilt[data-responsive-page="practice"] #dalp-recovery-access{right:78px!important;bottom:112px!important;max-width:calc(100vw - 108px)!important}}
+@media(max-width:760px){html body.dlx-rebuilt[data-responsive-page="practice"] .hub-topbar{align-items:flex-start!important;flex-direction:column!important}.hub-topbar .hub-actions{width:100%;justify-content:space-between;flex-wrap:wrap}html body.dlx-rebuilt[data-responsive-page="practice"] #practiceStats{max-width:100%}html body.dlx-rebuilt[data-responsive-page="practice"] .arena-subject-options{grid-template-columns:1fr!important}html body.dlx-rebuilt[data-responsive-page="practice"] .arena-brief-columns{grid-template-columns:1fr!important}html body.dlx-rebuilt[data-responsive-page="practice"] .experience-back-top.is-visible{right:78px!important;bottom:18px!important}
+
+html body.dlx-rebuilt[data-responsive-page="practice"] #dalp-save-status{right:78px!important;bottom:68px!important;max-width:calc(100vw - 108px)!important}html body.dlx-rebuilt[data-responsive-page="practice"] #dalp-recovery-access{right:78px!important;bottom:112px!important;max-width:calc(100vw - 108px)!important}}
 
 
 /* Practice Arena audit: out-rank legacy theme rules where their selector groups are more specific. */
@@ -477,11 +479,8 @@ html body #dl-float-coach .dl-float-chat .dl-float-send{background:var(--dl-bran
     width:auto!important;max-width:460px!important;max-height:calc(100dvh - 100px)!important;margin-inline:auto!important;
     overflow:auto!important;z-index:2147482500!important;transform:none!important;
   }
-  html body .dl-float-coach:not(.is-open){right:calc(12px + env(safe-area-inset-right))!important;bottom:calc(84px + env(safe-area-inset-bottom))!important}
-  html body .lc-launch.lc-pulse-trigger,html body.dl-workspace .lc-launch.lc-pulse-trigger{
-    inset:auto calc(12px + env(safe-area-inset-right)) calc(154px + env(safe-area-inset-bottom)) auto!important;
-    width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;max-width:48px!important;
-  }
+
+
   html body .lc-panel.lc-pulse-panel{inset:auto 0 0 0!important;width:100vw!important;max-width:100vw!important;max-height:82dvh!important;border-radius:20px 20px 0 0!important}
   html body .dl-float-coach.is-open{inset:auto 0 0 0!important;width:100vw!important;max-width:100vw!important}
   html body :is(.back-to-top,[id="backToTop"],.scroll-to-top,[data-back-to-top]){left:calc(12px + env(safe-area-inset-left))!important;right:auto!important;bottom:calc(14px + env(safe-area-inset-bottom))!important}
@@ -496,8 +495,8 @@ html body [data-academy-navigation] .academy-header .academy-menu-button{backgro
 html body [data-academy-navigation] .academy-header .academy-menu-button svg{color:currentColor!important;stroke:currentColor!important}
 @media(max-width:600px){
  html body #dalp-recovery-access{left:max(12px,env(safe-area-inset-left))!important;right:auto!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;max-width:min(210px,calc(100vw - 112px))!important;z-index:2147482400!important}
- html body #dl-float-coach:not(.is-open){right:calc(12px + env(safe-area-inset-right))!important;bottom:calc(84px + env(safe-area-inset-bottom))!important}
- html body .lc-launch.lc-pulse-trigger{right:calc(12px + env(safe-area-inset-right))!important;bottom:calc(154px + env(safe-area-inset-bottom))!important}
+
+
 }
 
 /* Practice uses its own fixed action rail; keep draft recovery on the open left edge. */
@@ -506,14 +505,14 @@ html body [data-academy-navigation] .academy-header .academy-menu-button svg{col
 
 /* Mobile action rail: keep persistent helpers compact and off page controls. */
 @media(max-width:600px){
-  html body #dl-float-coach:not(.is-open){right:calc(68px + env(safe-area-inset-right))!important;bottom:calc(14px + env(safe-area-inset-bottom))!important}
+
   html body #dl-float-coach:not(.is-open) .dl-float-launcher{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important}
-  html body .lc-launch.lc-pulse-trigger{right:calc(12px + env(safe-area-inset-right))!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;max-width:46px!important}
+
   html body #dalp-recovery-access{max-width:min(42vw,164px)!important;font-size:.76rem!important;line-height:1.25!important}
 }
 @media(max-width:760px){
-  html body.dlx-rebuilt[data-responsive-page="practice"] #dl-float-coach:not(.is-open){right:calc(68px + env(safe-area-inset-right))!important;bottom:calc(14px + env(safe-area-inset-bottom))!important}
-  html body.dlx-rebuilt[data-responsive-page="practice"] .lc-launch.lc-pulse-trigger{right:calc(12px + env(safe-area-inset-right))!important;bottom:calc(14px + env(safe-area-inset-bottom))!important}
+
+
   html body.dlx-rebuilt[data-responsive-page="practice"] #dalp-recovery-access{max-width:min(42vw,164px)!important;font-size:.76rem!important}
 }
 
@@ -557,8 +556,8 @@ html body.home .hero-actions a.cta.ghost {
 
 /* Align the two mobile learning helpers on one fixed action rail. */
 @media(max-width:600px){
- html body #dl-float-coach:not(.is-open){position:fixed!important;left:auto!important;right:calc(68px + env(safe-area-inset-right))!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;transform:none!important;z-index:2147482400!important}
- html body .lc-launch.lc-pulse-trigger{position:fixed!important;left:auto!important;right:calc(12px + env(safe-area-inset-right))!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;transform:none!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;max-width:46px!important;z-index:2147482401!important}
+
+
 }
 html,body{min-height:100%;background-color:var(--dl-brand-background,#F8FAFC)}
 
@@ -568,9 +567,9 @@ html[data-brand-contrast] body .dl-public-feature-side p{color:#526475!important
 
 /* Stack the AI coach above Study Pulse on phones with a consistent right edge. */
 @media(max-width:600px){
- html body #dl-float-coach:not(.is-open){position:fixed!important;left:auto!important;right:calc(14px + env(safe-area-inset-right))!important;bottom:calc(68px + env(safe-area-inset-bottom))!important;transform:none!important;width:46px!important;height:46px!important;z-index:2147482400!important}
+
  html body #dl-float-coach:not(.is-open) .dl-float-launcher{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important}
- html body .lc-launch.lc-pulse-trigger{position:fixed!important;left:auto!important;right:calc(14px + env(safe-area-inset-right))!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;transform:none!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;max-width:46px!important;z-index:2147482401!important}
+
 }
 
 

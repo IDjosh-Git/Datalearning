@@ -124,7 +124,11 @@ try{
     const toast=await page.locator('#dl-toast-stack').boundingBox();assert(toast.y<geometry.ai.y);
     await page.screenshot({path:path.join(output,'floating-'+name+'-'+theme+'-'+viewport.width+'.png'),animations:'disabled'});
     await page.locator('#dl-toast-stack .ds-toast-close').first().click();
+    if(viewport.width===390){await page.evaluate(()=>window.DALP_NOTIFICATION_POLICY.notify('Fixture critical','critical'));assert.equal(await page.locator('#dl-toast-stack .ds-toast[data-kind=critical]').count(),1);await page.locator('#dl-toast-stack .ds-toast-close').click();}
+    await page.evaluate(()=>{document.querySelectorAll('#dl-toast-stack .ds-toast-close').forEach(b=>b.click())});
    }
+   if(name==='practice'&&[390,1366].includes(viewport.width)){await page.waitForFunction(()=>document.querySelector('.hub-actions #dl-float-coach')&&document.querySelector('.hub-actions .lc-pulse-trigger'));}
+   if(name==='landing')assert.equal(await page.locator('#dl-public-ai').count(),1,'Public AI entry point');
    if(name==='quiz')assert.equal(await page.locator('.dl-float-launcher,.lc-pulse-trigger').count(),0,'Assessment tools must not initialize');
    const findings=await page.evaluate(()=>{
     const root=document.documentElement,rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom}};

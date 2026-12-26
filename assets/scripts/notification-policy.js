@@ -11,10 +11,10 @@ const titles={success:'Success',info:'Information',warning:'Attention',critical:
 const icons={success:'check',info:'info',warning:'circle-help',critical:'shield-check'};
 let host,queue=[],visible=[],recent=new Map();
 function isAdminWorkspace(){return page==='admin'}
-function frame(){if(!host){host=document.createElement('div');host.id='dl-toast-stack';host.setAttribute('aria-label','Notifications');document.body.append(host)}return host}
+function frame(){if(!host){host=document.createElement('div');host.id='dl-toast-stack';host.setAttribute('aria-label','Notifications')}const target=document.querySelector('dialog[open]')||document.body;if(host.parentElement!==target)target.append(host);return host}
 function dismiss(item){clearTimeout(item.timer);if(item.node)item.node.remove();visible=visible.filter(x=>x!==item);queue=queue.filter(x=>x!==item);recent.set(item.key,Date.now());pump()}
-function schedule(item){clearTimeout(item.timer);if(duration[item.kind])item.timer=setTimeout(()=>dismiss(item),item.remaining??duration[item.kind]);item.started=Date.now()}
-function render(item){
+function schedule(item){item.paused=false;clearTimeout(item.timer);if(duration[item.kind])item.timer=setTimeout(()=>dismiss(item),item.remaining??duration[item.kind]);item.started=Date.now()}
+function render(item){item.paused=false;
  const node=document.createElement('div');node.className='ds-toast';node.dataset.kind=item.kind;node.setAttribute('role',item.kind==='critical'?'alert':'status');node.setAttribute('aria-live',item.kind==='critical'?'assertive':'polite');
  const mark=document.createElement('span');mark.className='ds-toast-icon';mark.dataset.dlIcon=icons[item.kind];mark.setAttribute('aria-hidden','true');mark.textContent=({success:'✓',info:'i',warning:'!',critical:'!'})[item.kind];
  const copy=document.createElement('div');const title=document.createElement('strong');title.textContent=titles[item.kind];const message=document.createElement('span');message.textContent=item.message;copy.append(title,message);
@@ -63,11 +63,11 @@ function init(){
   body.classList.toggle('ds-keyboard-open',keyboard);
   const header=document.querySelector('.academy-header,[data-academy-navigation] header,.dalp-global-header,.ac-topbar');
   const bottom=header?Math.max(0,Math.min(innerHeight,header.getBoundingClientRect().bottom)):0;
-  body.style.setProperty('--ds-toast-top',Math.ceil(bottom)+'px');
+  body.style.setProperty('--ds-toast-top',Math.ceil(bottom)+'px');if(host)frame();
  };
  const refresh=()=>{if(!scheduled){scheduled=true;requestAnimationFrame(place)}};
  place();mobile.addEventListener('change',()=>{pump();refresh()});window.addEventListener('resize',refresh);window.addEventListener('scroll',refresh,{passive:true});window.visualViewport?.addEventListener('resize',refresh);
- window.addEventListener('datalearning:floating-change',refresh);
+ window.addEventListener('datalearning:floating-change',refresh);document.addEventListener('close',refresh,true);
  // Only monitor insertions containing the two launchers, not lesson/editor mutations.
  new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches('#dl-float-coach,.lc-pulse-trigger,[data-academy-navigation]')||n.querySelector('#dl-float-coach,.lc-pulse-trigger')))))refresh()}).observe(body,{childList:true,subtree:true});
 }
