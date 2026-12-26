@@ -24,7 +24,7 @@ const browser=await chromium.launch({headless:true});
 try{
  const slugs=['introduction','excel','sql','powerbi','tableau','powerquery','statistics','python','ai'];
  const pages=[['landing','/'],['catalogue','/courses'],['career','/career-paths'],['start-here','/start-here'],['free-lesson','/free-lesson'],['course','/course-info/excel.html'],...slugs.filter(s=>s!=='excel').map(s=>['outline-'+s,'/course-info/'+s+'.html']),...slugs.map(s=>['reader-'+s,'/courses/'+s+'.html']),['auth','/auth.html'],['certificate','/certificate.html'],['career-setup','/career-setup.html'],['career-path','/career-path.html'],['capstone-guide','/capstone-guide.html'],['learning-lab','/learning-lab.html'],['preview','/preview.html'],['verify','/verify.html'],['reviewer','/reviewer.html'],['connection','/connection-test.html'],['sync','/sync-test.html'],['admin-overview','/admin.html'],['admin-courses','/admin.html#admin-courses'],['admin-learners','/admin.html#admin-learners'],['discover','/index.html'],['account','/account.html'],['practice','/practice.html'],['practice-hub','/practice-hub.html'],['questions','/questions.html'],['quiz','/quiz.html'],['capstone','/capstone.html'],['study-tools','/study-tools.html'],['learning-coach','/learning-coach.html'],['reference','/reference.html'],['prompt-library','/prompt-library.html'],['profile','/profile.html'],['tutor','/tutor.html'],['appearance','/admin.html#admin-appearance']];
- const audit=[];
+ const audit=[],failures=[];
  for(const theme of ['light','dark','system'])for(const viewport of [{width:1366,height:900},{width:1024,height:768},{width:768,height:1024},{width:390,height:844},{width:320,height:700}]){
   mode=theme;palette=theme==='system'?'wood':'ocean';
   const context=await browser.newContext({viewport,colorScheme:theme==='system'?'dark':'light',serviceWorkers:'block'});
@@ -33,6 +33,7 @@ try{
    if(theme==='system'&&![390,1366].includes(viewport.width))continue;
    revision=1;palette=theme==='system'?'wood':'ocean';
    const page=await context.newPage();
+   try{
    await page.route('**/assets/scripts/auth-gate.js*',r=>r.fulfill({contentType:'text/javascript',body:"document.documentElement.classList.remove('dalp-auth-checking');window.DALP_AUTH_READY=Promise.resolve({id:'visual-fixture'});"}));
    await page.route('**/*',r=>r.request().url().startsWith(origin)?r.fallback():r.abort());
    await page.addInitScript(()=>{window.__dlAudit={lcp:0,cls:0};try{new PerformanceObserver(list=>{for(const e of list.getEntries())window.__dlAudit.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.__dlAudit.cls+=e.value}).observe({type:'layout-shift',buffered:true})}catch{}});
@@ -64,8 +65,8 @@ try{
    }
    const pairs= name==='account'?['.mld-hero .mld-btn-outline']:name==='learning-coach'?['.dlst-hero .dlst-btn-primary']:['reference','prompt-library'].includes(name)?['.dlst-hero .dl-lib-btn-primary','.dlst-hero .dl-lib-btn-ghost','.dl-lib-hero-preview strong']:['quiz','questions'].includes(name)?['.za-mastery-launch-stats>span>b']:[];
    if(pairs.length){
-    const contrast=await page.evaluate(selectors=>{const lum=c=>{const a=c.match(/[\d.]+/g);if(!a||a.length<3)return null;return a.slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0)};return selectors.map(s=>{const el=document.querySelector(s);if(!el)return [s,null];let bg=null;for(let p=el;p;p=p.parentElement){const c=getComputedStyle(p).backgroundColor;if(c!=='rgba(0, 0, 0, 0)'&&c!=='transparent'){bg=lum(c);break}}const fg=lum(getComputedStyle(el).webkitTextFillColor);return [s,fg!==null&&bg!==null?(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05):null]})},pairs);
-    for(const [label,value] of contrast)if(value!==null)assert(value>=4.45,name+' '+label+' contrast '+value.toFixed(2));
+    const contrast=await page.evaluate(selectors=>{const lum=c=>{const a=c.match(/[\d.]+/g);if(!a||a.length<3)return null;return a.slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0)};return selectors.map(s=>{const el=document.querySelector(s);if(!el)return [s,null];let bg=null;for(let p=el;p;p=p.parentElement){const c=getComputedStyle(p).backgroundColor;if(c!=='rgba(0, 0, 0, 0)'&&c!=='transparent'){bg=lum(c);break}}const fg=lum(getComputedStyle(el).webkitTextFillColor);return [s,fg!==null&&bg!==null?(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05):null,getComputedStyle(el).webkitTextFillColor,getComputedStyle(el).backgroundColor,getComputedStyle(el).backgroundImage]})},pairs);
+    for(const [label,value,ink,surface,image] of contrast)if(value!==null)assert(value>=4.45,name+' '+label+' contrast '+value.toFixed(2)+' ink='+ink+' surface='+surface+' image='+image);
    }
    if(['landing','practice-hub','appearance'].includes(name)){
     const scroll=await page.evaluate(()=>{
@@ -154,11 +155,13 @@ try{
     assert.notEqual(await studio.locator('#brandAppIcon').getAttribute('src'),original,'draft icon follows background');
     await page.screenshot({path:path.join(output,'appearance-mobile-preview-'+theme+'-'+viewport.width+'.png'),animations:'disabled'});
    }
-   await page.close();
+   }catch(error){const failure={name,route,theme,viewport:viewport.width,error:String(error.message||error).slice(0,900)};failures.push(failure);console.error('Route audit failure',JSON.stringify(failure));try{await page.screenshot({path:path.join(output,'failure-'+name+'-'+theme+'-'+viewport.width+'.png'),animations:'disabled',timeout:5000})}catch{}}
+   finally{await page.close();}
   }
   await context.close();
  }
- fs.writeFileSync(path.join(output,'route-visual-audit.json'),JSON.stringify({note:'Local browser fixtures, not signed-in production data; LCP and CLS are diagnostic lab observations; missing scores are zero.',routes:pages.length,checks:audit.length,findings:audit},null,2));
- console.log('PASS page-by-page browser appearance audit: '+pages.length+' routes, '+audit.length+' viewport/theme combinations');
+ fs.writeFileSync(path.join(output,'route-visual-audit.json'),JSON.stringify({note:'Local browser fixtures, not signed-in production data; LCP and CLS are diagnostic lab observations; missing scores are zero.',routes:pages.length,checks:audit.length,findings:audit,failures},null,2));
+ console.log('Page-by-page browser appearance audit: '+pages.length+' routes, '+audit.length+' measured viewport/theme combinations, '+failures.length+' assertion failures');
  console.log('Audit summary: '+audit.filter(x=>x.scrollWidth>x.width+8).length+' overflow candidates, '+audit.filter(x=>x.brokenImages>0).length+' broken-image candidates, '+audit.filter(x=>x.unlabeledButtons>0).length+' accessible-name candidates (reported for review)');
+ assert.equal(failures.length,0,'Route audit failures: '+failures.map(f=>f.name+'/'+f.theme+'/'+f.viewport).join(', '));
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve))}

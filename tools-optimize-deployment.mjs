@@ -17,7 +17,7 @@ export function prepareSharedAssets(output){
   // one final render-blocking link with the runtime's existing id instead.
   if(html.includes('brand-runtime.js')){
    html=html.replace(/<link\b[^>]*>/gi,tag=>/\brel=["']stylesheet["']/i.test(tag)&&/\bhref=["'][^"']*\/brand-runtime\.css(?:\?[^"']*)?["']/i.test(tag)?'':tag);
-   html=html.replace('</head>','<link id="dl-published-appearance" rel="stylesheet" href="/assets/styles/brand-runtime.css?v=route-audit-43">\n</head>');shared++;
+   html=html.replace('</head>','<link id="dl-published-appearance" rel="stylesheet" href="/assets/styles/brand-runtime.css?v=route-audit-44">\n</head>');shared++;
   }
   // Keep authored loading priority for hero images. Mark only known below-fold assets.
   html=html.replace(/<img\b[^>]*>/gi,tag=>/\bclass=["'][^"']*(?:dl-course-logo|dl-compact-course-logo|dl-course-card-image)[^"']*["']/i.test(tag)&&!/\bloading=|\bfetchpriority=/i.test(tag)?tag.replace(/<img\b/i,'<img loading="lazy" decoding="async"'):tag);

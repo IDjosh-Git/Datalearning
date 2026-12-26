@@ -54,3 +54,8 @@ html[data-brand-ready][data-theme] body main .dlst-hero a.dl-lib-btn-primary{
 html[data-brand-ready][data-theme] body main .dlst-hero a.dl-lib-btn-ghost{
  background:var(--dl-nav-selected-bg)!important;background-image:none!important;color:var(--dl-nav-selected-text)!important;-webkit-text-fill-color:var(--dl-nav-selected-text)!important;border-color:var(--dl-nav-border)!important;
 }
+
+/* Named action: own both sides of the contrast pair. */
+html[data-brand-ready] body #my-learning-overview #dashPracticeAction,
+html[data-brand-ready] body #my-learning-overview #dashPracticeAction:is(:hover,:focus-visible){background:var(--dl-card-bg)!important;background-image:none!important;color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important;border-color:var(--dl-card-border)!important}
+html[data-brand-ready] body #my-learning-overview #dashPracticeAction svg{color:inherit!important;stroke:currentColor!important}
