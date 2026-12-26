@@ -12,7 +12,7 @@ export function prepareSharedAssets(output){
  let pages=0;
  for(const f of walk(output).filter(f=>f.endsWith('.html')&&!f.includes(path.sep+'downloads'+path.sep))){
   let html=fs.readFileSync(f,'utf8');
-  if(html.includes('brand-runtime.js')&&!html.includes('icon-system.js')){html=html.replace('</body>','<script src="/assets/scripts/icon-system.js" defer></script>\n</body>');pages++;}
+  if(html.includes('brand-runtime.js')&&!/<script\b[^>]*\bsrc=["'][^"']*(?:\/|^)icon-system\.js(?:\?[^"']*)?["']/i.test(html)){html=html.replace('</body>','<script src="/assets/scripts/icon-system.js" defer></script>\n</body>');pages++;}
   // Keep authored loading priority for hero images. Mark only known below-fold assets.
   html=html.replace(/<img\b[^>]*>/gi,tag=>/\bclass=["'][^"']*(?:dl-course-logo|dl-compact-course-logo|dl-course-card-image)[^"']*["']/i.test(tag)&&!/\bloading=|\bfetchpriority=/i.test(tag)?tag.replace(/<img\b/i,'<img loading="lazy" decoding="async"'):tag);
   fs.writeFileSync(f,html);

@@ -19,6 +19,7 @@ export function bundlePageStyles(output) {
   let removedLinks = 0;
   let duplicateRules = 0;
   let duplicateBytes = 0;
+  let compactBytes=0;
   const bundles = new Map();
   for (const file of walk(output).filter(name => name.endsWith('.html'))) {
     const relative = path.relative(output, file).split(path.sep).join('/');
@@ -50,7 +51,8 @@ export function bundlePageStyles(output) {
             const { css: cleaned, duplicates } = cleanStylesheet(combined, file);
             const css=compactCss(cleaned,file);
             duplicateRules += duplicates;
-            duplicateBytes += Buffer.byteLength(combined) - Buffer.byteLength(css);
+            duplicateBytes += Buffer.byteLength(combined) - Buffer.byteLength(cleaned);
+            compactBytes += Buffer.byteLength(cleaned)-Buffer.byteLength(css);
             filename = 'route-' + scope + '-' + createHash('sha256').update(css).digest('hex').slice(0, 16) + '.css';
             fs.writeFileSync(path.join(output, 'assets/styles', filename), css);
             bundles.set(key, filename);
@@ -81,5 +83,5 @@ export function bundlePageStyles(output) {
     });
     fs.writeFileSync(file, html);
   }
-  console.log(`Consolidated ${removedLinks} stylesheet links and removed ${duplicateRules} repeated bundle rules (${duplicateBytes} bytes).`);
+  console.log(`Consolidated ${removedLinks} stylesheet links and removed ${duplicateRules} repeated bundle rules (${duplicateBytes} bytes); bundle minification saved ${compactBytes} bytes.`);
 }
