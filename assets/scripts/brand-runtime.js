@@ -72,7 +72,7 @@
   const src=logoFor(b);
   document.querySelectorAll('img[src*="da-logo"],img[data-brand-logo],img[data-academy-logo],img[data-footer-logo],.dlp-brand img,.dlu-brand img,.ac-brand img').forEach(el=>{if(['brandPreviewLogo','brandAppIcon'].includes(el.id))return;if(el.dataset.brandLogo===undefined)el.dataset.brandLogo='';if(el.getAttribute('src')!==src)el.src=src;if(el.alt!==name+' logo')el.alt=name+' logo'});
   document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(el=>{const size=el.rel==='apple-touch-icon'?180:32;const href='/api/branding?icon='+size+'&v='+encodeURIComponent(b.version||0);if(el.getAttribute('href')!==href)el.href=href;if(el.type!=='image/png')el.type='image/png'});
-  let link=document.getElementById('dl-published-appearance');if(!link){link=document.createElement('link');link.id='dl-published-appearance';link.rel='stylesheet';link.href='/assets/styles/brand-runtime.css?v=route-audit-41';(document.body||document.head).append(link);}
+  let link=document.getElementById('dl-published-appearance');if(!link){link=document.createElement('link');link.id='dl-published-appearance';link.rel='stylesheet';link.href='/assets/styles/brand-runtime.css?v=route-audit-42';(document.body||document.head).append(link);}
   const art=document.querySelector('#dlxPageLoader .dlx-loader-art');if(art){art.classList.add('has-brand-logo');let img=art.querySelector('.dlx-loader-brand-logo');if(!img){img=document.createElement('img');img.className='dlx-loader-brand-logo';img.decoding='async';art.append(img)}if(img.getAttribute('src')!==src)img.src=src;if(img.alt!==name+' logo')img.alt=name+' logo'}
   window.dispatchEvent(new CustomEvent('datalearning:brand',{detail:{...b}}));
  }

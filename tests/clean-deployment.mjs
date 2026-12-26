@@ -48,3 +48,5 @@ for (const file of ['public-pages/landing.html','public-pages/start-here.html','
   if (url.origin === 'https://app.test') assert.equal(restrictedKind(url.pathname), 'public', file+' visitor stylesheet '+url.pathname);
  }
 }
+
+for(const file of walk('dist').filter(f=>f.endsWith('.html'))){const html=fs.readFileSync(file,'utf8');if(!html.includes('brand-runtime.js'))continue;assert.equal((html.match(/id="dl-published-appearance"/g)||[]).length,1,file+' one final theme stylesheet');assert.equal((html.match(/href="\/assets\/styles\/brand-runtime\.css/g)||[]).length,1,file+' shared runtime is not duplicated');}
