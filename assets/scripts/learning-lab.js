@@ -153,6 +153,7 @@
       count.textContent = `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, found.length)} of ${found.length} lessons`;
     }
     updatePager(found.length);
+    cards.removeAttribute('aria-busy');
   }
   function gotoPage(page) {
     const pageCount = Math.max(1, Math.ceil(matches().length / PAGE_SIZE));

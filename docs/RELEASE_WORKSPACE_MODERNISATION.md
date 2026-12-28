@@ -7,3 +7,11 @@ Move admin preview, editor and notebook-specific styling into their own route st
 
 ## Consistency and accessibility follow-up
 Next-step guidance and competency tables now use the same latest valid result per course/week, so successful retakes replace obsolete weak-topic suggestions. Search preserves keyboard focus when its deferred index arrives and suppresses invisible launcher commands. Notebook hydration is coalesced and saving rechecks the current authenticated owner. Public skip links move keyboard focus to the main landmark; the existing private-page skip-link policy is preserved. No new network or persistent-storage mechanism is introduced.
+
+## Performance budget and offline practice
+
+The My Learning route measured 283,014 gzip-estimated CSS/JS bytes against a 282,999-byte limit in run 52275237195. Removing the legacy Learning Coach assessment stylesheet from five unrelated routes restores headroom with the existing limits. Learning Coach still loads its assessment styles. The Learning Lab reserves room for its results while the application initializes and reveals pagination once results are available.
+
+The Practice Hub includes a three-table retail reconciliation exercise with order, order-line and refund-event grains. The weekly lesson reader lets signed-in learners download a self-contained HTML summary and knowledge check. The downloaded file runs locally, has no network dependencies and carries no learner data or grade submission.
+
+The browser audit publishes `lab-performance-summary.json` with LCP and session-window CLS percentiles by route and viewport, and `wcag-automated-audit.json` with automated violations and items requiring manual review. The scheduled workflow retains these with its browser artifacts. They are synthetic measurements. Production field metrics, remaining active legacy stylesheet migration, and manual accessibility verification across complete learner and administrator workflows remain open. [W3C accessibility evaluation methodology](https://www.w3.org/WAI/test-evaluate/conformance/wcag-em/)

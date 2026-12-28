@@ -44,6 +44,15 @@ for (const file of pages) {
     if (filePath.startsWith(jsDir + path.sep)) referencedScripts.add(path.basename(filePath));
   }
 }
+// Follow literal deferred modules from scripts reached by the deployed pages.
+for (const name of referencedScripts) {
+  const source = fs.readFileSync(path.join(jsDir, name), 'utf8');
+  for (const [, module] of source.matchAll(/\bimport\(\s*['"]\/assets\/scripts\/([\w.-]+\.js)['"]\s*\)/g)) {
+    assert(js.has(module), `Missing dynamic module ${module} imported by ${name}`);
+    referencedScripts.add(module);
+    checked++;
+  }
+}
 assert.deepEqual([...css].filter(x=>!referencedStyles.has(x)).sort(), [], 'Orphaned standalone CSS files');
 assert.deepEqual([...js].filter(x=>!referencedScripts.has(x)).sort(), [], 'Orphaned browser JS files');
 for (const slug of ['introduction','excel','sql','powerbi','tableau','powerquery','statistics']) {

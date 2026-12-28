@@ -46,10 +46,19 @@ html[data-brand-ready] body .ds-insight-grid>article a{color:var(--dl-link)!impo
    precedence over old unlayered !important declarations. Keep scope narrow.
    Only transform and elevation may animate; published colour pairs are atomic. */
 @layer dl-critical-contrast {
+ html[data-brand-mode="dark"] body.dl-public-feature :is(nav[aria-label="On this page"] a,.dlp-secondary),html[data-brand-mode="dark"] body :is(.dalp-account-page .mld-status strong,.dalp-account-page #accountSyncNow,.dalp-account-page .progress-card>a,#learningInsightsCards a,#career-roadmap a){
+  color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important;
+ }
+ html[data-brand-mode="dark"] body[data-study-tool-page="lab"] :is(.dlst-breadcrumb a,.dlst-text-link,#labOverview,.lab-card h3,.lab-muted,.lab-card summary,.lab-actions button:not(:last-child)){
+  color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important;
+ }
+ html[data-brand-mode="dark"] body footer .dlx-v5-footer-identity>p{color:var(--dl-nav-text)!important;-webkit-text-fill-color:var(--dl-nav-text)!important}
+ html[data-brand-ready] body[data-study-tool-page="lab"] .dlst-section-top .dlst-eyebrow{color:var(--dl-text)!important;-webkit-text-fill-color:var(--dl-text)!important}
+ html[data-brand-ready] body[data-study-tool-page="lab"] #labPagination button.lab-page-number{min-inline-size:32px!important;min-block-size:32px!important}
  html[data-brand-ready] body :is(#dashPracticeAction,:is(.dlst-hero,.mld-hero,.dlx-tools-hero,.cap-hero) :is(.dlst-btn-soft,.dl-lib-btn-ghost,.mld-btn-outline,.dlx-v5-secondary)){
   background:var(--dl-card-bg)!important;background-image:none!important;color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important;border:1px solid var(--dl-card-border)!important;transition-property:transform,box-shadow!important;
  }
- html[data-brand-ready] body :is(.dl-library .dl-lib-btn-primary,:is(.dlst-hero,.mld-hero,.dlx-tools-hero,.cap-hero) :is(.dlst-btn-primary,.dl-lib-btn-primary,.mld-btn-primary,.dlx-v5-primary),.career-page-heading .za-btn-primary){
+ html[data-brand-ready] body :is(.dl-library .dl-lib-btn-primary,:is(.dlst-hero,.mld-hero,.dlx-tools-hero,.cap-hero) :is(.dlst-btn-primary,.dl-lib-btn-primary,.mld-btn-primary,.dlx-v5-primary),.career-page-heading .za-btn-primary,.dl-week-kit a[data-dalp-video],.arena-hero-steps b){
   background:var(--dl-action-bg)!important;background-image:none!important;color:var(--dl-action-text)!important;-webkit-text-fill-color:var(--dl-action-text)!important;border-color:var(--dl-action-bg)!important;transition-property:transform,box-shadow!important;
  }
  html[data-brand-ready] body :is(#dashPracticeAction,.dl-library .dl-lib-btn-primary,:is(.dlst-hero,.mld-hero,.dlx-tools-hero,.cap-hero) :is(.dlst-btn-primary,.dl-lib-btn-primary,.mld-btn-primary,.dlx-v5-primary,.dlst-btn-soft,.dl-lib-btn-ghost,.mld-btn-outline,.dlx-v5-secondary),.career-page-heading .za-btn-primary) :is(span,svg){

@@ -1,8 +1,10 @@
 // Local browser fixtures only. No credentials, no production preview, no user data.
 import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import axe from 'axe-core';
+import {pathToFileURL} from 'node:url';
 import {iconPng,publishedManifest} from '../lib/brand-assets.js';
-const dist=path.resolve('dist'),output=path.resolve('visual-artifacts');fs.mkdirSync(output,{recursive:true});
+const dist=path.resolve('dist'),output=path.resolve(process.env.DL_AUDIT_OUTPUT||'visual-artifacts');fs.mkdirSync(output,{recursive:true});
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
 const routes={'/':'/public-pages/landing.html','/courses':'/course-info/catalog.html','/career-paths':'/public-pages/career-paths.html','/start-here':'/public-pages/start-here.html','/free-lesson':'/public-pages/free-lesson.html'};
 let mode='light',palette='ocean',revision=1;
@@ -20,7 +22,7 @@ const server=http.createServer(async (req,res)=>{
  res.setHeader('content-type',mime[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try{
  // Hold the existing private auth gate while branding is delayed. Observe the
  // initial loader instead of removing it as the general visual fixture does.
@@ -70,18 +72,33 @@ try{
  }
  const slugs=['introduction','excel','sql','powerbi','tableau','powerquery','statistics','python','ai'];
  const pages=[['landing','/'],['catalogue','/courses'],['career','/career-paths'],['start-here','/start-here'],['free-lesson','/free-lesson'],['course','/course-info/excel.html'],...slugs.filter(s=>s!=='excel').map(s=>['outline-'+s,'/course-info/'+s+'.html']),...slugs.map(s=>['reader-'+s,'/courses/'+s+'.html']),['auth','/auth.html'],['certificate','/certificate.html'],['career-setup','/career-setup.html'],['career-path','/career-path.html'],['capstone-guide','/capstone-guide.html'],['learning-lab','/learning-lab.html'],['preview','/preview.html'],['verify','/verify.html'],['reviewer','/reviewer.html'],['connection','/connection-test.html'],['sync','/sync-test.html'],['admin-overview','/admin.html'],['admin-courses','/admin.html#admin-courses'],['admin-learners','/admin.html#admin-learners'],['discover','/index.html'],['account','/account.html'],['practice','/practice.html'],['practice-hub','/practice-hub.html'],['questions','/questions.html'],['quiz','/quiz.html'],['capstone','/capstone.html'],['study-tools','/study-tools.html'],['learning-coach','/learning-coach.html'],['reference','/reference.html'],['prompt-library','/prompt-library.html'],['profile','/profile.html'],['tutor','/tutor.html'],['appearance','/admin.html#admin-appearance']];
- const audit=[],failures=[];
+ const audit=[],failures=[],accessibility=[],attemptedRoutes=new Set();
+ const requestedRoutes=process.env.DL_AUDIT_ROUTES?.split(',');
+ const requestedWidths=process.env.DL_AUDIT_WIDTHS?.split(',').map(Number);
+ const requestedThemes=process.env.DL_AUDIT_THEMES?.split(',');
+ const runAxe=async page=>{
+  await page.addScriptTag({content:axe.source});
+  return page.evaluate(async()=>{
+   const {violations,incomplete}=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}});
+   const simplify=items=>items.map(({id,impact,helpUrl,nodes})=>({id,impact,helpUrl,nodes:nodes.map(({target,failureSummary})=>({target,failureSummary}))}));
+   return {violations:simplify(violations),manualReview:simplify(incomplete)};
+  });
+ };
  for(const theme of ['light','dark','system'])for(const viewport of [{width:1366,height:900},{width:1024,height:768},{width:768,height:1024},{width:390,height:844},{width:320,height:700}]){
+  if((requestedThemes&&!requestedThemes.includes(theme))||(requestedWidths&&!requestedWidths.includes(viewport.width)))continue;
   mode=theme;palette=theme==='system'?'wood':'ocean';
   const context=await browser.newContext({viewport,colorScheme:theme==='system'?'dark':'light',serviceWorkers:'block'});
   for(const [name,route] of pages){
+   if(requestedRoutes&&!requestedRoutes.includes(name))continue;
    if(viewport.width===320&&!['appearance','tutor','practice-hub','landing','quiz'].includes(name))continue;
    if(theme==='system'&&![390,1366].includes(viewport.width))continue;
+   attemptedRoutes.add(name);
    revision=1;palette=theme==='system'?'wood':'ocean';
    const page=await context.newPage();
    try{
    // Synthetic local-only records for actual populated dashboard layout checks.
-   const populated=name.startsWith('admin-')||name==='account';
+   const offlineTest=name==='reader-excel'&&viewport.width===390&&theme==='light';
+   const populated=name.startsWith('admin-')||name==='account'||offlineTest;
    const who={id:'visual-fixture',email:'learner@example.invalid',user_metadata:{full_name:'Fixture Learner'},is_anonymous:false};
    const role=name.startsWith('admin-')?'admin':'learner';
    const records={learner_profiles:[{user_id:who.id,full_name:'Fixture Learner',email:who.email,role,joined_at:'2026-12-01T00:00:00Z'}],site_admins:role==='admin'?[{user_id:who.id}]:[],course_enrollments:[{user_id:who.id,course_slug:'excel'}],course_progress:[{user_id:who.id,course_slug:'excel',week_no:1,completed:true,updated_at:'2026-12-20T10:00:00Z'}],quiz_results:[{user_id:who.id,course_slug:'excel',week_no:1,score:3,total:5,percentage:60,submitted_at:'2026-12-20T10:00:00Z'}],capstone_submissions:[],certificates:[],datalearning_app_users:[{user_id:who.id,first_used_at:'2026-12-01T00:00:00Z',last_used_at:'2026-12-20T10:00:00Z'}]};
@@ -91,7 +108,7 @@ try{
    else await page.route('**/assets/scripts/auth-gate.js*',r=>r.fulfill({contentType:'text/javascript',body:"document.documentElement.classList.remove('dalp-auth-checking');window.DALP_AUTH_READY=Promise.resolve({id:'visual-fixture'});"}));
    await page.route('**/*',r=>r.request().url().startsWith(origin)?r.fallback():r.abort());
    await page.addInitScript(()=>{
-    const audit=window.__dlAudit={lcp:0,cls:0,clsSession:0,shiftSources:[]};
+    const audit=window.__dlAudit={lcp:0,cls:0,clsSession:null,shiftSources:[]};
     let start=0,last=0,session=0;
     try{new PerformanceObserver(list=>{for(const e of list.getEntries())audit.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});
     new PerformanceObserver(list=>{for(const e of list.getEntries()){if(e.hadRecentInput)continue;
@@ -99,7 +116,9 @@ try{
      if(!session||e.startTime-last>=1000||e.startTime-start>=5000){start=e.startTime;session=0}
      session+=e.value;last=e.startTime;audit.clsSession=Math.max(audit.clsSession,session);
      if(e.value>.015&&audit.shiftSources.length<20)audit.shiftSources.push({at:Math.round(e.startTime),value:e.value,nodes:e.sources.map(s=>({node:s.node?.id?'#'+s.node.id:s.node?.tagName?.toLowerCase()+(typeof s.node?.className==='string'&&s.node.className?' '+s.node.className.split(/\s+/).slice(0,2).join('.'):'')||'unknown',before:{x:s.previousRect.x,y:s.previousRect.y,w:s.previousRect.width,h:s.previousRect.height},after:{x:s.currentRect.x,y:s.currentRect.y,w:s.currentRect.width,h:s.currentRect.height}}))});
-    }}).observe({type:'layout-shift',buffered:true})}catch{}
+    }}).observe({type:'layout-shift',buffered:true});
+    if(PerformanceObserver.supportedEntryTypes.includes('layout-shift'))audit.clsSession=0;
+    }catch{}
    });
    await page.goto(origin+route,{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>document.documentElement.dataset.brandReady==='true',{timeout:10000});
@@ -130,8 +149,36 @@ try{
    if(name==='practice'&&[390,1366].includes(viewport.width)){await page.waitForFunction(()=>document.querySelector('.hub-actions #dl-float-coach')&&document.querySelector('.hub-actions .lc-pulse-trigger'));}
    if(name==='landing')assert.equal(await page.locator('#dl-public-ai').count(),1,'Public AI entry point');
    if(name==='quiz')assert.equal(await page.locator('.dl-float-launcher,.lc-pulse-trigger').count(),0,'Assessment tools must not initialize');
-   if(name==='reader-excel'&&viewport.width===390&&theme==='light'){
+   if(offlineTest){
     await page.locator('#ds-lesson-notebook summary').waitFor({state:'visible'});const focus=page.locator('#ds-reading-toggle');await focus.click();assert.equal(await focus.getAttribute('aria-pressed'),'true');await focus.click();assert.equal(await focus.getAttribute('aria-pressed'),'false');
+    const downloadPromise=page.waitForEvent('download');
+    await page.getByRole('button',{name:'Download offline lesson'}).click();
+    const download=await downloadPromise;
+    assert.equal(download.suggestedFilename(),'DataLearning-excel-week-1.html');
+    const file=path.join(output,'fixture-offline-excel.html');
+    await download.saveAs(file);
+    const offline=await browser.newContext({offline:true,viewport});
+    try {
+      const sheet=await offline.newPage();
+      const external=[];
+      sheet.on('request',request=>{if(!request.url().startsWith('file:'))external.push(request.url())});
+      await sheet.goto(pathToFileURL(file).href);
+      await sheet.getByRole('button',{name:'Check answers'}).click();
+      assert.equal(await sheet.locator('#score').textContent(),'');
+      for(const input of await sheet.locator('input[data-correct]').all())await input.check();
+      await sheet.getByRole('button',{name:'Check answers'}).click();
+      assert.equal(await sheet.locator('#score').textContent(),'4 of 4 correct.');
+      await sheet.getByRole('button',{name:'Try again'}).click();
+      assert.equal(await sheet.locator('input:checked').count(),0);
+      assert.equal(await sheet.locator('#score').textContent(),'');
+      assert.deepEqual(external,[]);
+      const scan=await runAxe(sheet);
+      assert.deepEqual(scan.violations,[],'Offline lesson automated accessibility');
+      accessibility.push({name:'offline-excel',theme,viewport:viewport.width,...scan});
+    } finally {
+      await offline.close();
+      fs.unlinkSync(file);
+    }
    }
    if(name==='account'&&viewport.width===390&&theme==='light'){
     await page.locator('#learningEvidence summary').click();assert(await page.locator('#learningEvidenceRows tr').count()>=1);await page.locator('#learningEvidence summary').click();
@@ -144,6 +191,9 @@ try{
     return {width:root.clientWidth,scrollWidth:root.scrollWidth,main:main?rect(main):null,brokenImages:broken,unlabeledButtons:unlabeled,metrics:{...window.__dlAudit},localResources:performance.getEntriesByType('resource').filter(e=>e.name.startsWith(location.origin)).length};
    });
    audit.push({page:name,route,theme,viewport:viewport.width,...findings});
+   if(viewport.width===390){
+    accessibility.push({name,route,theme,viewport:viewport.width,...await runAxe(page)});
+   }
    if(findings.metrics.clsSession>.1)console.warn('Layout stability candidate',name,theme,viewport.width,findings.metrics.clsSession.toFixed(3),JSON.stringify(findings.metrics.shiftSources.slice(0,3)));
    if(findings.scrollWidth>findings.width+8)console.warn('Audit horizontal overflow',name,theme,viewport.width,findings.scrollWidth-findings.width);
    if(name==='tutor'&&viewport.width<=900){
@@ -176,7 +226,7 @@ try{
      assert(pageScroll.after>pageScroll.before,name+' page must remain scrollable');
     }
    }
-   await page.screenshot({path:path.join(output,name+'-'+theme+'-'+viewport.width+'.png'),animations:'disabled',timeout:10000});
+   if(process.env.DL_AUDIT_SCREENSHOTS!=='0')await page.screenshot({path:path.join(output,name+'-'+theme+'-'+viewport.width+'.png'),animations:'disabled',timeout:10000});
    if(viewport.width===390&&['landing','discover'].includes(name)){
     const toggle=page.locator('.academy-menu-button').first();await toggle.click({timeout:10000});
     const dialog=page.locator('dialog.academy-menu');await dialog.waitFor({state:'visible'});
@@ -250,8 +300,39 @@ try{
   }
   await context.close();
  }
- fs.writeFileSync(path.join(output,'route-visual-audit.json'),JSON.stringify({note:'Local browser fixtures, not signed-in production data; LCP and CLS are diagnostic lab observations; lcp=0 means unobserved, cls is historical total, clsSession is maximum 5-second/1-second-gap session window; shift sources contain geometry and selectors only.',routes:pages.length,checks:audit.length,findings:audit,failures},null,2));
- console.log('Page-by-page browser appearance audit: '+pages.length+' routes, '+audit.length+' measured viewport/theme combinations, '+failures.length+' assertion failures');
+ assert(audit.length>0,'No visual audit samples were recorded');
+ function p75(values){
+  const sorted=values.toSorted((a,b)=>a-b);
+  return sorted.length?sorted[Math.ceil(sorted.length*.75)-1]:null;
+ }
+ function summarize(rows){
+  const lcp=rows.map(row=>row.metrics.lcp).filter(value=>value>0);
+  const cls=rows.map(row=>row.metrics.clsSession).filter(Number.isFinite);
+  return {
+   samples:rows.length,
+   measuredLcp:lcp.length,
+   lcpP75Ms:lcp.length?Math.round(p75(lcp)):null,
+   measuredCls:cls.length,
+   clsP75:cls.length?Number(p75(cls).toFixed(4)):null,
+   clsAbovePointOne:cls.filter(value=>value>.1).length
+  };
+ }
+ const groups=Object.groupBy(audit,row=>row.page);
+ const performanceSummary={
+  scope:'Synthetic browser fixtures. LCP and session-window CLS describe this lab run.',
+  overall:summarize(audit),
+  routes:Object.fromEntries(Object.entries(groups).map(([route,rows])=>[route,summarize(rows)])),
+  widths:Object.fromEntries(Object.entries(Object.groupBy(audit,row=>row.viewport)).map(([width,rows])=>[width,summarize(rows)]))
+ };
+ fs.writeFileSync(path.join(output,'lab-performance-summary.json'),JSON.stringify(performanceSummary,null,2)+'\n');
+ const withViolations=accessibility.filter(scan=>scan.violations.length>0).length;
+ fs.writeFileSync(path.join(output,'wcag-automated-audit.json'),JSON.stringify({
+  scope:'Automated WCAG A/AA rules in 390px fixtures across light, dark and system themes. Manual review and assistive-technology verification are required.',
+  scans:accessibility.length,withViolations,findings:accessibility
+ },null,2)+'\n');
+ console.log('Automated WCAG audit: '+accessibility.length+' scans, '+withViolations+' with violations');
+ fs.writeFileSync(path.join(output,'route-visual-audit.json'),JSON.stringify({note:'Local browser fixtures, not signed-in production data; LCP and CLS are diagnostic lab observations; lcp=0 means unobserved, cls is historical total, clsSession is maximum 5-second/1-second-gap session window; shift sources contain geometry and selectors only.',routes:attemptedRoutes.size,checks:audit.length,findings:audit,failures},null,2));
+ console.log('Page-by-page browser appearance audit: '+attemptedRoutes.size+' routes, '+audit.length+' measured viewport/theme combinations, '+failures.length+' assertion failures');
  console.log('Layout stability summary: '+audit.filter(x=>x.metrics.clsSession>.1).length+' session-window CLS samples above 0.1; '+audit.filter(x=>x.metrics.cls>.1).length+' cumulative-shift samples above 0.1 (historical comparison)');
  console.log('Audit summary: '+audit.filter(x=>x.scrollWidth>x.width+8).length+' overflow candidates, '+audit.filter(x=>x.brokenImages>0).length+' broken-image candidates, '+audit.filter(x=>x.unlabeledButtons>0).length+' accessible-name candidates (reported for review)');
  assert.equal(failures.length,0,'Route audit failures: '+failures.map(f=>f.name+'/'+f.theme+'/'+f.viewport).join(', '));
