@@ -46,6 +46,7 @@ html[data-brand-ready] body .ds-insight-grid>article a{color:var(--dl-link)!impo
    precedence over old unlayered !important declarations. Keep scope narrow.
    Only transform and elevation may animate; published colour pairs are atomic. */
 @layer dl-critical-contrast {
+ html[data-brand-mode="dark"] body.public-guide :is(main>p>a,main>section>p>a,main aside>a):not(.cta){color:var(--dl-text)!important;-webkit-text-fill-color:var(--dl-text)!important}
  html[data-brand-mode="dark"] body.dl-public-feature :is(nav[aria-label="On this page"] a,.dlp-secondary),html[data-brand-mode="dark"] body :is(.dalp-account-page .mld-status strong,.dalp-account-page #accountSyncNow,.dalp-account-page .progress-card>a,#learningInsightsCards a,#career-roadmap a){
   color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important;
  }

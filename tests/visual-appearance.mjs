@@ -192,6 +192,13 @@ try{
    });
    audit.push({page:name,route,theme,viewport:viewport.width,...findings});
    if(viewport.width===390){
+    if(name==='course'||name.startsWith('outline-')){
+     const plan=page.getByRole('region',{name:'Weekly learning plan'});
+     await plan.focus();
+     await page.keyboard.press('ArrowRight');
+     await page.waitForFunction(()=>document.activeElement?.classList.contains('table-scroll')&&document.activeElement.scrollLeft>0);
+     await plan.evaluate(element=>{element.scrollLeft=0;element.blur()});
+    }
     accessibility.push({name,route,theme,viewport:viewport.width,...await runAxe(page)});
    }
    if(findings.metrics.clsSession>.1)console.warn('Layout stability candidate',name,theme,viewport.width,findings.metrics.clsSession.toFixed(3),JSON.stringify(findings.metrics.shiftSources.slice(0,3)));
