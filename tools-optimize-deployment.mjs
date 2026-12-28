@@ -14,8 +14,19 @@ export function prepareSharedAssets(output){
  let pages=0,shared=0;
  // Only lesson metadata is indexed. This asset remains behind app-asset auth.
  const ctx={window:{}};vm.runInNewContext(fs.readFileSync(path.join(output,'assets/scripts/academy-curriculum.js'),'utf8'),ctx,{timeout:1000});
+ vm.runInNewContext(fs.readFileSync(path.join(output,'assets/scripts/specialist-course-data.js'),'utf8'),ctx,{timeout:1000});
  const lessonIndex=ctx.window.DALP_ACADEMY.flatMap(c=>c.weeks.map(w=>[c.slug,w.week,c.title,w.title,w.outcome]));
  fs.writeFileSync(path.join(output,'assets/scripts/lesson-search-index.json'),JSON.stringify(lessonIndex));
+ // Defer the optional command extension until the search dialog is opened.
+ const searchFile=path.join(output,'assets/scripts/premium-search.js');
+ const source=fs.readFileSync(searchFile,'utf8'),start=source.indexOf('const signedIn='),end=source.indexOf('const searchIcon=',start);
+ if(start<0||end<=start)throw Error('Command palette extension boundaries missing');
+ const extension=source.slice(start,end);
+ fs.writeFileSync(path.join(output,'assets/scripts/command-extensions.js'),"(()=>{'use strict';"+extension+"window.DLCommandExtensions={signedIn,loadLessonIndex,commandRecords};})();");
+ const bridge="const signedIn=()=>!!window.DALP_AUTH_USER?.id||document.querySelector('[data-academy-navigation]')?.dataset.academySignedIn==='true';const commandRecords=()=>window.DLCommandExtensions?.commandRecords()||[];let extensionRequest;function loadExtensions(){if(window.DLCommandExtensions)return Promise.resolve(window.DLCommandExtensions);return extensionRequest||=(new Promise(resolve=>{const s=document.createElement('script');s.src='/assets/scripts/command-extensions.js?v=workspace-53';s.onload=()=>resolve(window.DLCommandExtensions);s.onerror=()=>{extensionRequest=null;s.remove();resolve(null)};document.head.append(s)}))}";
+ const core=(source.slice(0,start)+bridge+'\n'+source.slice(end)).replace("if(signedIn()&&!indexed.length)void loadLessonIndex().then(()=>{if(dlg.open)render()})","void loadExtensions().then(async api=>{if(!api)return;if(dlg.open)render();if(api.signedIn()){await api.loadLessonIndex();if(dlg.open)render()}})");
+ if(core.includes('!indexed.length'))throw Error('Command bridge rewrite failed');
+ fs.writeFileSync(searchFile,core);
  for(const f of walk(output).filter(f=>f.endsWith('.html')&&!f.includes(path.sep+'downloads'+path.sep))){
   let html=fs.readFileSync(f,'utf8');
   if(html.includes('brand-runtime.js')&&!/<script\b[^>]*\bsrc=["'][^"']*(?:\/|^)icon-system\.js(?:\?[^"']*)?["']/i.test(html)){html=html.replace('</body>','<script src="/assets/scripts/icon-system.js" defer></script>\n</body>');pages++;}

@@ -36,3 +36,5 @@ assert(runtime.includes('if(unchanged)return false;'));
 assert(runtime.includes("if(!link){link=document.createElement('link')"));
 assert(adminJs.includes("dataset.dirty==='true')return;"));
 console.log('PASS appearance enums, CSS token compiler, light/dark/system palettes, contrast, layout, single published theme and silent refresh wiring');
+
+for(const [key,value,token,expected] of [['tableDensity','compact','--dl-table-padding','6px 8px'],['dialogRadius','rounded','--dl-dialog-radius','24px'],['focusRing','strong','--dl-focus-width','3px']]){assert(validateAppearance({[key]:value}));assert(!validateAppearance({[key]:'arbitrary'}));assert(html.includes('id="brand-setting-'+key+'"'));assert.equal(brand.resolve({...b,settings:{[key]:value}}).values[token],expected)}

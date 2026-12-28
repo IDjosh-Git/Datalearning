@@ -40,9 +40,9 @@ const courseIndex=()=>Array.isArray(window.DALP_ACADEMY)?window.DALP_ACADEMY.fla
 let indexed=[],indexRequest;
 function loadLessonIndex(){
  if(!signedIn())return Promise.resolve([]);
- if(!indexRequest)indexRequest=(async()=>{try{
-  const local=courseIndex();if(local.length)return indexed=local;
-  const r=await fetch('/assets/scripts/lesson-search-index.json',{credentials:'same-origin'});if(!r.ok)return [];
+ if(indexed.length===90)return Promise.resolve(indexed);if(!indexRequest)indexRequest=(async()=>{try{
+  const local=courseIndex();if(local.length===90)return indexed=local;
+  const r=await fetch('/assets/scripts/lesson-search-index.json',{credentials:'same-origin'});if(!r.ok)return indexed=local;
   const data=await r.json();return indexed=Array.isArray(data)?data.filter(x=>Array.isArray(x)&&/^(introduction|excel|sql|powerbi|tableau|powerquery|statistics|python|ai)$/.test(x[0])&&Number.isInteger(x[1])&&x[1]>0&&x[1]<=10&&x.slice(2,5).every(v=>typeof v==='string')):[];
  }catch{return []}finally{indexRequest=null}})();return indexRequest;
 }

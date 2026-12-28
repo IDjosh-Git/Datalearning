@@ -64,3 +64,5 @@ assert(fs.existsSync('dist/assets/styles/public-header-unified.css'),'Deferred S
 
 const lessonIndex=JSON.parse(fs.readFileSync('dist/assets/scripts/lesson-search-index.json','utf8'));
 assert.equal(lessonIndex.length,90);assert.equal(restrictedKind('/assets/scripts/lesson-search-index.json'),'appAsset');assert(lessonIndex.every(row=>row.length===5&&row[1]>=1&&row[1]<=10));
+
+assert.equal(restrictedKind('/assets/scripts/command-extensions.js'),'public');assert(fs.existsSync('dist/assets/scripts/command-extensions.js'));assert(!fs.readFileSync('dist/assets/scripts/command-extensions.js','utf8').includes('window.DALP_ACADEMY ='));

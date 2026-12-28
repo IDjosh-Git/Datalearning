@@ -189,7 +189,7 @@
       const box=document.createElement('details');box.id='ds-lesson-notebook';box.className='ds-workspace-panel';
       box.innerHTML='<summary>Personal notes & bookmark</summary><div class="ds-notebook-body"><label for="ds-lesson-note">Your notes for this week</label><textarea id="ds-lesson-note" rows="4" maxlength="5000" placeholder="Capture a concept, formula or question..." disabled></textarea><div class="ds-control-row"><button type="button" id="ds-note-bookmark" aria-pressed="false" disabled>Bookmark lesson</button><button type="button" id="ds-note-save" disabled>Save notes</button></div><p role="status" id="ds-note-status">Checking your account workspace…</p></div>';
       const tools=document.createElement('div');tools.className='ds-control-row ds-reading-tools';
-      const read=document.createElement('button');read.type='button';read.id='ds-reading-toggle';read.textContent='Focus reading';read.setAttribute('aria-pressed',String(document.body.dataset.focusReading==='true'));
+      const read=document.createElement('button');read.type='button';read.id='ds-reading-toggle';read.textContent=document.body.dataset.focusReading==='true'?'Exit focus reading':'Focus reading';read.setAttribute('aria-pressed',String(document.body.dataset.focusReading==='true'));
       read.addEventListener('click',()=>{const on=document.body.dataset.focusReading!=='true';document.body.dataset.focusReading=String(on);read.setAttribute('aria-pressed',String(on));read.textContent=on?'Exit focus reading':'Focus reading'});
       tools.append(read);mount.prepend(box);mount.prepend(tools);
       const field=box.querySelector('textarea'),bookmark=box.querySelector('#ds-note-bookmark'),save=box.querySelector('#ds-note-save'),status=box.querySelector('#ds-note-status');let key='',owner='',marked=false,busy=false,edited=false;
@@ -207,7 +207,7 @@
       async function persist(){
         if(busy||!key||window.DALP_CLOUD_WORKSPACE?.userId!==owner)return;
         busy=true;save.disabled=bookmark.disabled=true;const snapshot={note:field.value.slice(0,5000),bookmarked:marked,updatedAt:new Date().toISOString()};edited=true;
-        try{window.DALP_STORAGE.setItem(key,JSON.stringify(snapshot));const ok=await window.DALP_CLOUD_WORKSPACE.persist(key);if(box.isConnected)status.textContent=ok?'Saved to your account.':'Cloud save pending. Check account sync before leaving.'}
+        try{window.DALP_STORAGE.setItem(key,JSON.stringify(snapshot));const ok=await window.DALP_CLOUD_WORKSPACE.persist(key);if(box.isConnected)status.textContent=field.value!==snapshot.note?'New edits are unsaved — select Save notes.':ok?'Saved to your account.':'Cloud save pending. Check account sync before leaving.'}
         catch{if(box.isConnected)status.textContent='Unable to save. Keep this page open and retry.'}
         finally{busy=false;if(box.isConnected)save.disabled=bookmark.disabled=false}
       }
