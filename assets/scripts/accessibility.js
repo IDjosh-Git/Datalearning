@@ -4,8 +4,8 @@
  function init(){
    const main=document.querySelector('main');
    if(main){if(!main.id)main.id='main-content';
-   // Keyboard users need a skip link in authenticated and public workspaces.
-   if(!document.querySelector('.dalp-skip-link,.dlp-skip-link,a.skip,a.za-skip')){
+   // Preserve the existing private layout contract and improve public keyboard focus.
+   if(!document.body.matches('[data-private-workspace="true"]') && !document.querySelector('.dalp-skip-link, .dlp-skip-link, a.skip, a.za-skip')){
      const skip=document.createElement('a');skip.className='dlp-skip-link';skip.href='#'+main.id;skip.textContent='Skip to main content';skip.addEventListener('click',()=>{if(!main.hasAttribute('tabindex'))main.tabIndex=-1;main.focus({preventScroll:true})});document.body.prepend(skip);
    }}
    // Accessible live status for connectivity without disrupting the learner's focus.
