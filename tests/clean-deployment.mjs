@@ -66,3 +66,31 @@ const lessonIndex=JSON.parse(fs.readFileSync('dist/assets/scripts/lesson-search-
 assert.equal(lessonIndex.length,90);assert.equal(restrictedKind('/assets/scripts/lesson-search-index.json'),'appAsset');assert(lessonIndex.every(row=>row.length===5&&row[1]>=1&&row[1]<=10));
 
 assert.equal(restrictedKind('/assets/scripts/command-extensions.js'),'public');assert(fs.existsSync('dist/assets/scripts/command-extensions.js'));assert(!fs.readFileSync('dist/assets/scripts/command-extensions.js','utf8').includes('window.DALP_ACADEMY ='));
+
+const vm=await import('node:vm');
+const home=fs.readFileSync('dist/public-pages/landing.html','utf8');
+const speed=home.match(/<script>(\(function collectPublicVitals[\s\S]*?)<\/script>/)?.[1];
+assert(speed,'Public pages include the field performance collector');
+function speedFixture(location, navigator={}) {
+ const injected=[];
+ const window={};
+ vm.runInNewContext(speed,{location,navigator,window,document:{createElement:()=>({dataset:{}}),head:{append:script=>injected.push(script)}}});
+ return {injected,window};
+}
+const publicLocation={origin:'https://datalearning.vercel.app',pathname:'/',search:'',hash:''};
+const {injected,window:speedWindow}=speedFixture(publicLocation);
+assert.equal(injected.length,1);
+assert.equal(injected[0].src,'/_vercel/speed-insights/script.js');
+assert.equal(injected[0].dataset.sampleRate,'0.25');
+assert.equal(speedWindow.siq[0][1]({url:'https://datalearning.vercel.app/?unused=true'}).url,'https://datalearning.vercel.app/');
+assert.equal(speedFixture({...publicLocation,search:'?code=example'}).injected.length,0);
+assert.equal(speedFixture({...publicLocation,hash:'#example'}).injected.length,0);
+assert.equal(speedFixture(publicLocation,{globalPrivacyControl:true}).injected.length,0);
+assert.equal(speedFixture(publicLocation,{doNotTrack:'1'}).injected.length,0);
+assert.equal(speedFixture({...publicLocation,origin:'https://preview.example.com'}).injected.length,0);
+for(const file of ['account.html','auth.html','practice.html','admin.html','courses/excel.html']){
+ assert(!fs.readFileSync('dist/'+file,'utf8').includes('collectPublicVitals'),file+' must not collect public field performance');
+}
+for(const file of ['offline-practice.html','offline-python.html']){
+ assert.equal(restrictedKind('/downloads/'+file),'appAsset',file+' retains protected asset delivery');
+}

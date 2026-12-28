@@ -50,10 +50,9 @@ function pending(){const now=Date.now();return catalog().filter(x=>state.review[
 function activity(){state.sessions[today]=(state.sessions[today]||0)+1;save()}
 function review(key,grade){const old=state.review[key]||{interval:0,level:0};const interval=grade===0?1:grade===1?Math.max(2,Math.ceil((old.interval||1)*1.8)):Math.max(4,Math.ceil((old.interval||1)*2.5));state.review[key]={interval,level:grade===0?0:Math.min(5,(old.level||0)+1),next:Date.now()+interval*86400000,last:Date.now()};activity();render();}
 const launch=document.createElement('button');launch.type='button';launch.className='lc-launch lc-pulse-trigger';launch.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h3l2.5-6 4 12 2.8-7 1.7 1H21"/><path d="M7 3.5c1.8-1.3 3.8-1.1 5 1 1.4-2.2 4-2.3 5.6-.8"/></svg><span class="lc-launch-label">Study Pulse</span>';launch.title='Open Study Pulse — habits and quick revision';launch.setAttribute('aria-label','Open Study Pulse');launch.setAttribute('aria-expanded','false');const panel=document.createElement('aside');panel.className='lc-panel lc-pulse-panel';panel.hidden=true;panel.id='learningCoach';panel.setAttribute('aria-label','Study Pulse habits and quick review');panel.setAttribute('aria-labelledby','lc-panel-heading');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');launch.setAttribute('aria-controls',panel.id);const backdrop=document.createElement('div');backdrop.className='lc-backdrop';backdrop.hidden=true;document.body.append(launch,backdrop,panel);backdrop.addEventListener('click',()=>close());
-/* A consistent bottom-left launcher; no more inserting it into header navigation. */
-if(!launch.isConnected)document.body.appendChild(launch);
- // Tutor and Practice Arena placement is owned by the shared floating controller.
- if(document.body.dataset.responsivePage==='tutor'){const tools=document.getElementById('tutorToolsPanel');if(tools)tools.append(launch)}
+const launchPage=document.body.dataset.responsivePage;
+const launchSlot=launchPage==='tutor'?document.getElementById('tutorToolsPanel'):launchPage==='practice'?document.querySelector('.hub-actions'):null;
+(launchSlot||document.body).append(launch);
 function render(){
  const due=pending(),todayCount=state.sessions[today]||0,mastered=Object.values(state.review).filter(r=>r.level>=3).length;
  const progress=Math.min(100,Math.round(todayCount/Math.max(1,state.goal)*100));

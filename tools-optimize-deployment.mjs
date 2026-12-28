@@ -55,6 +55,11 @@ export function prepareSharedAssets(output){
    fs.writeFileSync(path.join(output,'assets/scripts',filename),content);
    for(const [i,tag] of tags.entries())html=html.replace(tag[0],i===0?'<script defer src="/assets/scripts/'+filename+'"></script>':'');
   }
+  // These entry points use both default local typefaces above the fold.
+  if (['public-pages/landing.html','public-pages/free-lesson.html','preview.html','reference.html','practice.html','tutor.html','learning-lab.html'].includes(path.relative(output,f))) {
+   const fonts=['dm-sans','plus-jakarta-sans'].map(font=>'<link rel="preload" href="/assets/fonts/'+font+'-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>');
+   html=html.replace('<head>','<head>'+fonts.join(''));
+  }
   // Keep authored loading priority for hero images. Mark only known below-fold assets.
   html=html.replace(/<img\b[^>]*>/gi,tag=>/\bclass=["'][^"']*(?:dl-course-logo|dl-compact-course-logo|dl-course-card-image)[^"']*["']/i.test(tag)&&!/\bloading=|\bfetchpriority=/i.test(tag)?tag.replace(/<img\b/i,'<img loading="lazy" decoding="async"'):tag);
   fs.writeFileSync(f,html);

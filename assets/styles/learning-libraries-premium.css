@@ -272,3 +272,12 @@ body[data-library-page="reference"] .dl-lib-hero-preview .dl-lib-preview-stat sm
  body[data-library-page="reference"] .dl-lib-hero-preview .dl-lib-preview-tools { gap:5px; }
  body[data-library-page="reference"] .dl-lib-hero-preview .dl-lib-preview-tools span { padding:5px 7px; font-size:10px; }
 }
+
+@layer dl-critical-contrast {
+  html[data-brand-ready] body .dl-library .dl-lib-quick-search>span {color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
+  html[data-brand-mode=dark] body .dl-library :is(
+    .dl-lib-workspace-head .dl-lib-section-label, #savedFilter, #clearSearch,
+    .dl-lib-quick-search :is(span,button), .dl-lib-card-tags .dl-lib-tag,
+    .dl-lib-card-actions .dl-lib-open, #referencePageInfo, #referenceNext
+  ) {color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
+}

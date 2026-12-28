@@ -75,7 +75,8 @@
           </div>
         </div>
       </section>`;
-    document.body.append(root);
+    const toolbar=document.body.dataset.responsivePage==='practice'?document.querySelector('.hub-actions'):null;
+    (toolbar||document.body).append(root);
     const launcher = root.querySelector('.dl-float-launcher'), panel = root.querySelector('.dl-float-panel'), close = root.querySelector('.dl-float-close');
     const log = root.querySelector('#dl-float-messages'), status = root.querySelector('#dl-float-status');
     const textarea = root.querySelector('#dl-float-question'), form = root.querySelector('#dl-float-form');

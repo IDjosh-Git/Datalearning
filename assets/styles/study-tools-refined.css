@@ -318,7 +318,7 @@ body.ps-page[data-study-tool-page="studio"] #ps-rail .ps-skill-copy small{
 @media(prefers-reduced-motion:reduce){body.ps-page[data-study-tool-page="studio"] #ps-course-nav .ps-course-pill{transition:none!important;transform:none!important;}}
 
 /* Learning Lab: a manageable ten-result page with polished, accessible paging. */
-body[data-study-tool-page="lab"] #labCards[aria-busy="true"]{min-block-size:16rem}
+body[data-study-tool-page="lab"] #labCards[aria-busy="true"]{min-block-size:clamp(16rem,46vh,34rem)}
 body[data-study-tool-page="lab"] .lab-pagination[hidden]{display:none!important;}
 body[data-study-tool-page="lab"] .lab-pagination{
   display:grid!important;

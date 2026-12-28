@@ -30,7 +30,7 @@
   const pageText=bestReadable(canvas,dark?'#FFFFFF':b.secondary),surfaceText=bestReadable(surface,pageText),muted=readableMuted(canvas,pageText),surfaceMuted=readableMuted(surface,surfaceText);
   const line=blendHex(pageText,canvas,dark?.27:.16),navActive=dark?blendHex('#FFFFFF',b.secondary,.22):blendHex('#FFFFFF',b.secondary,.94),navText=bestReadable(b.secondary,'#FFFFFF'),navActiveText=bestReadable(navActive,navText);
   const actionCandidate=dark?blendHex(b.primary,'#FFFFFF',.82):b.primary;const action=contrast(actionCandidate,'#FFFFFF')>=4.5?actionCandidate:b.primary,actionText='#FFFFFF';
-  const linkCandidates=[b.accent,dark?blendHex('#FFFFFF',b.accent,.70):b.primary,pageText];const link=linkCandidates.find(c=>contrast(c,canvas)>=4.5)||pageText;
+  const linkCandidates=[b.accent,dark?blendHex('#FFFFFF',b.accent,.70):b.primary,pageText];const link=linkCandidates.find(c=>contrast(c,canvas)>=4.5&&contrast(c,surface)>=4.5)||pageText;
   const danger=dark?blendHex('#FFFFFF','#B42318',.66):'#B42318';
   const success=dark?blendHex('#FFFFFF',b.primary,.72):b.primary;
   const iconSurface=blendHex(b.primary,surface,({subtle:.08,medium:.16,strong:.26})[s.iconIntensity]);

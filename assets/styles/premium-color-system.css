@@ -19,7 +19,6 @@ html body{background-color:var(--dl-brand-background)}
 html body :is(.site-header,.top-nav,.app-header,.private-header,.admin-topbar,.ac-topbar,.ac-sidebar,.dlu-header){background:var(--dl-brand-secondary)!important}
 html body :is(.admin-header,.admin-hero,.admin-page-header,.private-page-header,.private-hero,.page-hero,.dashboard-hero,.course-hero,.academy-hero,.dlx-private-hero,.admin-banner,.profile-hero,.tutor-hero,.progress-hero){background:linear-gradient(118deg,var(--dl-brand-secondary),var(--dl-brand-primary))!important}
 html body :is(.btn-primary,.button-primary,.primary-btn,.auth-submit,.btn--primary,button[type="submit"]:not(.icon-button):not(.search-trigger)):not(.danger):not([data-variant="danger"]){background:var(--dl-brand-primary)!important;border-color:var(--dl-brand-primary)!important;color:white!important}
-html body :is(.dlu-nav-link:hover,.dlu-dropdown-link:hover,.ac-side-link:is(:hover,.ac-selected,[aria-current="page"])){border-color:var(--dl-brand-accent)!important}
 html body :is(a,button,input,select,textarea):focus-visible{outline-color:var(--dl-brand-accent)!important}
 html body :is(.dlp-brand,.dlu-brand,.ac-brand){color:var(--dl-brand-secondary)}
 /* Do not overwrite errors, destructive actions, or critical alerts. */
@@ -159,17 +158,15 @@ html body :is(.text-danger,.error-text,.field-error){color:var(--dl-danger,#B423
 html body :is(header.dlu-header,header.za-header,header.dlx-header,.dlp-header,.ac-topbar,.admin-topbar,.private-header){background:var(--academy-nav-bg)!important;background-color:var(--academy-nav-bg)!important;color:var(--academy-nav-fg)!important;border-bottom:1px solid #FFFFFF33!important;backdrop-filter:none!important}
 html body :is(.dlu-header,.za-header,.dlx-header,.dlp-header,.ac-topbar) :is(.dlu-brand,.dlu-brand-name,.dlu-brand-caption,.za-brand,.dlx-brand,.dlu-primary-links>a,.dlx-nav-main,.dlx-nav-toggle,.ac-topbar-title,.ac-crumb,.ac-trail,.ac-secure){color:var(--academy-nav-fg)!important}
 html body :is(.dlu-header,.za-header,.dlx-header,.dlp-header,.ac-topbar) :is(.dlu-primary-links>a,.dlx-nav-toggle,.za-nav>a,.dlx-topnav>a,.ac-topbar-link):is(:hover,[aria-current=page],[aria-current=true],[aria-selected=true],.active,.is-active){background:var(--academy-nav-selected)!important;color:#FFFFFF!important;border-color:#FFFFFF55!important}
-html body .dlu-header .dlx-nav-item:has(>a[aria-current=page])>.dlx-nav-toggle{background:var(--academy-nav-selected)!important;color:#FFFFFF!important}
 html body :is(.dlu-header,.za-header,.dlx-header,.ac-topbar) :is(.premium-search-trigger,.dlu-menu-open-button,.ac-mobile-menu){color:#FFFFFF!important;background:#FFFFFF1D!important;border-color:#FFFFFF55!important}
 html body :is(.dlu-header,.za-header,.dlx-header,.ac-topbar) :is(.premium-search-trigger,.dlu-menu-open-button,.ac-mobile-menu) svg{stroke:#FFFFFF!important;color:#FFFFFF!important}
 /* Light controls inside dark header must always have dark text. */
 html body :is(.dlu-header,.za-header,.dlx-header,.ac-topbar) :is(input,select,.premium-search-input){background:#FFFFFF!important;color:#172B3A!important;border-color:#D8E1E8!important}
 html body :is(.dlu-header,.za-header,.dlx-header,.ac-topbar) :is(input,select)::placeholder{color:#526475!important;opacity:1}
-html body .dlu-header :is(.dlu-account,.dlu-account span),html body .ac-topbar .ac-topbar-profile{color:#172B3A!important}
+html body .ac-topbar .ac-topbar-profile{color:#172B3A!important}
 /* Dropdowns and expanded menus are light panels with dark foreground. */
-html body .dlu-header :is(.dlx-nav-submenu,.dlu-dropdown),html body :is(.za-header,.dlx-header) :is(.za-dropdown,.dlx-dropdown){background:#FFFFFF!important;color:#172B3A!important;border:1px solid #D8E1E8!important}
-html body .dlu-header :is(.dlx-nav-submenu,.dlu-dropdown) :is(a,button,span),html body :is(.za-header,.dlx-header) :is(.za-dropdown,.dlx-dropdown) :is(a,button,span){color:#172B3A!important}
-html body .dlu-header :is(.dlx-nav-submenu,.dlu-dropdown) a:is(:hover,[aria-current=page]){background:#F6F0E8!important;color:#123B4A!important}
+html body :is(.za-header,.dlx-header) :is(.za-dropdown,.dlx-dropdown){background:#FFFFFF!important;color:#172B3A!important;border:1px solid #D8E1E8!important}
+html body :is(.za-header,.dlx-header) :is(.za-dropdown,.dlx-dropdown) :is(a,button,span){color:#172B3A!important}
 /* Public footer: defeat legacy light footer plus light text combination. */
 html body footer.dalp-public-footer.dlx-v5-footer,html body footer.dalp-public-footer,html body .dlp-footer.dalp-public-footer{background:var(--academy-footer-bg)!important;background-color:var(--academy-footer-bg)!important;color:var(--academy-footer-fg)!important;border-top:1px solid #FFFFFF33!important}
 html body footer.dalp-public-footer :is(.dlx-v5-footer-container,.dlx-v5-footer-body,.dlx-v5-footer-identity,.dlx-v5-footer-col,.dlx-v5-footer-base,.dlx-v5-footer-brand){background:transparent!important;color:var(--academy-footer-fg)!important}

@@ -2,6 +2,7 @@
 import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import axe from 'axe-core';
+import {verifyOfflinePractice} from './offline-practice-browser.mjs';
 import {pathToFileURL} from 'node:url';
 import {iconPng,publishedManifest} from '../lib/brand-assets.js';
 const dist=path.resolve('dist'),output=path.resolve(process.env.DL_AUDIT_OUTPUT||'visual-artifacts');fs.mkdirSync(output,{recursive:true});
@@ -24,6 +25,7 @@ const server=http.createServer(async (req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try{
+ await verifyOfflinePractice(browser,dist);
  // Hold the existing private auth gate while branding is delayed. Observe the
  // initial loader instead of removing it as the general visual fixture does.
  const loaderContext=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});

@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import { addPublicSpeedInsights } from './tools-public-speed-insights.mjs';
+import { packOfflinePractice } from './tools-pack-offline-practice.mjs';
 import { preparePwa } from './tools-prepare-pwa.mjs';
 import path from 'node:path';
 import { bundlePageStyles } from './tools-bundle-page-styles.mjs';
@@ -25,4 +27,6 @@ bundlePageStyles(output);
 cleanDeploymentStyles(output);
 optimizeDeployment(output);
 await preparePwa(output);
+packOfflinePractice(output);
+addPublicSpeedInsights(output);
 console.log('Built clean static deployment: duplicate catalogue and progress pages, source, tests, database scripts and release reports excluded.');

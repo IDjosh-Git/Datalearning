@@ -2198,3 +2198,22 @@ html[data-brand-ready] body .ds-editor-settings{margin:8px}.ds-editor-settings l
 html[data-brand-ready] body #practiceDetail .ide-shell[data-custom-editor-font=true] :is(#practiceAnswer,#arenaHighlight,#arenaLines,#pythonCode,#ideFormulaBar){font-size:var(--ds-editor-font,14px)!important}
 @media(min-width:1200px){html[data-brand-ready] body #practiceDetail .ide-shell[data-custom-editor-layout=true]>.ide-content{grid-template-columns:minmax(0,var(--ds-editor-split)) minmax(0,1fr)!important}}
 @media(max-width:1199px){.ds-editor-split{display:none!important}}
+
+/* Pair the result and action surfaces with the dark appearance tokens. */
+@layer dl-critical-contrast {
+  html[data-brand-mode=dark] body[data-responsive-page=practice] :is(
+    .arena-course-bridge, #practiceHint, #practiceSolution, #practiceNext,
+    #ideModeStatus, button[data-arena-view], .arena-editor-toggle,
+    #ideReset, button[data-ide-tab], #arenaResults>.arena-idle
+  ) {
+    background:var(--dl-card-bg)!important;color:var(--dl-card-text)!important;
+    -webkit-text-fill-color:var(--dl-card-text)!important;
+  }
+  html[data-brand-mode=dark] body[data-responsive-page=practice] :is(
+    .arena-course-bridge>p, .ide-section-heading>strong, .ide-section-heading>span
+  ) {color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
+  html[data-brand-mode=dark] body[data-responsive-page=practice] button[data-ide-tab][aria-selected=true] {
+    background:var(--dl-action-bg)!important;color:var(--dl-action-text)!important;
+    -webkit-text-fill-color:var(--dl-action-text)!important;
+  }
+}

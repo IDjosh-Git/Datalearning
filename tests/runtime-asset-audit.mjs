@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { offlinePracticeFiles } from '../tools-pack-offline-practice.mjs';
 import { fileURLToPath } from 'node:url';
 
 // Keep the deployment package free from orphan styles/scripts and broken on-site resources.
@@ -38,6 +39,7 @@ for (const file of pages) {
       ? path.resolve(root, '.' + pathname)
       : path.resolve(path.dirname(file), pathname);
     assert(filePath.startsWith(root + path.sep), `Resource outside project root: ${raw}`);
+    if (pathname.startsWith('/downloads/') && offlinePracticeFiles.includes(path.basename(pathname))) continue;
     assert(fs.existsSync(filePath), `Missing ${attr}=${raw} in ${path.relative(root, file)}`);
     checked++;
     if (filePath.startsWith(cssDir + path.sep)) referencedStyles.add(path.basename(filePath));

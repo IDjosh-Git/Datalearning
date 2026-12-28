@@ -285,3 +285,20 @@ html:root body.za-lesson .za-week-counter {
   .za-course-meta { justify-content: flex-start; flex: 1 1 100%; margin-inline-start: 0; }
   .dlc-enrol { flex: 1 1 auto; flex-wrap: wrap; }
 }
+
+/* Keep text readable on the dark lesson surfaces owned by the Academy reader. */
+@layer dl-critical-contrast {
+  html[data-brand-mode=dark] body[data-course] :is(
+    #zaAsideOpen, .za-breadcrumb>a, .za-breadcrumb>span, #zaWeekCounter, #dlcCurrentWeek,
+    #dlcOverviewLabel, #dlcNextWeek>span, .za-section-toc-title, button[data-jump],
+    .za-block-kicker, .za-tip, .za-tip b, .za-week-interface-head span,
+    .za-visual-actions a, .dl-kit-tip, .dl-kit-links a, .za-learning-depth-kicker,
+    .za-learning-concept>span, .za-teacher-journey>article>span,
+    .za-learning-example-disclosure>summary, .za-learning-depth-case>strong,
+    .za-learning-interpretation strong, .dl-deep-number, .za-example,
+    .za-exercise-help, .za-exercise-help>strong, .za-exercise-solution>summary,
+    .za-recap-card>strong, .za-recap-warning>strong, :is(.dl-lesson-next,#zaLessonActions) .za-btn-line,
+    .za-practice-support>a, #zaSaveStatus, .za-course-note :is(strong,a),
+    .za-formula-header>span:nth-child(2)
+  ) {color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
+}

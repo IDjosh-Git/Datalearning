@@ -46,6 +46,14 @@ html[data-brand-ready] body .ds-insight-grid>article a{color:var(--dl-link)!impo
    precedence over old unlayered !important declarations. Keep scope narrow.
    Only transform and elevation may animate; published colour pairs are atomic. */
 @layer dl-critical-contrast {
+ html[data-brand-mode="light"] body.home :is(.premium-hero,.section-heading) .eyebrow{
+  color:var(--dl-text)!important;-webkit-text-fill-color:var(--dl-text)!important
+ }
+ html[data-brand-mode="dark"] body.home :is(.proof-strip :is(b,span),#how-it-works article>span),
+ html[data-brand-mode="dark"] body[data-study-tool-page="lab"] :is(.lab-page-number:not([aria-current]),#labNext,.dlst-next-actions>a:last-child),
+ html[data-brand-mode="dark"] body .profile-accordion>summary{
+  color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important
+ }
  html[data-brand-mode="dark"] body.public-guide :is(main>p>a,main>section>p>a,main aside>a):not(.cta){color:var(--dl-text)!important;-webkit-text-fill-color:var(--dl-text)!important}
  html[data-brand-mode="dark"] body.dl-public-feature :is(nav[aria-label="On this page"] a,.dlp-secondary),html[data-brand-mode="dark"] body :is(.dalp-account-page .mld-status strong,.dalp-account-page #accountSyncNow,.dalp-account-page .progress-card>a,#learningInsightsCards a,#career-roadmap a){
   color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important;
@@ -94,8 +102,7 @@ html[data-brand-ready] body #masterLearningPath{margin-top:var(--ds-space-lg)!im
 
 /* Stable initial geometry, before navigation and lesson scripts populate their slots.
    The authentication guard remains authoritative. No hiding or delaying content. */
-html:not(.dalp-auth-checking) body [data-academy-navigation]:empty{min-block-size:64px}
-@media(min-width:1181px){html:not(.dalp-auth-checking) body [data-academy-navigation]:empty{min-block-size:68px}}
+html:not(.dalp-auth-checking) body [data-academy-navigation]:empty{min-block-size:var(--dl-public-header-height,64px)}
 html body[data-course] #zaLessonBody:empty{min-block-size:60vh}
 html body[data-course] #zaLessonTitle{min-block-size:2lh;overflow-wrap:anywhere}
 html body[data-course] #zaLessonOutcome{min-block-size:2lh;overflow-wrap:anywhere}

@@ -2599,3 +2599,17 @@ html[data-theme] body .pl-hero :is(.pl-art-panel,.pl-art-panel span) {
 
 /* Maintained page layout extracted from preview.html (formerly inline). */
 .sample-shell{max-width:850px;margin:0 auto;padding:24px 20px 88px}.sample-hero{padding:32px 0 25px;border-bottom:1px solid var(--border-subtle)}.sample-hero h1{font-size:clamp(2rem,5vw,3.25rem);margin:8px 0 12px}.sample-hero p{max-width:65ch;color:var(--text-muted)}.sample-pill{font-size:.75rem;font-weight:850;letter-spacing:.08em;color:var(--primary)}.sample-lesson{padding:22px 0}.sample-lesson p,.sample-lesson li{line-height:1.8}.sample-lesson h2{font-size:clamp(1.55rem,3vw,2.2rem)}.sample-lesson h3{margin-top:24px}.sample-lesson .lesson-heading{display:flex;gap:16px;align-items:start}.sample-lesson .lesson-number{font-weight:850;font-size:1.35rem;color:var(--primary)}.sample-lesson .lesson-heading p{color:var(--text-muted);font-size:.76rem;font-weight:750;letter-spacing:.07em}.sample-lesson .idea-card,.sample-lesson .try-card{background:var(--surface-alt);padding:18px 20px;border-radius:16px;border:1px solid var(--border-subtle);margin-block:21px}.sample-lesson .three-points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.sample-lesson .three-points>div{border:1px solid var(--border-subtle);background:var(--surface);border-radius:13px;padding:16px}.sample-lesson .three-points b,.sample-lesson .three-points span{display:block}.sample-lesson .three-points span{font-size:.84rem;color:var(--text-muted)}.sample-action{padding:24px;background:var(--surface-alt);border:1px solid var(--border-subtle);border-radius:18px;display:grid;gap:13px}.sample-links{display:flex;flex-wrap:wrap;gap:10px}.sample-links a{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:11px;font-weight:750;text-decoration:none}.sample-links a:first-child{background:var(--primary);color:var(--on-primary)}.sample-links a:last-child{color:var(--text-main);border:1px solid var(--border-subtle)}@media(max-width:650px){.sample-lesson .three-points{grid-template-columns:1fr}.sample-links{flex-direction:column}}
+
+@layer dl-critical-contrast {
+  html[data-brand-mode=dark] body[data-responsive-page=preview] :is(.idea-card,.try-card,.sample-action) {
+    background:var(--dl-card-bg)!important;color:var(--dl-card-text)!important;
+  }
+  html[data-brand-mode=dark] body[data-responsive-page=preview] :is(.idea-card,.try-card,.sample-action) :is(p,strong,b),
+  html[data-brand-mode=dark] body[data-responsive-page=preview] :is(.sample-links a:last-child,.dl-choice-grid a>b) {
+    color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important;
+  }
+  html[data-brand-ready] body[data-responsive-page=preview] .sample-links a:first-child {
+    background:var(--dl-action-bg)!important;color:var(--dl-action-text)!important;
+    -webkit-text-fill-color:var(--dl-action-text)!important;
+  }
+}
