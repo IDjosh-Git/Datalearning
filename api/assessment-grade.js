@@ -1,3 +1,4 @@
+import {recordAIUsage} from '../lib/ai-usage.js';
 /* Server-only capstone assessment. Never trust a browser-supplied score. */
 import {createClient} from '@supabase/supabase-js';
 import {wordFormats,extraImageFormats,extractWordText,convertEvidenceImage} from '../lib/capstone-file-formats.js';
@@ -89,7 +90,7 @@ export async function grade(row,ev,{syntheticDryRun=false}={}){
  for(const [index,provider] of attempts.entries()){
   if(!provider.key)continue;
   try{
-   const [url,body]=provider.request(provider.model,repair);
+   const usageStarted=Date.now();const [url,body]=provider.request(provider.model,repair);
    const response=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+provider.key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
    if(!response.ok){
     const payload=await response.json().catch(()=>null);
@@ -100,7 +101,7 @@ export async function grade(row,ev,{syntheticDryRun=false}={}){
     if(!syntheticDryRun && index===0)await new Promise(resolve=>setTimeout(resolve,700));
     continue;
    }
-   const result=JSON.parse(provider.read(await response.json()));
+   const responseData=await response.json();recordAIUsage('capstone-grade',provider.name,responseData?.usage,Date.now()-usageStarted);const result=JSON.parse(provider.read(responseData));
    if(syntheticDryRun&&result&&typeof result==='object'){
     for(const key of Object.keys(RULES))if(typeof result.scores?.[key]==='string'&&/^\d{1,2}$/.test(result.scores[key]))result.scores[key]=Number(result.scores[key]);
     if(['true','false'].includes(result.requires_manual_review))result.requires_manual_review=result.requires_manual_review==='true';

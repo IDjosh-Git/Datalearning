@@ -1,3 +1,4 @@
+import {recordAIUsage} from '../lib/ai-usage.js';
 /* Data Learning Path tutor. Only this serverless function sees AI credentials. */
 import { instructionFor, allowedTopics, resourcesFor } from '../lib/tutor-context.js';
 import {appContextFor, appResourceFor} from '../lib/tutor-app-knowledge.js';
@@ -44,6 +45,7 @@ function allow(userId){
  return true;
 }
 async function requestModel(config,question,history,topic){
+ const usageStarted=Date.now();
  const headers={'Content-Type':'application/json','Authorization':`Bearer ${config.key}`};
  const instructions=instructionFor(topic)+appContextFor(question,topic);
  const input=[...history,{role:'user',content:question}];
@@ -58,13 +60,14 @@ async function requestModel(config,question,history,topic){
   if([401,403,404].includes(response.status)){const err=new Error('PROVIDER_SETUP');err.kind='setup';throw err}
   const err=new Error('PROVIDER_UNAVAILABLE');err.kind='provider';throw err;
  }
- const data=await response.json().catch(()=>null);
+ const data=await response.json().catch(()=>null);recordAIUsage('tutor',config.name,data?.usage,Date.now()-usageStarted);
  const answer=groq?data?.choices?.[0]?.message?.content:(data?.output||[]).flatMap(o=>o.content||[]).filter(c=>c.type==='output_text').map(c=>c.text).join('\n');
  if(typeof answer!=='string'||!answer.trim()){const err=new Error('EMPTY_ANSWER');err.kind='empty';throw err}
  return answer.trim().slice(0,10000);
 }
 
 async function streamModel(config,question,history,topic,res){
+ const usageStarted=Date.now();let usage=null,completed=false;
  const groq=config.name==='groq';
  const instructions=instructionFor(topic)+appContextFor(question,topic);
  const input=[...history,{role:'user',content:question}];
@@ -85,6 +88,7 @@ async function streamModel(config,question,history,topic,res){
     const lines=frame.split(/\r?\n/).filter(x=>x.startsWith('data:')).map(x=>x.slice(5).trim());
     if(!lines.length||lines[0]==='[DONE]')continue;
     let event;try{event=JSON.parse(lines.join('\n'))}catch{continue}
+    if(event?.response?.usage)usage=event.response.usage;else if(event?.usage)usage=event.usage;else if(event?.x_groq?.usage)usage=event.x_groq.usage;
     let delta='';
     if(groq)delta=event?.choices?.[0]?.delta?.content||'';
     else if(event?.type==='response.output_text.delta')delta=event.delta||'';
@@ -92,9 +96,9 @@ async function streamModel(config,question,history,topic,res){
    }
   }
   if(!answer.trim())emit('error',{error:'The provider returned no readable answer.'});
-  else emit('done',{provider:config.name});
+  else{completed=true;emit('done',{provider:config.name})}
  }catch{emit('error',{error:'The response stream was interrupted.'})}
- finally{await reader.cancel().catch(()=>{});res.end()}
+ finally{recordAIUsage('tutor-stream',config.name,usage,Date.now()-usageStarted,completed);await reader.cancel().catch(()=>{});res.end()}
 }
 
 export default async function handler(req,res){

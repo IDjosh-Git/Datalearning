@@ -8,25 +8,13 @@ html[data-brand-ready] body .ds-workspace-panel a{color:var(--dl-link)!important
 html[data-brand-ready] body :is(.ds-control-row button,.ds-workspace-panel textarea){color:var(--dl-card-text)!important;background:var(--dl-card-bg)!important;border:1px solid var(--dl-card-border)!important;border-radius:var(--dl-radius-control)!important;font:inherit;padding:8px;min-height:44px;box-sizing:border-box}
 html[data-brand-ready] body .ds-control-row button[aria-pressed=true]{background:var(--dl-action-bg)!important;color:var(--dl-action-text)!important;-webkit-text-fill-color:currentColor!important}
 html[data-brand-ready] body .ds-workspace-panel :is(button,input,textarea,a,summary):focus-visible{outline:2px solid var(--dl-focus-ring);outline-offset:2px}
-.ds-notebook-body{display:grid;gap:8px}.ds-notebook-body textarea{width:100%;resize:vertical}
 .ds-table-scroll{overflow:auto;max-width:100%;border:1px solid var(--dl-card-border);border-radius:var(--dl-radius-control)}
 .ds-evidence-table{border-collapse:collapse;width:100%;min-width:380px;font-variant-numeric:tabular-nums}
 .ds-evidence-table :is(th,td){text-align:left;padding:10px;border-bottom:1px solid var(--dl-card-border)}
 .ds-review-list{padding-inline-start:20px}.ds-review-list li{padding-block:6px;overflow-wrap:anywhere}.ds-review-list li span{display:block;font-size:.85em}
-html[data-brand-ready] body .ds-editor-settings{margin:8px}.ds-editor-settings label{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.ds-editor-settings input{max-width:120px;accent-color:var(--dl-action-bg)}
-html[data-brand-ready] body #practiceDetail .ide-shell[data-custom-editor-font=true] :is(#practiceAnswer,#arenaHighlight,#arenaLines,#pythonCode,#ideFormulaBar){font-size:var(--ds-editor-font,14px)!important}
-@media(min-width:1200px){html[data-brand-ready] body #practiceDetail .ide-shell[data-custom-editor-layout=true]>.ide-content{grid-template-columns:minmax(0,var(--ds-editor-split)) minmax(0,1fr)!important}}
-@media(max-width:1199px){.ds-editor-split{display:none!important}}
-html[data-brand-ready] body[data-focus-reading=true] :is(.za-course-aside,.za-aside,.dlc-course-overview,.lc-pulse-trigger,#dl-float-coach:not(.is-open)){display:none!important}
-html[data-brand-ready] body[data-focus-reading=true] #zaLessonBody{max-width:min(100%,900px);margin-inline:auto}
 html[data-low-bandwidth=true] body :is(.hero-orbit,.hero-glow,.hero-particle,.dlx-hero-decoration){animation:none!important;transition:none!important}
 
-html[data-brand-ready] body[data-focus-reading=true] .za-course-frame{grid-template-columns:minmax(0,1fr)!important}
 
 html[data-brand-ready] body :is(.ds-evidence-table,.mld-table,.ac-table,.admin-table,.dl-lib-table) :is(th,td){padding:var(--dl-table-padding)!important}
 html[data-brand-ready] body :is(dialog.premium-search-dialog,dialog.academy-menu,dialog.lc-panel,.dl-video-panel){border-radius:var(--dl-dialog-radius)!important}
 html[data-brand-ready] body :is(.ds-workspace-panel,.ds-control-row,.academy-header,.premium-search-dialog) :is(a,button,summary,input,textarea):focus-visible{outline-width:var(--dl-focus-width)!important}
-html[data-brand-ready] body #brandSettings #brandPreview .brand-preview-example{border-radius:var(--brand-preview-dialog-radius)!important}
-html[data-brand-ready] body #brandSettings #brandPreview .brand-chip{outline:var(--brand-preview-focus-width) solid var(--brand-preview-accent);outline-offset:2px}
-html[data-brand-ready] body #brandSettings .ds-preview-table{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:.72em;margin-top:12px;border:1px solid var(--dl-card-border);border-radius:6px;overflow:hidden}
-html[data-brand-ready] body #brandSettings .ds-preview-table span{padding:var(--brand-preview-table-padding);color:var(--brand-preview-text);border-bottom:1px solid var(--dl-card-border)}

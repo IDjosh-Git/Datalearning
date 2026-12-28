@@ -1,1 +1,6 @@
 .za-lesson-practice-bridge,.arena-lesson-return{border:1px solid var(--border,#d9bfa4);border-radius:14px;padding:18px;margin:18px 0;background:var(--surface,#f7f3ea);color:var(--text,#0b0909)}.za-lesson-practice-bridge p{margin:8px 0 14px}.arena-lesson-return{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.arena-lesson-return a{font-weight:700;text-decoration:underline}.arena-lesson-return small{width:100%}.arena-learning-brief[open] .arena-brief-body{display:block}
+/* Route-scoped lesson reading and notebook controls. */
+.ds-notebook-body{display:grid;gap:8px}.ds-notebook-body textarea{width:100%;resize:vertical}
+html[data-brand-ready] body[data-focus-reading=true] :is(.za-course-aside,.za-aside,.dlc-course-overview,.lc-pulse-trigger,#dl-float-coach:not(.is-open)){display:none!important}
+html[data-brand-ready] body[data-focus-reading=true] #zaLessonBody{max-width:min(100%,900px);margin-inline:auto}
+html[data-brand-ready] body[data-focus-reading=true] .za-course-frame{grid-template-columns:minmax(0,1fr)!important}

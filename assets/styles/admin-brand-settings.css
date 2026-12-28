@@ -198,3 +198,9 @@ html[data-brand-ready] body #brandSettings .studio-card :is(label,select,input,o
  html[data-brand-ready] body #brandSettings .studio-publish-bar{gap:6px!important;padding:8px!important}
  html[data-brand-ready] body #brandSettings #brandPublish{font-size:.72rem!important;padding-inline:8px!important}
 }
+
+/* Local appearance preview controls. */
+html[data-brand-ready] body #brandSettings #brandPreview .brand-preview-example{border-radius:var(--brand-preview-dialog-radius)!important}
+html[data-brand-ready] body #brandSettings #brandPreview .brand-chip{outline:var(--brand-preview-focus-width) solid var(--brand-preview-accent);outline-offset:2px}
+html[data-brand-ready] body #brandSettings .ds-preview-table{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:.72em;margin-top:12px;border:1px solid var(--dl-card-border);border-radius:6px;overflow:hidden}
+html[data-brand-ready] body #brandSettings .ds-preview-table span{padding:var(--brand-preview-table-padding);color:var(--brand-preview-text);border-bottom:1px solid var(--dl-card-border)}

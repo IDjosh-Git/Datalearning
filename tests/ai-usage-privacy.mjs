@@ -1,0 +1,3 @@
+import assert from 'node:assert/strict';import {recordAIUsage} from '../lib/ai-usage.js';
+const logged=[];const old=console.info;try{console.info=x=>logged.push(JSON.parse(x));const event=recordAIUsage('tutor','openai',{input_tokens:10,output_tokens:5,total_tokens:15,question:'do not collect'},123);assert.equal(event.totalTokens,15);assert(!JSON.stringify(logged).includes('do not collect'));assert.equal(recordAIUsage('tutor-stream','groq',null,200,false).totalTokens,null);assert.equal(logged[1].ok,false)}finally{console.info=old}
+console.log('PASS AI usage metadata without prompts, responses or identity');

@@ -191,7 +191,14 @@
       const tools=document.createElement('div');tools.className='ds-control-row ds-reading-tools';
       const read=document.createElement('button');read.type='button';read.id='ds-reading-toggle';read.textContent=document.body.dataset.focusReading==='true'?'Exit focus reading':'Focus reading';read.setAttribute('aria-pressed',String(document.body.dataset.focusReading==='true'));
       read.addEventListener('click',()=>{const on=document.body.dataset.focusReading!=='true';document.body.dataset.focusReading=String(on);read.setAttribute('aria-pressed',String(on));read.textContent=on?'Exit focus reading':'Focus reading'});
-      tools.append(read);mount.prepend(box);mount.prepend(tools);
+      const download=document.createElement('button');download.type='button';download.textContent='Download study sheet';download.title='Save a text-only copy of the authored lesson summary and exercise. No personal notes or account details are included.';
+      download.addEventListener('click',async()=>{
+        const learner=await user();if(!learner?.id||learner.id!==window.DALP_AUTH_USER?.id){window.DALP_NOTIFICATION_POLICY?.notify('Sign in to download this study sheet.','warning');return}
+        const lesson=path.weeks[week-1];if(!lesson)return;
+        const copy=[path.title+' · Week '+week,lesson.title,'Learning goal',lesson.outcome,'Worked example',lesson.example,'Practice exercise',lesson.exercise,'Common pitfall',lesson.pitfall,'For your personal study. Return to DataLearning for the full interactive lesson and verified assessment.'].map(s=>String(s??'')).join('\n\n');
+        const url=URL.createObjectURL(new Blob([copy],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='DataLearning-'+slug+'-week-'+week+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      });
+      tools.append(read,download);mount.prepend(box);mount.prepend(tools);
       const field=box.querySelector('textarea'),bookmark=box.querySelector('#ds-note-bookmark'),save=box.querySelector('#ds-note-save'),status=box.querySelector('#ds-note-status');let key='',owner='',marked=false,busy=false,edited=false;
       const reflect=()=>{bookmark.setAttribute('aria-pressed',String(marked));bookmark.textContent=marked?'Bookmarked':'Bookmark lesson'};
       async function load(){
