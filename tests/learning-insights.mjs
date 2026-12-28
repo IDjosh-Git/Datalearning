@@ -11,3 +11,8 @@ console.log('PASS evidence-based learner insights, invalid data rejection, unava
 const evidence=window.DataLearningInsights.evidence({...base,quizzes:[{course_slug:'excel',week_no:1,percentage:60,submitted_at:'2026-12-25T00:00:00Z'},{course_slug:'excel',week_no:1,percentage:80,submitted_at:'2026-12-26T00:00:00Z'},{course_slug:'excel',week_no:2,percentage:100,submitted_at:'invalid'}]},Date.parse('2026-12-28T00:00:00Z'));
 assert.equal(evidence.skills[0].completed,1);assert.equal(evidence.skills[0].assessed,2);assert.equal(evidence.skills[0].average,90);assert.equal(evidence.review.length,1);assert.equal(evidence.review[0].due,Date.parse('2026-12-29T00:00:00Z'));
 console.log('PASS latest weekly evidence and dated review schedule');
+
+const retake={...base,quizzes:[{course_slug:'excel',week_no:1,percentage:40,submitted_at:'2026-12-24T00:00:00Z'},{course_slug:'excel',week_no:1,percentage:95,submitted_at:'2026-12-26T00:00:00Z'}]};
+assert(!calc(retake).some(c=>c.label==='Suggested revision'),'A recovered skill must not be recommended based on an obsolete attempt');
+assert(calc(retake).some(c=>c.title==='95% average'));assert(calc({...retake,quizzes:[...retake.quizzes].reverse()}).some(c=>c.title==='95% average'));
+console.log('PASS retake-consistent learner recommendations');

@@ -199,9 +199,10 @@
         const url=URL.createObjectURL(new Blob([copy],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='DataLearning-'+slug+'-week-'+week+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
       });
       tools.append(read,download);mount.prepend(box);mount.prepend(tools);
-      const field=box.querySelector('textarea'),bookmark=box.querySelector('#ds-note-bookmark'),save=box.querySelector('#ds-note-save'),status=box.querySelector('#ds-note-status');let key='',owner='',marked=false,busy=false,edited=false;
+      const field=box.querySelector('textarea'),bookmark=box.querySelector('#ds-note-bookmark'),save=box.querySelector('#ds-note-save'),status=box.querySelector('#ds-note-status');let key='',owner='',marked=false,busy=false,edited=false,loading=false;
       const reflect=()=>{bookmark.setAttribute('aria-pressed',String(marked));bookmark.textContent=marked?'Bookmarked':'Bookmark lesson'};
       async function load(){
+        if(loading||key)return;loading=true;
         const cloud=window.DALP_CLOUD_WORKSPACE;
         try{const ok=await cloud?.hydrate();const uid=cloud?.userId;
           if(!box.isConnected||current!==week)return;
@@ -209,10 +210,10 @@
           owner=uid;key='dalp:lesson-note:'+uid+':'+slug+':'+week;
           const item=JSON.parse(window.DALP_STORAGE.getItem(key)||'{}');if(!edited){field.value=typeof item.note==='string'?item.note.slice(0,5000):'';marked=item.bookmarked===true;reflect()}
           field.disabled=bookmark.disabled=save.disabled=false;status.textContent='Notes and bookmarks sync to your account.';
-        }catch{status.textContent='Your notebook is temporarily unavailable.'}
+        }catch{status.textContent='Your notebook is temporarily unavailable.'}finally{loading=false}
       }
       async function persist(){
-        if(busy||!key||window.DALP_CLOUD_WORKSPACE?.userId!==owner)return;
+        if(busy||!key||window.DALP_CLOUD_WORKSPACE?.userId!==owner||window.DALP_AUTH_USER?.id!==owner)return;
         busy=true;save.disabled=bookmark.disabled=true;const snapshot={note:field.value.slice(0,5000),bookmarked:marked,updatedAt:new Date().toISOString()};edited=true;
         try{window.DALP_STORAGE.setItem(key,JSON.stringify(snapshot));const ok=await window.DALP_CLOUD_WORKSPACE.persist(key);if(box.isConnected)status.textContent=field.value!==snapshot.note?'New edits are unsaved — select Save notes.':ok?'Saved to your account.':'Cloud save pending. Check account sync before leaving.'}
         catch{if(box.isConnected)status.textContent='Unable to save. Keep this page open and retry.'}

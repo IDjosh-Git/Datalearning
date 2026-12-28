@@ -1,6 +1,16 @@
 
 /* Evidence-based learning guidance. No additional requests or browser persistence. */
 (()=>{'use strict';
+ // Use one canonical latest attempt per week in every learner recommendation.
+ function latestScores(quizzes,units){
+  const rows=new Map();
+  for(const q of quizzes){const w=Number(q.week_no),s=q.course_slug,score=Number(q.percentage),at=Date.parse(q.submitted_at);
+   if(!Object.hasOwn(units,s)||!Number.isInteger(w)||w<1||w>units[s]||q.percentage==null||String(q.percentage).trim()===''||!Number.isFinite(score)||score<0||score>100)continue;
+   const key=s+':'+w,prev=rows.get(key);
+   if(!prev||(Number.isFinite(at)&&(!Number.isFinite(prev.at)||at>=prev.at)))rows.set(key,{slug:s,week:w,score,at});
+  }
+  return [...rows.values()];
+ }
  function calculate(input){
   const {progressReady,quizReady,progress=[],quizzes=[],enrolled=[],units={},labels={}}=input;
   const valid=slug=>Object.hasOwn(units,slug),selected=[...new Set(enrolled)].filter(valid),cards=[];
@@ -14,7 +24,7 @@
    else cards.push({label:'Start your pathway',title:'Choose your first course',detail:'Explore the catalogue and select a course that matches your goals.',href:'/start-here',action:'Find a learning path'});
   }
   if(quizReady){
-   const scores=quizzes.filter(r=>weekValid(r.course_slug,r.week_no)&&r.percentage!=null&&r.percentage!==''&&Number.isFinite(Number(r.percentage))&&Number(r.percentage)>=0&&Number(r.percentage)<=100).map(r=>({...r,percentage:Number(r.percentage)}));
+   const scores=latestScores(quizzes,units).map(r=>({course_slug:r.slug,week_no:r.week,percentage:r.score}));
    const low=scores.filter(r=>r.percentage<70).sort((a,b)=>a.percentage-b.percentage||a.course_slug.localeCompare(b.course_slug)||a.week_no-b.week_no)[0];
    if(low)cards.push({label:'Suggested revision',title:labels[low.course_slug]||low.course_slug,detail:'Week '+low.week_no+' · recorded quiz '+Math.round(low.percentage)+'%. Review the lesson before practising again. The 70% mark is a revision suggestion, not a pass rule.',href:'courses/'+low.course_slug+'.html?week='+Number(low.week_no),action:'Review this topic'});
    else if(scores.length)cards.push({label:'Recorded quiz performance',title:Math.round(scores.reduce((n,r)=>n+r.percentage,0)/scores.length)+'% average',detail:scores.length+' recorded weekly quiz result'+(scores.length===1?'':'s')+'. Keep testing your understanding with fresh exercises.',href:'practice-hub.html',action:'Practise your skills'});
@@ -27,20 +37,20 @@
  function evidence(input,now=Date.now()){
   const {units={},labels={},enrolled=[],progress=[],quizzes=[],progressReady,quizReady}=input;
   const valid=(s,w)=>Object.hasOwn(units,s)&&Number.isInteger(Number(w))&&Number(w)>=1&&Number(w)<=units[s];
-  const rows=new Map(),completed=new Map(),slugs=new Set(enrolled.filter(s=>Object.hasOwn(units,s)));
+  const rows=quizReady?latestScores(quizzes,units):[],completed=new Map(),slugs=new Set(enrolled.filter(s=>Object.hasOwn(units,s)));
   if(progressReady)for(const p of progress)if(p.completed===true&&valid(p.course_slug,p.week_no)){const s=p.course_slug;slugs.add(s);if(!completed.has(s))completed.set(s,new Set());completed.get(s).add(Number(p.week_no))}
-  if(quizReady)for(const q of quizzes){const score=Number(q.percentage),at=Date.parse(q.submitted_at);if(!valid(q.course_slug,q.week_no)||q.percentage==null||q.percentage===''||!Number.isFinite(score)||score<0||score>100)continue;const s=q.course_slug,key=s+':'+Number(q.week_no),prev=rows.get(key);slugs.add(s);if(!prev||(Number.isFinite(at)&&(!Number.isFinite(prev.at)||at>=prev.at)))rows.set(key,{slug:s,week:Number(q.week_no),score,at})}
-  const skills=[...slugs].map(slug=>{const scores=[...rows.values()].filter(q=>q.slug===slug);return {slug,label:labels[slug]||slug,completed:progressReady?(completed.get(slug)?.size||0):null,total:units[slug],assessed:quizReady?scores.length:null,average:scores.length?Math.round(scores.reduce((n,q)=>n+q.score,0)/scores.length):null}});
-  const review=[...rows.values()].filter(q=>Number.isFinite(q.at)&&q.at<=now).map(q=>({...q,due:q.at+(q.score<70?1:q.score<90?3:7)*86400000,label:labels[q.slug]||q.slug})).sort((a,b)=>a.due-b.due||a.score-b.score);
+  for(const row of rows)slugs.add(row.slug);
+  const skills=[...slugs].map(slug=>{const scores=rows.filter(q=>q.slug===slug);return {slug,label:labels[slug]||slug,completed:progressReady?(completed.get(slug)?.size||0):null,total:units[slug],assessed:quizReady?scores.length:null,average:scores.length?Math.round(scores.reduce((n,q)=>n+q.score,0)/scores.length):null}});
+  const review=rows.filter(q=>Number.isFinite(q.at)&&q.at<=now).map(q=>({...q,due:q.at+(q.score<70?1:q.score<90?3:7)*86400000,label:labels[q.slug]||q.slug})).sort((a,b)=>a.due-b.due||a.score-b.score);
   return {skills,review};
  }
  function renderEvidence(input){
-  const host=document.getElementById('learningEvidence');if(!host)return;const model=evidence(input),sig=JSON.stringify(model);if(host.dataset.signature===sig)return;host.dataset.signature=sig;
+  const host=document.getElementById('learningEvidence');if(!host)return;const now=Date.now(),model=evidence(input,now),sig=JSON.stringify([model,Math.floor(now/86400000)]);if(host.dataset.signature===sig)return;host.dataset.signature=sig;
   const table=document.getElementById('learningEvidenceRows'),calendar=document.getElementById('learningReviewRows');table.replaceChildren();calendar.replaceChildren();
   const make=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
   for(const s of model.skills){const tr=document.createElement('tr');const name=make('th',s.label);name.scope='row';tr.append(name,make('td',s.completed==null?'Unavailable':s.completed+' / '+s.total),make('td',s.assessed==null?'Unavailable':String(s.assessed)),make('td',s.average==null?'—':s.average+'%'));table.append(tr)}
   if(!model.skills.length){const tr=document.createElement('tr'),td=make('td','No recorded course evidence yet.');td.colSpan=4;tr.append(td);table.append(tr)}
-  const now=Date.now(),horizon=now+7*86400000;
+  const horizon=now+7*86400000;
   for(const q of model.review.filter(q=>q.due<=horizon).slice(0,14)){const li=document.createElement('li'),a=make('a',q.label+' · Week '+q.week);a.href='courses/'+q.slug+'.html?week='+q.week;li.append(a,make('span',(q.due<=now?'Due now':new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric'}).format(q.due))+' · '+Math.round(q.score)+'% recorded'));calendar.append(li)}
   if(!calendar.children.length)calendar.append(make('li','No dated quiz reviews due in the next seven days.'));
  }
