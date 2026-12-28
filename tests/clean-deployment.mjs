@@ -61,3 +61,6 @@ const accountBundleContent=fs.readFileSync('dist/assets/scripts/'+accountBundle,
 assert.equal(accountBundle,'account-floating-'+createHash('sha256').update(accountBundleContent).digest('hex').slice(0,16)+'.js');
 for(const name of ['DALP_AI_RESPONSE','lc-pulse-trigger','dl-float-launcher','DALP_NOTIFICATION_POLICY'])assert(accountBundleContent.includes(name));
 assert(fs.existsSync('dist/assets/styles/public-header-unified.css'),'Deferred Study Pulse panel stylesheet retained');
+
+const lessonIndex=JSON.parse(fs.readFileSync('dist/assets/scripts/lesson-search-index.json','utf8'));
+assert.equal(lessonIndex.length,90);assert.equal(restrictedKind('/assets/scripts/lesson-search-index.json'),'appAsset');assert(lessonIndex.every(row=>row.length===5&&row[1]>=1&&row[1]<=10));

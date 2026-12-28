@@ -130,6 +130,12 @@ try{
    if(name==='practice'&&[390,1366].includes(viewport.width)){await page.waitForFunction(()=>document.querySelector('.hub-actions #dl-float-coach')&&document.querySelector('.hub-actions .lc-pulse-trigger'));}
    if(name==='landing')assert.equal(await page.locator('#dl-public-ai').count(),1,'Public AI entry point');
    if(name==='quiz')assert.equal(await page.locator('.dl-float-launcher,.lc-pulse-trigger').count(),0,'Assessment tools must not initialize');
+   if(name==='reader-excel'&&viewport.width===390&&theme==='light'){
+    await page.locator('#ds-lesson-notebook summary').waitFor({state:'visible'});const focus=page.locator('#ds-reading-toggle');await focus.click();assert.equal(await focus.getAttribute('aria-pressed'),'true');await focus.click();assert.equal(await focus.getAttribute('aria-pressed'),'false');
+   }
+   if(name==='account'&&viewport.width===390&&theme==='light'){
+    await page.locator('#learningEvidence summary').click();assert(await page.locator('#learningEvidenceRows tr').count()>=1);await page.locator('#learningEvidence summary').click();
+   }
    const findings=await page.evaluate(()=>{
     const root=document.documentElement,rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom}};
     const main=document.querySelector('main:not([hidden])');const visible=el=>{if(!el)return false;const s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};

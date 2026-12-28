@@ -84,7 +84,7 @@
   const src=logoFor(b);
   document.querySelectorAll('img[src*="da-logo"],img[data-brand-logo],img[data-academy-logo],img[data-footer-logo],.dlp-brand img,.dlu-brand img,.ac-brand img').forEach(el=>{if(['brandPreviewLogo','brandAppIcon'].includes(el.id))return;if(el.dataset.brandLogo===undefined)el.dataset.brandLogo='';if(el.getAttribute('src')!==src)el.src=src;if(el.alt!==name+' logo')el.alt=name+' logo'});
   document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(el=>{const size=el.rel==='apple-touch-icon'?180:32;const href='/api/branding?icon='+size+'&v='+encodeURIComponent(b.version||0);if(el.getAttribute('href')!==href)el.href=href;if(el.type!=='image/png')el.type='image/png'});
-  let link=document.getElementById('dl-published-appearance');if(!link){link=document.createElement('link');link.id='dl-published-appearance';link.rel='stylesheet';link.href='/assets/styles/brand-runtime.css?v=loader-identity-48';(document.body||document.head).append(link);}
+  let link=document.getElementById('dl-published-appearance');if(!link){link=document.createElement('link');link.id='dl-published-appearance';link.rel='stylesheet';link.href='/assets/styles/brand-runtime.css?v=workspace-53';(document.body||document.head).append(link);}
   syncLoaderLogo();
   window.dispatchEvent(new CustomEvent('datalearning:brand',{detail:{...b}}));
  }
@@ -101,5 +101,8 @@
  document.addEventListener('DOMContentLoaded',()=>{if(!current)apply(fallback);updateDocument()},{once:true});
  media?.addEventListener('change',()=>{if(current?.settings.mode==='system'&&lastMode!==Boolean(media?.matches))paint()});
  window.DataLearningBrand={refresh,apply,logoFor,resolve,defaults:fallback,get current(){return current}};
+ // Resolve layout tokens before the first paint where a real DOM is available.
+ if(root.style?.getPropertyValue)apply(fallback);
+ if(window.navigator?.connection?.saveData)root.dataset.lowBandwidth='true';
  void refresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current)void refresh()});window.addEventListener('focus',()=>{if(current)void refresh()});setInterval(()=>{if(!document.hidden)refresh()},30000);
 })();

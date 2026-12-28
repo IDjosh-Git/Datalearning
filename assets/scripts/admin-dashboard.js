@@ -231,6 +231,17 @@
   }catch(e){console.error('Admin reports could not be loaded',e);notice('Dashboard reports could not load: '+(e?.message||'Unknown connection problem')+'. Your account and records have not been changed.',true)}
   finally{busy=false;$('adminReload').disabled=false}
  }
+ // Bounded, in-memory diagnostics for this administrator tab. No telemetry payload.
+ function startRuntimeHealth(){
+  let lcp=0,cls=0,session=0,first=0,last=0,interaction=0,errors=0;
+  const set=(id,value)=>{const e=$(id);if(e)e.textContent=value};
+  const observe=(type,fn,opts={})=>{try{new PerformanceObserver(list=>fn(list.getEntries())).observe({type,buffered:true,...opts})}catch{}};
+  observe('largest-contentful-paint',entries=>{for(const e of entries)lcp=e.startTime;set('adminRuntimeLcp',lcp?Math.round(lcp)+' ms':'—')});
+  observe('layout-shift',entries=>{for(const e of entries){if(e.hadRecentInput)continue;if(e.startTime-last>1000||e.startTime-first>5000){session=0;first=e.startTime}if(!session)first=e.startTime;session+=e.value;last=e.startTime;cls=Math.max(cls,session)}set('adminRuntimeCls',cls.toFixed(3))});
+  observe('event',entries=>{for(const e of entries)if(e.interactionId)interaction=Math.max(interaction,e.duration);set('adminRuntimeInteraction',interaction?Math.round(interaction)+' ms':'—')},{durationThreshold:40});
+  const connection=()=>set('adminRuntimeNetwork',navigator.onLine?'Online':'Offline');connection();window.addEventListener('online',connection);window.addEventListener('offline',connection);
+  const fail=()=>set('adminRuntimeErrors',String(++errors));window.addEventListener('error',fail);window.addEventListener('unhandledrejection',fail);
+ }
  async function init(){
   if(window.DALP_ROLE!=='admin')return;
   try{
@@ -238,7 +249,7 @@
   const {data,error}=await timeout(db().auth.getUser(),12000,'Administrator session verification');if(error||!data?.user){notice('Administrator session could not be verified. Please sign in again.',true);return;}
   const {data:admin,error:roleError}=await timeout(db().from('site_admins').select('user_id').eq('user_id',data.user.id).maybeSingle(),12000,'Administrator permissions verification');
   if(roleError||!admin){notice('Administrator authorisation failed. Learner details will not be shown.',true);return;}
-  $('adminWorkspace').hidden=false;
+  $('adminWorkspace').hidden=false;startRuntimeHealth();
   const refreshDates=()=>{const from=$('adminFrom').value,to=$('adminTo').value;if(from&&to&&from>to){notice('Start date must be before end date.',true);return;}$('adminNotice').hidden=true;page=0;paintInsights();render()};
   $('adminFrom').addEventListener('change',refreshDates);$('adminTo').addEventListener('change',refreshDates);$('adminClearDates').addEventListener('click',()=>{$('adminFrom').value='';$('adminTo').value='';refreshDates()});
   $('adminSearch').addEventListener('input',()=>{page=0;render()});$('adminStatus').addEventListener('change',()=>{page=0;render()});$('adminRole').addEventListener('change',()=>{page=0;render()});$('adminCourse').addEventListener('change',()=>{page=0;render()});
@@ -246,7 +257,7 @@
   $('adminPrevPage').addEventListener('click',()=>{page--;render()});$('adminNextPage').addEventListener('click',()=>{page++;render()});
   $('adminCloseDetail').addEventListener('click',()=>{$('adminLearnerDetail').hidden=true});
   document.addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea|select/i.test(document.activeElement?.tagName)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(document.body.dataset.adminView!=='learners')location.hash='admin-learners';requestAnimationFrame(()=>$('adminSearch').focus())}});
-  await load();
+  const startedAt=performance.now();await load();if($('adminRuntimeLoad'))$('adminRuntimeLoad').textContent=Math.round(performance.now()-startedAt)+' ms';
   }catch(e){console.error('Administrator dashboard initialization failed',e);notice('Unable to initialise dashboard: '+(e?.message||'Connection failed')+'. Please retry or refresh.',true)}
  }
  let started=false;const once=()=>{if(started||window.DALP_ROLE!=='admin')return;started=true;init()};

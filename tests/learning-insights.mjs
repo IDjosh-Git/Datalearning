@@ -7,3 +7,7 @@ assert(!calc({...base,quizReady:false}).some(c=>c.label==='Suggested revision'))
 assert(calc({...base,enrolled:[],quizzes:[]}).some(c=>c.title==='No quiz results yet'));
 assert(fs.readFileSync('account.html','utf8').includes('id="learningInsightsCards"'));assert(fs.readFileSync('admin.html','utf8').includes('id="adminQuizMean"'));
 console.log('PASS evidence-based learner insights, invalid data rejection, unavailable-record handling and admin outcomes integration');
+
+const evidence=window.DataLearningInsights.evidence({...base,quizzes:[{course_slug:'excel',week_no:1,percentage:60,submitted_at:'2026-12-25T00:00:00Z'},{course_slug:'excel',week_no:1,percentage:80,submitted_at:'2026-12-26T00:00:00Z'},{course_slug:'excel',week_no:2,percentage:100,submitted_at:'invalid'}]},Date.parse('2026-12-28T00:00:00Z'));
+assert.equal(evidence.skills[0].completed,1);assert.equal(evidence.skills[0].assessed,2);assert.equal(evidence.skills[0].average,90);assert.equal(evidence.review.length,1);assert.equal(evidence.review[0].due,Date.parse('2026-12-29T00:00:00Z'));
+console.log('PASS latest weekly evidence and dated review schedule');

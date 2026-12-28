@@ -2,15 +2,20 @@
 import fs from 'node:fs';import path from 'node:path';import postcss from 'postcss';
 import {gzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
+import vm from 'node:vm';
 const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>{const f=path.join(dir,e.name);return e.isDirectory()?walk(f):[f]});
 export function compactCss(source,from){
  const root=postcss.parse(source,{from});
  root.walkComments(c=>{if(!/^(?:!|.*(?:license|copyright|SPDX))/i.test(c.text))c.remove()});
- root.walk(n=>{n.raws.before='';if(n.nodes){n.raws.after='';n.raws.semicolon=false}if(n.type==='decl')n.raws.between=':';if(n.type==='rule'||n.type==='atrule'&&n.nodes)n.raws.between='';});
+ root.walk(n=>{n.raws.before='';if(n.nodes){n.raws.after='';n.raws.semicolon=false}if(n.type==='decl'){n.raws.between=':';if(n.important)n.raws.important='!important'}if(n.type==='rule'||n.type==='atrule'&&n.nodes)n.raws.between='';});
  root.raws.after='';return root.toString();
 }
 export function prepareSharedAssets(output){
  let pages=0,shared=0;
+ // Only lesson metadata is indexed. This asset remains behind app-asset auth.
+ const ctx={window:{}};vm.runInNewContext(fs.readFileSync(path.join(output,'assets/scripts/academy-curriculum.js'),'utf8'),ctx,{timeout:1000});
+ const lessonIndex=ctx.window.DALP_ACADEMY.flatMap(c=>c.weeks.map(w=>[c.slug,w.week,c.title,w.title,w.outcome]));
+ fs.writeFileSync(path.join(output,'assets/scripts/lesson-search-index.json'),JSON.stringify(lessonIndex));
  for(const f of walk(output).filter(f=>f.endsWith('.html')&&!f.includes(path.sep+'downloads'+path.sep))){
   let html=fs.readFileSync(f,'utf8');
   if(html.includes('brand-runtime.js')&&!/<script\b[^>]*\bsrc=["'][^"']*(?:\/|^)icon-system\.js(?:\?[^"']*)?["']/i.test(html)){html=html.replace('</body>','<script src="/assets/scripts/icon-system.js" defer></script>\n</body>');pages++;}
@@ -18,7 +23,7 @@ export function prepareSharedAssets(output){
   // one final render-blocking link with the runtime's existing id instead.
   if(html.includes('brand-runtime.js')){
    html=html.replace(/<link\b[^>]*>/gi,tag=>/\brel=["']stylesheet["']/i.test(tag)&&/\bhref=["'][^"']*\/brand-runtime\.css(?:\?[^"']*)?["']/i.test(tag)?'':tag);
-   html=html.replace('</head>','<link id="dl-published-appearance" rel="stylesheet" href="/assets/styles/brand-runtime.css?v=floating-51">\n</head>');shared++;
+   html=html.replace('</head>','<link id="dl-published-appearance" rel="stylesheet" href="/assets/styles/brand-runtime.css?v=workspace-53">\n</head>');shared++;
   }
   // Shared feedback and floating controls on each branded, deployed route.
   if(html.includes('brand-runtime.js')&&!html.includes('notification-policy.js'))html=html.replace('</body>','<script defer src="/assets/scripts/notification-policy.js?v=floating-51"></script>\n</body>');

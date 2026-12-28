@@ -182,6 +182,41 @@
         button.querySelector('.za-week-done').textContent=done?'✓':'';
       });
     }
+    // A learner's notebook is independent of course completion and assessment state.
+    // Explicit save, verified owner and the existing cloud revision protocol.
+    function notebook(week){
+      const mount=one('#zaLessonBody');if(!mount)return;
+      const box=document.createElement('details');box.id='ds-lesson-notebook';box.className='ds-workspace-panel';
+      box.innerHTML='<summary>Personal notes & bookmark</summary><div class="ds-notebook-body"><label for="ds-lesson-note">Your notes for this week</label><textarea id="ds-lesson-note" rows="4" maxlength="5000" placeholder="Capture a concept, formula or question..." disabled></textarea><div class="ds-control-row"><button type="button" id="ds-note-bookmark" aria-pressed="false" disabled>Bookmark lesson</button><button type="button" id="ds-note-save" disabled>Save notes</button></div><p role="status" id="ds-note-status">Checking your account workspace…</p></div>';
+      const tools=document.createElement('div');tools.className='ds-control-row ds-reading-tools';
+      const read=document.createElement('button');read.type='button';read.id='ds-reading-toggle';read.textContent='Focus reading';read.setAttribute('aria-pressed',String(document.body.dataset.focusReading==='true'));
+      read.addEventListener('click',()=>{const on=document.body.dataset.focusReading!=='true';document.body.dataset.focusReading=String(on);read.setAttribute('aria-pressed',String(on));read.textContent=on?'Exit focus reading':'Focus reading'});
+      tools.append(read);mount.prepend(box);mount.prepend(tools);
+      const field=box.querySelector('textarea'),bookmark=box.querySelector('#ds-note-bookmark'),save=box.querySelector('#ds-note-save'),status=box.querySelector('#ds-note-status');let key='',owner='',marked=false,busy=false,edited=false;
+      const reflect=()=>{bookmark.setAttribute('aria-pressed',String(marked));bookmark.textContent=marked?'Bookmarked':'Bookmark lesson'};
+      async function load(){
+        const cloud=window.DALP_CLOUD_WORKSPACE;
+        try{const ok=await cloud?.hydrate();const uid=cloud?.userId;
+          if(!box.isConnected||current!==week)return;
+          if(!ok||!uid||uid!==window.DALP_AUTH_USER?.id){status.textContent='Sign in and reconnect to load your personal notes.';return}
+          owner=uid;key='dalp:lesson-note:'+uid+':'+slug+':'+week;
+          const item=JSON.parse(window.DALP_STORAGE.getItem(key)||'{}');if(!edited){field.value=typeof item.note==='string'?item.note.slice(0,5000):'';marked=item.bookmarked===true;reflect()}
+          field.disabled=bookmark.disabled=save.disabled=false;status.textContent='Notes and bookmarks sync to your account.';
+        }catch{status.textContent='Your notebook is temporarily unavailable.'}
+      }
+      async function persist(){
+        if(busy||!key||window.DALP_CLOUD_WORKSPACE?.userId!==owner)return;
+        busy=true;save.disabled=bookmark.disabled=true;const snapshot={note:field.value.slice(0,5000),bookmarked:marked,updatedAt:new Date().toISOString()};edited=true;
+        try{window.DALP_STORAGE.setItem(key,JSON.stringify(snapshot));const ok=await window.DALP_CLOUD_WORKSPACE.persist(key);if(box.isConnected)status.textContent=ok?'Saved to your account.':'Cloud save pending. Check account sync before leaving.'}
+        catch{if(box.isConnected)status.textContent='Unable to save. Keep this page open and retry.'}
+        finally{busy=false;if(box.isConnected)save.disabled=bookmark.disabled=false}
+      }
+      field.addEventListener('input',()=>{edited=true;status.textContent='Unsaved notes — select Save notes.'});
+      bookmark.addEventListener('click',()=>{marked=!marked;reflect();void persist()});save.addEventListener('click',()=>void persist());
+      // Do not fetch cloud state until the learner actually opens this panel.
+      box.addEventListener('toggle',()=>{if(box.open&&!key)void load()});
+      if(location.hash==='#ds-lesson-notebook'){box.open=true;void load()}
+    }
     function showLesson(week,updateUrl=true){
       const record=path.weeks[week-1];if(!record)return;
       current=week;
@@ -355,6 +390,7 @@
           ${educator ? `<div class="za-practice-transfer"><h3>Apply the skill to a new situation</h3><p>${safe(educator.extension)}</p><p><strong>Success check:</strong> ${safe(educator.evidence)}</p></div>` : ''}
           <div class="za-practice-support"><h3>If you are stuck</h3><p>Review the worked example and guided steps above, try the hint, then compare your attempt with the solution. Revisit the practice file and relevant reference material before continuing.</p>${formulaHref ? `<a href="${formulaHref}">Open the verified formula and code reference for this week</a>` : ''}</div></section>
         <section class="za-lesson-block za-lesson-recap" id="zaRecap"><div class="za-block-head"><span class="za-block-ico" aria-hidden="true">✓</span><div><span class="za-block-kicker">LEARNING RECAP</span><h2>Check your understanding</h2></div></div><p class="za-recap-lead">Before you move on, explain the main idea in your own words and confirm that your calculations or decisions can be checked independently.</p><div class="za-recap-card"><strong>What a correct result should show</strong><p>${safe(guide?.verify || record.outcome)}</p></div><div class="za-recap-card za-recap-warning"><strong>Remember this limitation</strong><p>${safe(record.pitfall)}.</p></div><p class="za-recap-next">Try the exercise, ask the tutor if you get stuck, then check your understanding with this week’s questions.</p>${learningActions}</section>${capstoneProjectHtml}${week===path.weeks.length?deepDive:''}`;
+      notebook(week);
       all('.za-lesson-sections button',one('#zaLessonBody')).forEach(button=>button.addEventListener('click',()=>{
         const section=document.getElementById(button.dataset.jump);
         section?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
