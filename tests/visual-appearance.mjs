@@ -391,6 +391,27 @@ try{
     assert.notEqual(await studio.locator('#brandAppIcon').getAttribute('src'),original,'draft icon follows background');
     await page.screenshot({path:path.join(output,'appearance-mobile-preview-'+theme+'-'+viewport.width+'.png'),animations:'disabled'});
    }
+   if(name==='landing'&&theme==='light'&&viewport.width===320){
+    await page.keyboard.press('Tab');
+    const skip=page.getByRole('link',{name:'Skip to content'});
+    assert(await skip.evaluate(element=>document.activeElement===element),'The public skip link is first in the keyboard order');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>document.activeElement===document.querySelector('main#main'),null,{timeout:5000});
+    await page.emulateMedia({forcedColors:'active'});
+    const menu=page.getByRole('button',{name:'Open navigation'});
+    await menu.focus();
+    await page.keyboard.press('Enter');
+    const close=page.getByRole('button',{name:'Close navigation'});
+    await close.waitFor({state:'visible'});
+    const visibleIcon=await close.evaluate(button=>{
+     const path=button.querySelector('svg path');
+     return document.activeElement===button&&getComputedStyle(path).stroke===getComputedStyle(button).color;
+    });
+    assert(visibleIcon,'The focused mobile close icon remains visible in forced colours');
+    await page.keyboard.press('Escape');
+    assert(await menu.evaluate(element=>document.activeElement===element),'The mobile menu returns keyboard focus');
+
+   }
    }catch(error){const failure={name,route,theme,viewport:viewport.width,error:String(error.message||error).slice(0,900)};failures.push(failure);console.error('Route audit failure',JSON.stringify(failure));try{await page.screenshot({path:path.join(output,'failure-'+name+'-'+theme+'-'+viewport.width+'.png'),animations:'disabled',timeout:5000})}catch{}}
    finally{releaseNavigation?.();await page.close();}
   }

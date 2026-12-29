@@ -67,3 +67,12 @@ html body .ac-topbar :is(a,button,.ac-secure,.ac-trail,.ac-crumb,.ac-topbar-titl
 html body .ac-topbar :is(a,button):hover{background:color-mix(in srgb,var(--dl-nav-text) 13%,transparent)!important}
 html body .ac-topbar :is(input,select){color:var(--dl-card-text)!important;background:var(--dl-card-bg)!important}
 html body .ac-topbar :is(a,button):focus-visible{outline:3px solid var(--dl-nav-text)!important;outline-offset:3px!important}
+
+@media (forced-colors: active) {
+ html[data-brand-ready] body [data-academy-navigation] :is(.academy-header,dialog.academy-menu[open])
+ :is(.academy-menu-button,.academy-menu-close,.academy-disclosure) svg {
+  forced-color-adjust:none;
+  color:ButtonText!important;
+  stroke:ButtonText!important;
+ }
+}
