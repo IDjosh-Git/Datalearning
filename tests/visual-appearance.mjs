@@ -259,8 +259,8 @@ try{
     const courses=page.getByRole('navigation',{name:'My Learning sections'}).getByRole('link',{name:'My Courses'});
     await courses.focus();
     await page.keyboard.press('Enter');
-    await page.waitForFunction(()=>document.activeElement?.id==='my-learning-courses');
-    assert.equal(await courses.getAttribute('aria-current'),'location');
+    await page.waitForFunction(()=>document.activeElement?.id==='my-learning-courses'&&
+     document.querySelector('.my-learning-tabs a[href="#my-learning-courses"]')?.getAttribute('aria-current')==='location');
     await page.evaluate(()=>{history.replaceState(null,'',location.pathname);window.dispatchEvent(new Event('hashchange'));document.activeElement?.blur();scrollTo(0,0);});
    }
    if(name==='admin-learners'&&viewport.width===390&&theme==='light'){
