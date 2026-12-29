@@ -97,6 +97,7 @@ try{
    attemptedRoutes.add(name);
    revision=1;palette=theme==='system'?'wood':'ocean';
    const page=await context.newPage();
+   let releaseNavigation;
    try{
    // Synthetic local-only records for actual populated dashboard layout checks.
    const offlineTest=name==='reader-excel'&&viewport.width===390&&theme==='light';
@@ -122,7 +123,20 @@ try{
     if(PerformanceObserver.supportedEntryTypes.includes('layout-shift'))audit.clsSession=0;
     }catch{}
    });
-   await page.goto(origin+route,{waitUntil:'domcontentloaded',timeout:30000});
+   if(name==='practice'&&theme==='dark'&&viewport.width===1366){
+    // Hold the desktop header script until the first-paint slot can be measured.
+    const gate=new Promise(resolve=>{releaseNavigation=resolve});
+    await page.route('**/assets/scripts/academy-navigation.js*',async request=>{await gate;await request.fallback()});
+    await page.goto(origin+route,{waitUntil:'commit',timeout:30000});
+    await page.waitForFunction(()=>document.getElementById('dl-published-appearance')?.sheet&&document.querySelector('#main-content'));
+    await page.evaluate(()=>document.documentElement.classList.remove('dalp-auth-checking'));
+    const main=page.locator('#main-content');
+    const top=await main.evaluate(element=>element.getBoundingClientRect().top);
+    releaseNavigation();
+    await page.waitForLoadState('domcontentloaded');
+    await page.locator('[data-academy-navigation] > .academy-header').waitFor({state:'visible'});
+    assert.equal(await main.evaluate(element=>element.getBoundingClientRect().top),top,'Practice main keeps its first-paint position when navigation mounts');
+   }else await page.goto(origin+route,{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>document.documentElement.dataset.brandReady==='true',{timeout:10000});
    // Fixture clears only visual gate/loader, not the application's production authorization.
    await page.evaluate(()=>{document.documentElement.classList.remove('dalp-auth-checking');document.getElementById('dlxPageLoader')?.remove();if(location.hash==='#admin-appearance')document.getElementById('brandSettings')?.setAttribute('data-active','');});
@@ -322,7 +336,7 @@ try{
     await page.screenshot({path:path.join(output,'appearance-mobile-preview-'+theme+'-'+viewport.width+'.png'),animations:'disabled'});
    }
    }catch(error){const failure={name,route,theme,viewport:viewport.width,error:String(error.message||error).slice(0,900)};failures.push(failure);console.error('Route audit failure',JSON.stringify(failure));try{await page.screenshot({path:path.join(output,'failure-'+name+'-'+theme+'-'+viewport.width+'.png'),animations:'disabled',timeout:5000})}catch{}}
-   finally{await page.close();}
+   finally{releaseNavigation?.();await page.close();}
   }
   await context.close();
  }

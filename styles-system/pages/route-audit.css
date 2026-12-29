@@ -112,6 +112,17 @@ html[data-brand-ready] body #masterLearningPath{margin-top:var(--ds-space-lg)!im
 /* Stable initial geometry, before navigation and lesson scripts populate their slots.
    The authentication guard remains authoritative. No hiding or delaying content. */
 html:not(.dalp-auth-checking) body [data-academy-navigation]:empty{min-block-size:var(--dl-public-header-height,64px)}
+@media(min-width:1181px){
+ html:not(.dalp-auth-checking) body[data-responsive-page="practice"]>[data-academy-navigation]{
+  min-block-size:var(--dl-public-header-height,72px)
+ }
+ html body[data-responsive-page="practice"]>[data-academy-navigation]>header.academy-header{
+  box-sizing:border-box!important;min-block-size:var(--dl-public-header-height,72px)!important
+ }
+ html body[data-responsive-page="practice"]>[data-academy-navigation]>header.academy-header .academy-header-row{
+  min-block-size:calc(var(--dl-public-header-height,72px) - 1px)!important
+ }
+}
 html body[data-course] #zaLessonBody:empty{min-block-size:60vh}
 html body[data-course] #zaLessonTitle{min-block-size:2lh;overflow-wrap:anywhere}
 html body[data-course] #zaLessonOutcome{min-block-size:2lh;overflow-wrap:anywhere}
