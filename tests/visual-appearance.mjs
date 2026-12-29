@@ -86,6 +86,24 @@ try{
    return {violations:simplify(violations),manualReview:simplify(incomplete)};
   });
  };
+ const verifyCourseDrawer = async (dialog, keyboard = false) => {
+  const disclosure=dialog.locator('details.academy-mobile-group > summary').filter({hasText:'Explore Courses'});
+  const geometry=()=>dialog.evaluate(element=>{
+   const nav=element.querySelector('nav');
+   const group=[...nav.querySelectorAll('details')].find(item=>item.querySelector('summary').textContent.includes('Explore Courses'));
+   const bounds=group.getBoundingClientRect();
+   return {left:bounds.left,width:bounds.width,drawerWidth:element.clientWidth,navWidth:nav.clientWidth,scrollWidth:nav.scrollWidth,scrollHeight:nav.scrollHeight,navHeight:nav.clientHeight};
+  });
+  const before=await geometry();
+  if(keyboard){await disclosure.focus();await disclosure.press('Enter')}else await disclosure.click();
+  assert(await disclosure.locator('..').getAttribute('open')!==null);
+  const after=await geometry();
+  assert.equal(after.left,before.left,'Expanded course links stay in the same column');
+  assert.equal(after.width,before.width,'Expanded course group keeps its original width');
+  assert.equal(after.drawerWidth,before.drawerWidth,'Opening courses keeps the drawer width');
+  assert(after.scrollWidth<=after.navWidth+1,'Course links cause no horizontal overflow inside navigation');
+  assert(after.scrollHeight>after.navHeight,'Expanded course links remain vertically scrollable');
+ };
  for(const theme of ['light','dark','system'])for(const viewport of [{width:1366,height:900},{width:1024,height:768},{width:768,height:1024},{width:390,height:844},{width:320,height:700}]){
   if((requestedThemes&&!requestedThemes.includes(theme))||(requestedWidths&&!requestedWidths.includes(viewport.width)))continue;
   mode=theme;palette=theme==='system'?'wood':'ocean';
@@ -233,7 +251,42 @@ try{
     }
    }
    if(name==='account'&&viewport.width===390&&theme==='light'){
-    await page.locator('#learningEvidence summary').click();assert(await page.locator('#learningEvidenceRows tr').count()>=1);await page.locator('#learningEvidence summary').click();
+    const evidence=page.locator('#learningEvidence summary');
+    await evidence.focus();
+    await page.keyboard.press('Enter');
+    assert(await page.locator('#learningEvidenceRows tr').count()>=1);
+    await page.keyboard.press('Enter');
+    const courses=page.getByRole('navigation',{name:'My Learning sections'}).getByRole('link',{name:'My Courses'});
+    await courses.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>document.activeElement?.id==='my-learning-courses');
+    assert.equal(await courses.getAttribute('aria-current'),'location');
+    await page.evaluate(()=>{history.replaceState(null,'',location.pathname);window.dispatchEvent(new Event('hashchange'));document.activeElement?.blur();scrollTo(0,0);});
+   }
+   if(name==='admin-learners'&&viewport.width===390&&theme==='light'){
+    const search=page.getByRole('searchbox',{name:'Find an account'});
+    await search.focus();
+    await page.keyboard.type('no matching account');
+    await page.getByText('No accounts match your filters.',{exact:false}).waitFor({state:'visible'});
+    assert.match(await page.locator('#adminRowCount').textContent(),/0 matching accounts/);
+    await page.keyboard.press('Control+a');
+    await page.keyboard.press('Backspace');
+    const view=page.getByRole('button',{name:'View details'});
+    await view.focus();
+    await page.keyboard.press('Enter');
+    const sheet=page.getByRole('dialog',{name:'Fixture Learner'});
+    await sheet.waitFor({state:'visible'});
+    await page.waitForFunction(()=>document.activeElement?.id==='adminLearnerDetail');
+    await page.keyboard.press('Shift+Tab');
+    assert(await sheet.locator('details summary').last().evaluate(element=>element===document.activeElement),'Reverse Tab from the sheet reaches its last course disclosure');
+    await page.keyboard.press('Tab');
+    const close=sheet.getByRole('button',{name:'Close learner record'});
+    assert(await close.evaluate(element=>element===document.activeElement),'Tab wraps from the last disclosure to the close control');
+    await page.keyboard.press('/');
+    assert.equal(await page.locator('#premiumSearchDialog[open]').count(),0,'Site search stays closed while a learner record is open');
+    await page.keyboard.press('Escape');
+    await sheet.waitFor({state:'hidden'});
+    assert(await view.evaluate(element=>element===document.activeElement),'Closing a learner record returns focus to its trigger');
    }
    const findings=await page.evaluate(()=>{
     const root=document.documentElement,rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom}};
@@ -323,15 +376,29 @@ try{
     }
    }
    if(process.env.DL_AUDIT_SCREENSHOTS!=='0')await page.screenshot({path:path.join(output,name+'-'+theme+'-'+viewport.width+'.png'),animations:'disabled',timeout:10000});
-   if(viewport.width===390&&['landing','discover'].includes(name)){
+   if((viewport.width===390&&['landing','discover','catalogue','start-here','course'].includes(name))||(viewport.width===768&&name==='catalogue'&&theme==='light')){
     const toggle=page.locator('.academy-menu-button').first();await toggle.click({timeout:10000});
     const dialog=page.locator('dialog.academy-menu');await dialog.waitFor({state:'visible'});
     const widths=await dialog.evaluate(el=>{const nav=el.querySelector('nav'),row=nav.querySelector('.academy-mobile-group');return {dialog:el.getBoundingClientRect().width,nav:nav.getBoundingClientRect().width,row:row.getBoundingClientRect().width,scroll:el.scrollWidth,client:el.clientWidth}});
     assert(widths.row/widths.nav>.85,'Mobile rows must span available width');assert(widths.scroll<=widths.client+2,'Mobile menu overflow');
-    const disclosure=dialog.locator('details summary').first();await disclosure.click();assert(await disclosure.locator('..').getAttribute('open')!==null);
+    await verifyCourseDrawer(dialog);
     const navScroll=await dialog.locator('nav').evaluate(el=>({width:getComputedStyle(el).scrollbarWidth,overflow:getComputedStyle(el).overflowY}));assert.equal(navScroll.width,'none');assert(['auto','scroll'].includes(navScroll.overflow),'mobile nav remains scrollable');
     await page.screenshot({path:path.join(output,name+'-mobile-navigation-'+theme+'.png'),animations:'disabled'});
     await dialog.locator('.academy-menu-close').click();assert.equal(await dialog.count(),1);assert.equal(await dialog.evaluate(el=>el.open),false);
+   }
+   if(viewport.width===1366&&theme==='light'&&['landing','catalogue','course'].includes(name)){
+    const trigger=page.getByRole('button',{name:'Explore Courses options'});
+    const header=page.locator('.academy-header-row');
+    const before=await header.boundingBox();
+    await trigger.focus();
+    await page.keyboard.press('ArrowDown');
+    const panel=page.locator('.academy-dropdown-courses');
+    const open=await panel.boundingBox();
+    assert(open&&open.x>=0&&open.x+open.width<=viewport.width,'Desktop course panel stays within the viewport');
+    assert.deepEqual(await header.boundingBox(),before,'Opening desktop courses keeps the header geometry');
+    assert(await panel.getByRole('link').first().evaluate(element=>element===document.activeElement),'Desktop course links support arrow focus');
+    await page.keyboard.press('Escape');
+    assert(await trigger.evaluate(element=>element===document.activeElement),'Closing desktop courses returns focus');
    }
    if(name==='practice-hub'){
     await page.waitForFunction(()=>getComputedStyle(document.documentElement).getPropertyValue('--dl-hero-bg').trim()!=='');
@@ -408,6 +475,7 @@ try{
      return document.activeElement===button&&getComputedStyle(path).stroke===getComputedStyle(button).color;
     });
     assert(visibleIcon,'The focused mobile close icon remains visible in forced colours');
+    await verifyCourseDrawer(page.locator('dialog.academy-menu'),true);
     await page.keyboard.press('Escape');
     assert(await menu.evaluate(element=>document.activeElement===element),'The mobile menu returns keyboard focus');
 

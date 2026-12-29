@@ -34,3 +34,17 @@ Practice renders its course context and support-control slots in the initial HTM
 The standalone Release 21 navigation stylesheet was removed. Its active rules are owned by the shared navigation, My Learning and authentication styles. Study Pulse uses a panel-specific stylesheet, and launcher sizing and position have one owner in the floating controls.
 
 The accessibility checks exercise named regions and controls, keyboard operation for the Practice library, and focus placement, visibility and return for the Study Pulse dialog. They cover representative parts of WCAG 2.2 success criteria 2.1.1, 2.1.2, 2.4.11 and 4.1.2. Production authenticated journeys, assistive-technology announcements, complete zoom and touch flows, and published media still require manual verification for a site-wide assessment. [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+
+## Shared layout migration and signed-in accessibility review
+
+The Release 20 stylesheet now has two component-owned sources. `layout-foundation.css` defines document sizing, default controls, focus and first-paint tokens. `layout-surfaces.css` defines shared page rails, cards, actions and responsive overrides. Both are public and keep their original position and order in the publishing pipeline. The migration was checked by comparing the ordered stylesheet content digests for every published HTML document.
+
+| Journey | Keyboard and browser accessibility checks | Outstanding manual verification |
+| --- | --- | --- |
+| Learner | My Learning section links move focus to their target. The skill-evidence disclosure, Study Pulse, course workflow and offline lesson have fixture coverage. | Sign in as a dedicated learner. Verify announcements, navigation, lesson media, assessment feedback, progress persistence, and error and recovery states. |
+| Administrator | Filter the learner roster and inspect its live result count. Open a named learner record, reach its course disclosures in keyboard order, and dismiss it with focus returned to the row. | Sign in as a dedicated administrator. Verify announcements and complete the learner review, assessment queue, reporting and appearance workflows with a screen reader. Use disposable records for writes. |
+| Cross-cutting | The published-route browser suite checks WCAG-tagged rules, phone reflow, focus visibility and both colour modes using synthetic records. | Review flagged gradients and controls, real assistive-technology output, zoom, touch, captions and transcripts, and integrated content. Record browser, assistive technology, criterion and result for each journey. |
+
+The signed-in fixture checks use no production accounts. A site-wide WCAG 2.2 AA determination requires the complete processes and assistive-technology checks to be evaluated. [W3C WCAG evaluation methodology](https://www.w3.org/TR/WCAG-EM/)
+
+The public navigation drawer keeps a single scrolling column when Explore Courses expands. The browser check measures the drawer and the expanded group at 320, 390 and 768 CSS pixels, and verifies the desktop course panel fits the viewport without resizing the header.

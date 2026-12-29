@@ -21,6 +21,11 @@ for(const file of ['index.html','account.html','courses/excel.html']){
 
 const { createHash } = await import('node:crypto');
 const { restrictedKind } = await import('../lib/server-auth.js');
+for(const file of ['layout-foundation.css','layout-surfaces.css']){
+ assert.equal(restrictedKind('/assets/styles/'+file),'public',file+' must remain available before sign-in');
+}
+assert(!fs.existsSync('dist/assets/styles/release-20-layout-system.css'),'Release 20 layout stylesheet must stay retired');
+
 const { cleanStylesheet } = await import('../tools-clean-deployment-styles.mjs');
 const rules = '.a{color:red}.b{color:green}.a{color:red}@media (width>600px){.a{color:red}}';
 const cleaned = cleanStylesheet(rules);
