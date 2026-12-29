@@ -86,6 +86,12 @@ try{
    return {violations:simplify(violations),manualReview:simplify(incomplete)};
   });
  };
+ const setKeyboardViewport = (page,height) => page.evaluate(visibleHeight=>{
+  const viewport=window.visualViewport;
+  if(visibleHeight===null)delete viewport.height;
+  else Object.defineProperty(viewport,'height',{value:visibleHeight,configurable:true});
+  viewport.dispatchEvent(new Event('resize'));
+ },height);
  const verifyCourseDrawer = async (dialog, keyboard = false) => {
   const disclosure=dialog.locator('details.academy-mobile-group > summary').filter({hasText:'Explore Courses'});
   const geometry=()=>dialog.evaluate(element=>{
@@ -104,13 +110,14 @@ try{
   assert(after.scrollWidth<=after.navWidth+1,'Course links cause no horizontal overflow inside navigation');
   assert(after.scrollHeight>after.navHeight,'Expanded course links remain vertically scrollable');
  };
- for(const theme of ['light','dark','system'])for(const viewport of [{width:1366,height:900},{width:1024,height:768},{width:768,height:1024},{width:390,height:844},{width:320,height:700}]){
+ for(const theme of ['light','dark','system'])for(const viewport of [{width:1366,height:900},{width:1024,height:768},{width:768,height:1024},{width:390,height:844},{width:320,height:700},{width:844,height:390},{width:1920,height:1080}]){
   if((requestedThemes&&!requestedThemes.includes(theme))||(requestedWidths&&!requestedWidths.includes(viewport.width)))continue;
   mode=theme;palette=theme==='system'?'wood':'ocean';
   const context=await browser.newContext({viewport,colorScheme:theme==='system'?'dark':'light',serviceWorkers:'block'});
   for(const [name,route] of pages){
    if(requestedRoutes&&!requestedRoutes.includes(name))continue;
-   if(viewport.width===320&&!['appearance','tutor','practice-hub','landing','quiz'].includes(name))continue;
+   if(theme!=='light'&&[844,1920].includes(viewport.width))continue;
+   if(theme!=='light'&&viewport.width===320&&!['appearance','tutor','practice-hub','landing','quiz'].includes(name))continue;
    if(theme==='system'&&![390,1366].includes(viewport.width))continue;
    attemptedRoutes.add(name);
    revision=1;palette=theme==='system'?'wood':'ocean';
@@ -344,13 +351,55 @@ try{
     accessibility.push({name,route,theme,viewport:viewport.width,...await runAxe(page)});
    }
    if(findings.metrics.clsSession>.1)console.warn('Layout stability candidate',name,theme,viewport.width,findings.metrics.clsSession.toFixed(3),JSON.stringify(findings.metrics.shiftSources.slice(0,3)));
-   if(findings.scrollWidth>findings.width+8)console.warn('Audit horizontal overflow',name,theme,viewport.width,findings.scrollWidth-findings.width);
+   assert(findings.scrollWidth<=findings.width+2,'Page has horizontal overflow of '+(findings.scrollWidth-findings.width)+' CSS pixels');
    if(name==='tutor'&&viewport.width<=900){
     const composer=page.locator('#chatQuestion');await composer.waitFor({state:'visible'});
     const geometry=await page.evaluate(()=>{const input=document.getElementById('chatQuestion').getBoundingClientRect(),chat=document.querySelector('.tutor-chat').getBoundingClientRect();return {inputTop:input.top,inputBottom:input.bottom,chatHeight:chat.height,viewport:innerHeight,scrim:getComputedStyle(document.getElementById('tutorToolsScrim')).display}});
     assert(geometry.chatHeight>250&&geometry.inputTop>=0&&geometry.inputBottom<=geometry.viewport+4&&geometry.scrim==='none','mobile Tutor composer is inside viewport');
     const tools=page.locator('#tutorToolsToggle');await tools.click();await page.locator('#tutorToolsPanel.tutor-drawer-open').waitFor({state:'visible'});await page.locator('#tutorCloseSettings').click();
     assert.equal(await tools.getAttribute('aria-expanded'),'false');
+   }
+   if(theme==='light'&&name==='tutor'&&[390,844].includes(viewport.width)){
+    const composer=page.locator('#chatQuestion');
+    const visibleHeight=viewport.width===844?240:440;
+    await composer.focus();
+    try{
+     await setKeyboardViewport(page,visibleHeight);
+     await page.waitForFunction(()=>document.body.classList.contains('dl-tutor-keyboard'));
+     const bounds=await page.evaluate(()=>{
+      const form=document.getElementById('chatForm').getBoundingClientRect();
+      const send=document.getElementById('sendQuestion').getBoundingClientRect();
+      return {input:form.bottom,send:send.bottom,messages:document.getElementById('chatMessages').clientHeight};
+     });
+     assert(bounds.input<=visibleHeight+2&&bounds.send<=visibleHeight+2&&bounds.messages>0,'Tutor composer and messages fit above the simulated keyboard');
+    }finally{await setKeyboardViewport(page,null);await composer.blur()}
+    await page.waitForFunction(()=>!document.body.classList.contains('dl-tutor-keyboard'));
+   }
+   if(name==='practice'&&theme==='light'&&[320,844].includes(viewport.width)){
+    const editor=page.locator('#practiceAnswer');
+    await editor.focus();
+    try{
+     await setKeyboardViewport(page,viewport.height-150);
+     await page.waitForFunction(()=>document.body.classList.contains('ds-keyboard-open'));
+     const state=await page.evaluate(()=>({
+      scrollPadding:getComputedStyle(document.documentElement).scrollPaddingBlockEnd,
+      editorVisible:document.activeElement?.id==='practiceAnswer',
+      launcher:getComputedStyle(document.querySelector('.hub-tools .lc-pulse-trigger')).visibility
+     }));
+     assert(state.editorVisible&&parseFloat(state.scrollPadding)>=150&&state.launcher==='hidden','Practice keeps the active editor free of floating controls on a reduced viewport');
+    }finally{await setKeyboardViewport(page,null);await editor.blur()}
+   }
+   if(name==='admin-learners'){
+    const fit=await page.locator('.ac-roster-panel').evaluate(panel=>{
+     const edge=panel.getBoundingClientRect();
+     const filters=[...panel.querySelectorAll('.ac-roster-filters :is(input,select)')];
+     const table=panel.querySelector('.dalp-admin-table-wrap');
+     return filters.length>0&&[...filters,table].every(control=>{
+      const bounds=control.getBoundingClientRect();
+      return bounds.left>=edge.left-1&&bounds.right<=edge.right+1;
+     });
+    });
+    assert(fit,'Administrator filters and table fit within their panel');
    }
    const pairs= name==='account'?['.mld-hero .mld-btn-outline']:name==='preview'?['.sample-hero h1','.sample-hero p']:name==='career-path'?['.career-page-heading h1','.career-page-heading p','.career-page-heading .za-btn-primary']:name==='learning-coach'?['.dlst-hero .dlst-btn-primary']:['reference','prompt-library'].includes(name)?['.dlst-hero .dl-lib-btn-primary','.dlst-hero .dl-lib-btn-ghost','.dl-lib-hero-preview strong']:['quiz','questions'].includes(name)?['.za-mastery-launch-stats>span>b']:[];
    if(pairs.length){

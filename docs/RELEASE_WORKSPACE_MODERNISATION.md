@@ -48,3 +48,10 @@ The Release 20 stylesheet now has two component-owned sources. `layout-foundatio
 The signed-in fixture checks use no production accounts. A site-wide WCAG 2.2 AA determination requires the complete processes and assistive-technology checks to be evaluated. [W3C WCAG evaluation methodology](https://www.w3.org/TR/WCAG-EM/)
 
 The public navigation drawer keeps a single scrolling column when Explore Courses expands. The browser check measures the drawer and the expanded group at 320, 390 and 768 CSS pixels, and verifies the desktop course panel fits the viewport without resizing the header.
+
+
+## Responsive route checks
+
+The light-mode browser matrix includes every published route at widths from 320 to 1920 CSS pixels, including an 844-by-390 phone landscape viewport. The audit fails on document-level horizontal overflow. Wide data tables keep their own scroll regions and the administrator roster filters size to their panel.
+
+Tutor fits its conversation and composer to the available viewport while typing on a phone. Practice preserves room for the keyboard and keeps its editor free of floating controls. The suite simulates keyboard-driven visual viewport changes and verifies the Tutor composer and Send button remain visible and the Practice editor stays clear of floating controls. Physical-device keyboard and screen-reader checks remain separate.

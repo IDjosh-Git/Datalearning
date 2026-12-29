@@ -14,11 +14,14 @@
     function updateComposerViewport(){
       const keyboardOpen=mobile.matches && input===document.activeElement && viewport &&
         window.innerHeight-viewport.height>100 && viewport.scale===1;
-      chat.classList.toggle('dl-tutor-keyboard',Boolean(keyboardOpen));
-      if(keyboardOpen)chat.style.setProperty('--dl-tutor-visible',viewport.height+'px');
-      else chat.style.removeProperty('--dl-tutor-visible');
+      const body=document.body;
+      body.classList.toggle('dl-tutor-keyboard',Boolean(keyboardOpen));
+      body.classList.toggle('dl-tutor-short-keyboard',Boolean(keyboardOpen && viewport.height<=320));
+      if(keyboardOpen)body.style.setProperty('--dl-tutor-visible',Math.floor(viewport.height)+'px');
+      else body.style.removeProperty('--dl-tutor-visible');
     }
     viewport?.addEventListener('resize',updateComposerViewport,{passive:true});
+    window.addEventListener('resize',updateComposerViewport,{passive:true});
     input?.addEventListener('focus',updateComposerViewport);
     input?.addEventListener('blur',updateComposerViewport);
     let opened=false;

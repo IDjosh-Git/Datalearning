@@ -59,14 +59,19 @@ function init(){
   if(toolbar){if(ai){const target=ai.classList.contains('is-open')?body:toolbar;if(ai.parentElement!==target)target.append(ai)}if(pulse&&pulse.parentElement!==toolbar)toolbar.append(pulse)}
   if(tools&&pulse&&pulse.parentElement!==tools)tools.append(pulse);
   body.classList.toggle('ds-has-ai',!!ai||!!document.getElementById('dl-public-ai'));
-  const keyboard=!!window.visualViewport&&innerHeight-window.visualViewport.height>140;
-  body.classList.toggle('ds-keyboard-open',keyboard);
+  const viewport=window.visualViewport;
+  const editor=document.activeElement?.matches('textarea,input:not([readonly]),[contenteditable="true"]');
+  const keyboardInset=viewport?.scale===1&&editor?innerHeight-viewport.height:0;
+  body.classList.toggle('ds-keyboard-open',keyboardInset>100);
+  if(keyboardInset>100)document.documentElement.style.setProperty('--ds-keyboard-inset',Math.ceil(keyboardInset)+'px');
+  else document.documentElement.style.removeProperty('--ds-keyboard-inset');
   const header=document.querySelector('.academy-header,[data-academy-navigation] header,.dalp-global-header,.ac-topbar');
   const bottom=header?Math.max(0,Math.min(innerHeight,header.getBoundingClientRect().bottom)):0;
   body.style.setProperty('--ds-toast-top',Math.ceil(bottom)+'px');if(host)frame();
  };
  const refresh=()=>{if(!scheduled){scheduled=true;requestAnimationFrame(place)}};
  place();mobile.addEventListener('change',()=>{pump();refresh()});window.addEventListener('resize',refresh);window.addEventListener('scroll',refresh,{passive:true});window.visualViewport?.addEventListener('resize',refresh);
+ document.addEventListener('focusin',refresh);document.addEventListener('focusout',refresh);
  window.addEventListener('datalearning:floating-change',refresh);document.addEventListener('close',refresh,true);
  // Only monitor insertions containing the two launchers, not lesson/editor mutations.
  new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches('#dl-float-coach,.lc-pulse-trigger,[data-academy-navigation]')||n.querySelector('#dl-float-coach,.lc-pulse-trigger')))))refresh()}).observe(body,{childList:true,subtree:true});

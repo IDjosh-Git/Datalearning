@@ -40,7 +40,12 @@ jobs:
       - name: Install isolated browser test tooling
         run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.58.2
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        timeout-minutes: 6
+        run: |
+          npx playwright install --only-shell chromium
+          if ! node --input-type=module -e "import { chromium } from 'playwright'; const browser = await chromium.launch(); await browser.close()"; then
+            npx playwright install-deps chromium
+          fi
       - name: Capture public and private appearance fixtures
         run: node tests/visual-appearance.mjs
       - name: Upload local visual regression artifacts

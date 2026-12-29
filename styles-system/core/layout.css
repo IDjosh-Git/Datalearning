@@ -11,3 +11,16 @@ html[data-brand-ready] body :is(.dlx-hub-grid,.dlx-tools-grid,.mld-stat-grid,.pr
 html[data-brand-ready] body :is(.dlx-hub-grid,.dlx-tools-grid,.mld-stat-grid,.profile-grid,.dl-lib-grid,.za-tool-grid)>*{min-width:0}
 html[data-brand-ready] body :is(.dlx-hub-section,.dlx-tools-section-title,.za-section-head,.dl-lib-workspace-head){margin-block-start:var(--ds-space-3)!important}
 html[data-brand-ready] body :is(.dlx-hub-section-heading,.dlx-tools-section-title,.za-section-head,.dl-lib-workspace-head) h2{letter-spacing:-.025em;line-height:1.25}
+
+
+/* Wide lesson data scrolls inside its own region in every appearance mode. */
+html[data-brand-ready] body :is(main[data-course],main.dlc-course-main,main .lesson,main .learning-clarity,main .cw-tab-panel)
+ :is(.learning-table-scroll,.experience-table-scroll,.table-scroll,.table-wrap,.table-responsive,.dlp-table-frame){
+ min-inline-size:0;max-inline-size:100%;overflow-x:auto;overscroll-behavior-inline:contain
+}
+html:has(body.ds-keyboard-open[data-responsive-page="practice"]){
+ scroll-padding-block-end:calc(var(--ds-keyboard-inset,0px) + 16px)
+}
+html body.ds-keyboard-open[data-responsive-page="practice"] #practiceDetail .ide-editor-toolbar{
+ position:static!important
+}

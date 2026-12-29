@@ -38,7 +38,7 @@ html[data-theme] body.dalp-admin-page.ac-ready .ac-roster-summary article span{f
 html[data-theme] body.dalp-admin-page.ac-ready .ac-roster-summary article strong{font:800 clamp(23px,2.7vw,31px)/1.1 "Plus Jakarta Sans",sans-serif;color:var(--admin-ink)}
 html[data-theme] body.dalp-admin-page.ac-ready .ac-roster-summary article small{font-size:10.5px;line-height:1.5;color:#675D58}
 html[data-theme] body.dalp-admin-page.ac-ready .ac-roster-panel{padding:clamp(15px,2vw,26px)!important;border:1px solid var(--admin-line)!important;border-radius:18px!important;box-shadow:none!important}
-html[data-theme] body.dalp-admin-page.ac-ready .ac-roster-filters{display:grid;grid-template-columns:repeat(4,minmax(155px,1fr));gap:12px;margin-bottom:18px;min-width:0}
+html[data-theme] body.dalp-admin-page.ac-ready .ac-roster-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:12px;margin-bottom:18px;min-width:0}
 html[data-theme] body.dalp-admin-page.ac-ready .ac-roster-filters label{min-width:0;display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700}
 html[data-theme] body.dalp-admin-page.ac-ready .ac-roster-filters :is(input,select){width:100%;min-width:0;min-height:45px;background:#F0EDDE!important;border:1px solid #E9DDD0!important;border-radius:11px!important;color:var(--admin-ink)}
 html[data-theme] body.dalp-admin-page.ac-ready .dalp-admin-table-wrap{width:100%;min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--admin-line);border-radius:14px;box-shadow:none!important}
@@ -73,12 +73,10 @@ html[data-theme] body[data-admin-console="reviews"].ac-ready :is(.review-inbox,.
 html[data-theme] body[data-admin-console="reviews"].ac-ready :is(.review-inbox-head,.review-filters,.review-publish){border-top:0!important}
 html[data-theme] body[data-admin-console="reviews"].ac-ready .review-empty{background:#F0EDDE!important;background-image:none!important}
 @media(max-width:960px){
- html[data-theme] body.dalp-admin-page.ac-ready .ac-roster-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
  html[data-theme] body.dalp-admin-page.ac-ready .ac-roster-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
  html[data-theme] body.dalp-admin-page.ac-ready .ac-admin-actions-unified{grid-template-columns:1fr!important}
 }
 @media(max-width:540px){
- html[data-theme] body.dalp-admin-page.ac-ready .ac-roster-filters{grid-template-columns:1fr}
  html[data-theme] body.dalp-admin-page.ac-ready .ac-roster-summary{gap:9px}
  html[data-theme] body.dalp-admin-page.ac-ready .ac-roster-summary article{padding:13px}
  html[data-theme] body.dalp-admin-page.ac-ready .ac-detail-sheet:not([hidden]){width:100%!important;border-radius:0!important;padding:16px!important}

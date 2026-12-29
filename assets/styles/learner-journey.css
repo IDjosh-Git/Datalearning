@@ -72,11 +72,6 @@ body[data-responsive-page="practice"] #practiceDetail :is(.ide-results-tabs,.ide
   overflow-wrap: anywhere;
 }
 @media (max-width: 900px) {
-  html[data-theme] body .tutor-chat.dl-tutor-keyboard #chatMessages {
-    min-block-size: 0 !important;
-    max-block-size: max(72px, calc(var(--dl-tutor-visible) - 240px)) !important;
-    height: auto !important;
-  }
   .tutor-chat #chatForm { padding-block-end: max(.45rem, env(safe-area-inset-bottom)); }
 }
 body[data-responsive-page="admin"] .ac-roster-panel .ac-roster-filters {
