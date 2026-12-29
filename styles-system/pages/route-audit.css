@@ -46,6 +46,15 @@ html[data-brand-ready] body .ds-insight-grid>article a{color:var(--dl-link)!impo
    precedence over old unlayered !important declarations. Keep scope narrow.
    Only transform and elevation may animate; published colour pairs are atomic. */
 @layer dl-critical-contrast {
+ html[data-brand-mode="dark"] body :is(
+  #certificateViewStatus,.verify-footnote>strong,#reviewGate,.za-mastery-course-total,
+  .za-mastery-how :is(.za-mastery-how-index,strong),#zaQuizBack,
+  .dlx-tools-section-title>.dlx-v5-overline,.dlx-tools-card :is(.dlx-tools-ordinal,.dlx-tools-micro)
+ ){color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
+ html[data-brand-ready] body :is(.dlx-tools-hero,.dlx-tools-next) .dlx-v5-primary{
+  background:var(--dl-action-bg)!important;color:var(--dl-action-text)!important;
+  -webkit-text-fill-color:var(--dl-action-text)!important;border-color:var(--dl-action-bg)!important
+ }
  html[data-brand-mode="light"] body.home :is(.premium-hero,.section-heading) .eyebrow{
   color:var(--dl-text)!important;-webkit-text-fill-color:var(--dl-text)!important
  }

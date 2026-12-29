@@ -201,6 +201,23 @@ try{
      await page.waitForFunction(()=>document.activeElement?.classList.contains('table-scroll')&&document.activeElement.scrollLeft>0);
      await plan.evaluate(element=>{element.scrollLeft=0;element.blur()});
     }
+    if(name==='discover'&&theme==='light'){
+     await page.keyboard.press('Control+k');
+     const search=page.getByRole('dialog',{name:'Search the DataLearning platform'});
+     const searchBox=search.getByRole('searchbox');
+     await search.waitFor({state:'visible'});
+     assert(await searchBox.evaluate(element=>element===document.activeElement),'Search opens with keyboard focus in the labelled field');
+     await page.keyboard.type('SQL');
+     const result=search.locator('.ps-result-grid a').first();
+     await result.waitFor({state:'visible'});
+     await page.keyboard.press('ArrowDown');
+     assert(await result.evaluate(element=>element===document.activeElement),'Arrow Down reaches the first search result');
+     await page.keyboard.press('Escape');
+     await search.waitFor({state:'hidden'});
+     const trigger=page.getByRole('button',{name:'Search courses and learning tools'});
+     assert(await trigger.evaluate(element=>element===document.activeElement),'Search restores focus on Escape');
+     assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+    }
     accessibility.push({name,route,theme,viewport:viewport.width,...await runAxe(page)});
    }
    if(findings.metrics.clsSession>.1)console.warn('Layout stability candidate',name,theme,viewport.width,findings.metrics.clsSession.toFixed(3),JSON.stringify(findings.metrics.shiftSources.slice(0,3)));

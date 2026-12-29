@@ -103,7 +103,7 @@ html body dialog.premium-search-dialog :is(button,a,input):focus-visible{outline
  html body dialog.premium-search-dialog .ps-footer>span{display:none!important}
  html body dialog.premium-search-dialog .ps-card{min-height:76px!important}
 }
-@media(prefers-reduced-motion:reduce){html body dialog.premium-search-dialog{animation:none!important;translate:none!important}html body .dlu-header .dlu-header-actions .dlu-search-button{transition:none!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){html body dialog.premium-search-dialog{animation:none!important;translate:none!important}}
 /* Study Tools: the primary action link covers the complete card, while preserving a real link for keyboard and screen-reader users. */
 body .dlx-tools-grid>.dlx-tools-card{position:relative!important;isolation:isolate!important;overflow:visible!important;
  border:1px solid #E8E1D8!important;background:linear-gradient(155deg,#FFFFFF 60%,var(--bw-ivory))!important;

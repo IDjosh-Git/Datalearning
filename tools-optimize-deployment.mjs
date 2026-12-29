@@ -56,7 +56,7 @@ export function prepareSharedAssets(output){
    for(const [i,tag] of tags.entries())html=html.replace(tag[0],i===0?'<script defer src="/assets/scripts/'+filename+'"></script>':'');
   }
   // These entry points use both default local typefaces above the fold.
-  if (['public-pages/landing.html','public-pages/free-lesson.html','preview.html','reference.html','practice.html','tutor.html','learning-lab.html'].includes(path.relative(output,f))) {
+  if (['public-pages/landing.html','public-pages/free-lesson.html','preview.html','reference.html','practice.html','tutor.html','learning-lab.html','study-tools.html','profile.html'].includes(path.relative(output,f))) {
    const fonts=['dm-sans','plus-jakarta-sans'].map(font=>'<link rel="preload" href="/assets/fonts/'+font+'-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>');
    html=html.replace('<head>','<head>'+fonts.join(''));
   }

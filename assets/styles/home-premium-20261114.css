@@ -53,3 +53,9 @@ body.za-discover .za-course-card:hover,body.za-discover .za-tool-grid>a:hover{tr
 #zaDiscoverCards{scroll-margin-top:120px}
 
 
+
+@layer dl-critical-contrast {
+  html[data-brand-mode=dark] body.za-discover :is(.za-section-head h2>span,.za-step-stack article>span,.za-tool-grid a>b) {
+    color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important;
+  }
+}

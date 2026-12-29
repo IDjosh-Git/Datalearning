@@ -3,7 +3,7 @@
 @font-face {
   font-family: 'DM Sans';
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
   font-weight: 100 1000;
   src: url(/assets/fonts/dm-sans-latin-ext-wght-normal.woff2) format('woff2');
   unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
@@ -13,7 +13,7 @@
 @font-face {
   font-family: 'DM Sans';
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
   font-weight: 100 1000;
   src: url(/assets/fonts/dm-sans-latin-wght-normal.woff2) format('woff2');
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
@@ -22,7 +22,7 @@
 @font-face {
   font-family: 'Plus Jakarta Sans';
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
   font-weight: 200 800;
   src: url(/assets/fonts/plus-jakarta-sans-cyrillic-ext-wght-normal.woff2) format('woff2');
   unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;
@@ -32,7 +32,7 @@
 @font-face {
   font-family: 'Plus Jakarta Sans';
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
   font-weight: 200 800;
   src: url(/assets/fonts/plus-jakarta-sans-vietnamese-wght-normal.woff2) format('woff2');
   unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
@@ -42,7 +42,7 @@
 @font-face {
   font-family: 'Plus Jakarta Sans';
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
   font-weight: 200 800;
   src: url(/assets/fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2) format('woff2');
   unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
@@ -52,7 +52,7 @@
 @font-face {
   font-family: 'Plus Jakarta Sans';
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
   font-weight: 200 800;
   src: url(/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2) format('woff2');
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
@@ -60,12 +60,12 @@
 /* Published brand tokens override historic decorative red while retaining semantic danger. */
 :root{--dl-brand-primary:#123B4A;--dl-brand-secondary:#183047;--dl-brand-accent:#B66B42;--dl-brand-background:#F8FAFC}
 html body{background-color:var(--dl-brand-background)}
-html body :is(.site-header,.top-nav,.app-header,.private-header,.admin-topbar,.ac-topbar,.ac-sidebar,.dlu-header){background:var(--dl-brand-secondary)!important}
+html body :is(.site-header,.top-nav,.app-header,.private-header,.admin-topbar,.ac-topbar,.ac-sidebar){background:var(--dl-brand-secondary)!important}
 html body :is(.admin-header,.admin-hero,.admin-page-header,.private-page-header,.private-hero,.page-hero,.dashboard-hero,.course-hero,.academy-hero,.dlx-private-hero,.admin-banner,.profile-hero,.tutor-hero,.progress-hero){background:linear-gradient(118deg,var(--dl-brand-secondary),var(--dl-brand-primary))!important}
 html body :is(.btn-primary,.button-primary,.primary-btn,.auth-submit,.btn--primary,button[type="submit"]:not(.icon-button):not(.search-trigger)):not(.danger):not([data-variant="danger"]){background:var(--dl-brand-primary)!important;border-color:var(--dl-brand-primary)!important;color:white!important}
-html body :is(.dlu-nav-link:hover,.dlu-dropdown-link:hover,.ac-side-link:is(:hover,.ac-selected,[aria-current="page"])){border-color:var(--dl-brand-accent)!important}
+html body :is(.ac-side-link:is(:hover,.ac-selected,[aria-current="page"])){border-color:var(--dl-brand-accent)!important}
 html body :is(a,button,input,select,textarea):focus-visible{outline-color:var(--dl-brand-accent)!important}
-html body :is(.dlp-brand,.dlu-brand,.ac-brand){color:var(--dl-brand-secondary)}
+html body :is(.dlp-brand,.ac-brand){color:var(--dl-brand-secondary)}
 /* Do not overwrite errors, destructive actions, or critical alerts. */
 
 
@@ -86,11 +86,11 @@ body{color:var(--dl-text)}
  --premium-ink:var(--dl-text);--premium-surface:var(--dl-surface);
  --premium-canvas:var(--dl-brand-background);
 }
-html body :is(.site-header,.top-nav,.app-header,.private-header,.admin-topbar,.ac-topbar,.ac-sidebar,.dlu-header,.dlp-header){
+html body :is(.site-header,.top-nav,.app-header,.private-header,.admin-topbar,.ac-topbar,.ac-sidebar,.dlp-header){
  background:var(--dl-brand-secondary)!important;color:#FFFFFF!important;
 }
-html body :is(.dlu-header,.dlp-header,.ac-topbar) a,
-html body :is(.dlu-header,.dlp-header,.ac-topbar) button{color:#FFFFFF}
+html body :is(.dlp-header,.ac-topbar) a,
+html body :is(.dlp-header,.ac-topbar) button{color:#FFFFFF}
 html body :is(.za-card,.za-progress-card,.ps-card,.dl-card,.ac-card,.admin-card,.course-card,.dl-catalog-card){
  background-color:var(--dl-surface);border-color:var(--dl-border);
 }
@@ -101,7 +101,7 @@ html body :is(.btn-primary,.button-primary,.primary-btn,.auth-submit,.btn--prima
 html body :is(.za-section-kicker,.za-section-head p,.dl-muted,.text-muted,.ac-muted){color:var(--dl-muted)}
 html body :is(input,select,textarea){border-color:var(--dl-border);color:var(--dl-text)}
 html body :is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--dl-brand-primary)!important;outline-offset:3px}
-html body :is(.dlu-primary-links,.dlp-links) a:focus-visible{outline-color:#FFFFFF!important}
+html body :is(.dlp-links) a:focus-visible{outline-color:#FFFFFF!important}
 html body :is(.ac-side-link[aria-current=page],.ac-side-link.ac-selected){border-inline-start:3px solid var(--dl-brand-accent)}
 html body :is(.error,.alert-danger,.text-danger,[role=alert]){--dl-danger:#B42318}
 @media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto}}
@@ -118,14 +118,14 @@ html body :is(.error,.alert-danger,.text-danger,[role=alert]){--dl-danger:#B4231
 }
 html body{background-color:var(--dl-brand-background,#F8FAFC);color:var(--dl-text)}
 /* Cross-page navigation, footer, card, form and button treatments are driven by published branding. */
-html body :is(.dlu-header,.dlp-header,.ac-topbar,.admin-topbar,.private-header){background-color:var(--dl-brand-secondary,#183047)!important}
-html body :is(.dlu-header,.dlp-header,.ac-topbar) :is(a,button){color:#FFFFFF}
+html body :is(.dlp-header,.ac-topbar,.admin-topbar,.private-header){background-color:var(--dl-brand-secondary,#183047)!important}
+html body :is(.dlp-header,.ac-topbar) :is(a,button){color:#FFFFFF}
 html body :is(.za-course-card,.dlc-course-card,.dlx-hub-card,.dlp-paths article,.za-card,.ac-card,.admin-card,.course-card){border-color:var(--dl-border);}
 html body :is(input,select,textarea){color:var(--dl-text);border-color:var(--dl-border)}
 html body :is(input,textarea)::placeholder{color:var(--dl-muted);opacity:1}
 html body :is(.btn-primary,.button-primary,.primary-btn,.auth-submit,.btn--primary,.za-btn-primary):not(.danger):not([data-variant=danger]){background:var(--dl-brand-primary,#123B4A)!important;border-color:var(--dl-brand-primary,#123B4A)!important;color:#FFFFFF!important}
 html body :is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--dl-brand-primary,#123B4A)!important;outline-offset:3px}
-html body :is(.dlu-header,.dlp-header,.ac-topbar) :is(a,button):focus-visible{outline-color:#FFFFFF!important}
+html body :is(.dlp-header,.ac-topbar) :is(a,button):focus-visible{outline-color:#FFFFFF!important}
 /* Footer formerly retained the old black/ivory palette; use live brand tokens. */
 html body footer.dalp-public-footer,html body .dlp-footer.dalp-public-footer{background:var(--dl-brand-secondary,#183047)!important;color:#F7F2EA!important}
 html body footer.dalp-public-footer .dlx-v5-footer-banner{background:var(--dl-brand-primary,#123B4A)!important}
@@ -308,8 +308,8 @@ html:root body .dlx-tools-hero .dlx-v5-primary {
 /* Published Appearance: final app-wide palette override */
 html,body{background:var(--dl-brand-background)!important;background-image:none!important;color:var(--dl-text)!important}
 body :is(main,.za-page,.dl-page,.dlp-page,.ac-main-frame,.ac-page-area,.admin-main,.workspace-main,.page-shell,.page-content,.private-main,.dlp-main,.za-main){background:transparent!important;background-image:none!important;color:var(--dl-text)!important}
-body :is(.site-header,.top-nav,.app-header,.private-header,.admin-topbar,.ac-topbar,.dlu-header,.dlp-header,.academy-header){background:var(--dl-gradient-header)!important;background-image:var(--dl-gradient-header)!important;color:#fff!important;border-color:var(--dl-border)!important}
-body :is(.site-header,.top-nav,.app-header,.private-header,.admin-topbar,.ac-topbar,.dlu-header,.dlp-header,.academy-header) :is(a,button,span,small,strong,svg,.app-icon){color:#fff!important;stroke:currentColor}
+body :is(.site-header,.top-nav,.app-header,.private-header,.admin-topbar,.ac-topbar,.dlp-header,.academy-header){background:var(--dl-gradient-header)!important;background-image:var(--dl-gradient-header)!important;color:#fff!important;border-color:var(--dl-border)!important}
+body :is(.site-header,.top-nav,.app-header,.private-header,.admin-topbar,.ac-topbar,.dlp-header,.academy-header) :is(a,button,span,small,strong,svg,.app-icon){color:#fff!important;stroke:currentColor}
 body :is(.ac-sidebar,aside[class*=sidebar],[class*=sidebar],[data-sidebar]){background:linear-gradient(160deg,var(--dl-brand-secondary),var(--dl-brand-primary))!important;color:#fff!important;border-color:var(--dl-brand-accent)!important}
 body :is(.ac-sidebar,aside[class*=sidebar],[class*=sidebar],[data-sidebar]) :is(a,button,span,strong,p,small,svg,.app-icon){color:#fff!important;stroke:currentColor}
 body :is(.ac-side-link,[class*=sidebar] a):is(:hover,.active,.selected,[aria-current=page],.ac-selected){background:color-mix(in srgb,var(--dl-brand-accent) 22%,var(--dl-brand-secondary))!important;color:#fff!important;border-color:var(--dl-brand-accent)!important}
@@ -528,7 +528,7 @@ html body [data-academy-navigation] .academy-header .academy-menu-button svg{col
 html[data-brand-contrast="light-on-dark"] body :is(h1,h2,h3,h4,p,li,label,small,dt,dd,th,td,legend,.text-muted,.dl-muted,.za-muted,.ac-muted,.section-description):not(.text-danger):not(.error):not([role="alert"]) {
   color: var(--dl-text, #FFFFFF) !important;
 }
-html[data-brand-contrast="light-on-dark"] body :is(.dlu-header,.dlp-header,.ac-topbar,.admin-topbar,.private-header,.za-hero,.dl-home-hero,.dlp-hero,.admin-header,.admin-hero,.admin-page-header,.private-page-header,.private-hero,.page-hero,.dashboard-hero,.course-hero,.academy-hero,.dlx-private-hero,.admin-banner,.profile-hero,.tutor-hero,.progress-hero) :is(h1,h2,h3,h4,p,li,label,small,a,button,span) {
+html[data-brand-contrast="light-on-dark"] body :is(.dlp-header,.ac-topbar,.admin-topbar,.private-header,.za-hero,.dl-home-hero,.dlp-hero,.admin-header,.admin-hero,.admin-page-header,.private-page-header,.private-hero,.page-hero,.dashboard-hero,.course-hero,.academy-hero,.dlx-private-hero,.admin-banner,.profile-hero,.tutor-hero,.progress-hero) :is(h1,h2,h3,h4,p,li,label,small,a,button,span) {
   color: #FFFFFF !important;
 }
 html body :is(.za-card,.za-progress-card,.ps-card,.dl-card,.ac-card,.admin-card,.course-card,.dl-catalog-card,.za-course-card,.dlc-course-card,.dlx-hub-card,.dlp-paths article,.ac-stat-card,.ac-kpi-card,.ac-metric-card,.stat-card,.mld-stat,.dashboard-card) {
@@ -555,10 +555,6 @@ html body.home .hero-actions a.cta.ghost {
 
 
 /* Align the two mobile learning helpers on one fixed action rail. */
-@media(max-width:600px){
-
-
-}
 html,body{min-height:100%;background-color:var(--dl-brand-background,#F8FAFC)}
 
 
@@ -706,4 +702,4 @@ html[data-brand-ready] body [data-academy-navigation] dialog.academy-menu[open] 
 html[data-brand-ready] body [data-academy-navigation] dialog.academy-menu[open] :is(a,button,summary):focus-visible{outline:2px solid var(--dl-link)!important;outline-offset:2px!important}
 @media(max-height:540px){html[data-brand-ready] body [data-academy-navigation] dialog.academy-menu[open] .academy-menu-intro{padding-block:10px!important}html[data-brand-ready] body [data-academy-navigation] dialog.academy-menu[open] .academy-menu-intro p,html[data-brand-ready] body [data-academy-navigation] dialog.academy-menu[open] .academy-menu-footer-copy{display:none!important}}
 /* Built-in mark is generated from the selected background; no separate tile palette. */
-html[data-brand-ready] body :is(img[data-brand-logo],img[data-academy-logo],img[data-footer-logo],.dlp-brand img,.dlu-brand img,.ac-brand img,.dlx-loader-brand-logo){background:var(--dl-logo-background,var(--dl-brand-background))!important;object-fit:contain!important}
+html[data-brand-ready] body :is(img[data-brand-logo],img[data-academy-logo],img[data-footer-logo],.dlp-brand img,.ac-brand img,.dlx-loader-brand-logo){background:var(--dl-logo-background,var(--dl-brand-background))!important;object-fit:contain!important}

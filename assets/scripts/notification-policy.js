@@ -55,7 +55,7 @@ function init(){
  let scheduled=false;
  const place=()=>{
   scheduled=false;
-  const ai=document.getElementById('dl-float-coach'),pulse=document.querySelector('.lc-launch.lc-pulse-trigger'),toolbar=page==='practice'?document.querySelector('.hub-actions'):null,tools=page==='tutor'?document.getElementById('tutorToolsPanel'):null;
+  const ai=document.getElementById('dl-float-coach'),pulse=document.querySelector('.lc-launch.lc-pulse-trigger'),toolbar=page==='practice'?document.querySelector('.hub-actions'):null,tools=page==='tutor'?document.getElementById('tutorStudyPulse'):null;
   if(toolbar){if(ai){const target=ai.classList.contains('is-open')?body:toolbar;if(ai.parentElement!==target)target.append(ai)}if(pulse&&pulse.parentElement!==toolbar)toolbar.append(pulse)}
   if(tools&&pulse&&pulse.parentElement!==tools)tools.append(pulse);
   body.classList.toggle('ds-has-ai',!!ai||!!document.getElementById('dl-public-ai'));

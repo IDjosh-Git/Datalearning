@@ -281,3 +281,11 @@ body[data-library-page="reference"] .dl-lib-hero-preview .dl-lib-preview-stat sm
     .dl-lib-card-actions .dl-lib-open, #referencePageInfo, #referenceNext
   ) {color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
 }
+
+@layer dl-critical-contrast {
+  html[data-brand-ready] body[data-library-page=prompts] :is(.dl-lib-resource-actions>span,.dl-lib-prompt-id),
+  html[data-brand-mode=dark] body[data-library-page=prompts] :is(
+    #savedToggle,#clearFilters,#downloadBtn,.dl-lib-resource-actions>a,
+    .prompt-card .dl-lib-tag,.prompt-card h3,#promptPageInfo,#promptNext
+  ) {color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
+}

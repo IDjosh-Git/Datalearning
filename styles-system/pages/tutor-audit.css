@@ -1,3 +1,8 @@
+/* Reserve room for the asynchronously mounted Study Pulse and tutor status. */
+@media(min-width:901px){
+ body[data-responsive-page="tutor"] #tutorStudyPulse{min-block-size:60px}
+ body[data-responsive-page="tutor"] #chatNote{min-block-size:46px!important;box-sizing:border-box!important}
+}
 
 /* One mobile viewport owner. The hidden scrim must not consume a grid row.
    Keep the existing keyboard-aware composer and accessible drawer controller. */

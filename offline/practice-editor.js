@@ -11,7 +11,7 @@
   let worker, timer, busy = false;
 
   byId('instructions').textContent = python
-    ? 'Run and check Python standard-library challenges without a connection. Third-party packages are available in the online Practice Arena. This file does not store or sync your work.'
+    ? 'Run and check Python challenges with the standard library, pandas and NumPy without a connection. This file does not store or sync your work.'
     : 'Run SQL queries or spreadsheet formulas without a connection. Checks use the sample and two variations. This file does not store or sync your work.';
   const groups = new Map();
   for (const task of tasks) {

@@ -30,18 +30,18 @@ img,video{height:auto}
 :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]){border-color:var(--dl-border)}
 :is(input,textarea)::placeholder{color:var(--dl-muted);opacity:1}
 :is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--dl-brand-primary)!important;outline-offset:3px}
-:is(.dlu-header,.dlp-header,.ac-topbar,.private-header,.admin-topbar) :is(a,button,[tabindex]):focus-visible,
+:is(.dlp-header,.ac-topbar,.private-header,.admin-topbar) :is(a,button,[tabindex]):focus-visible,
 :is(.dl-home-hero,.dlp-hero,.admin-hero,.dashboard-hero) :is(a,button,[tabindex]):focus-visible{outline-color:#fff!important}
 /* Keep readable page widths without disturbing full-width banners or dashboard grids. */
 :is(.za-container,.dlp-container,.dlx-container,.dlc-container,.public-container,.academy-container){width:min(var(--dl-page-max),calc(100% - 2 * var(--dl-page-gutter)));max-width:var(--dl-page-max);margin-inline:auto}
 :is(.za-card,.za-course-card,.dlc-course-card,.dlx-hub-card,.dlp-paths article,.ac-card,.admin-card,.course-card,.dl-card){border-color:var(--dl-border);box-shadow:var(--dl-shadow-card)}
 :is(.za-card,.za-course-card,.dlc-course-card,.dlx-hub-card,.dlp-paths article,.ac-card,.admin-card,.course-card,.dl-card):where(:not([class*="dark"])){background-color:var(--dl-surface)}
-:is(.dlu-header,.dlp-header,.ac-topbar,.admin-topbar,.private-header){background-color:var(--dl-brand-secondary)!important}
+:is(.dlp-header,.ac-topbar,.admin-topbar,.private-header){background-color:var(--dl-brand-secondary)!important}
 :is(.btn-primary,.button-primary,.primary-btn,.auth-submit,.btn--primary,.za-btn-primary):not(.danger):not([data-variant="danger"]){background:var(--dl-brand-primary)!important;border-color:var(--dl-brand-primary)!important;color:#fff!important}
 :is(.btn-primary,.button-primary,.primary-btn,.auth-submit,.btn--primary,.za-btn-primary):not(.danger):not([data-variant="danger"]):hover{filter:brightness(.92)}
 :is(.text-danger,.error-text,.field-error){color:var(--dl-danger)}
 /* Avoid clipped dropdowns, long tab rows, and overflowing grids. */
-:is(.dlu-dropdown,.dlp-dropdown,.nav-dropdown){max-width:min(94vw,760px)}
+:is(.dlp-dropdown,.nav-dropdown){max-width:min(94vw,760px)}
 :is(.ac-section-tabs,.my-learning-tabs,.learning-tabs,[role="tablist"]){max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin}
 :is(.ac-section-tabs,.my-learning-tabs,.learning-tabs,[role="tablist"]) > *{flex-shrink:0}
 :is(.za-course-grid,.dlc-course-grid,.dlx-hub-grid,.dlp-paths,.r17-pathway-grid){min-width:0}

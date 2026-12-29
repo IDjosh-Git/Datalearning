@@ -225,3 +225,14 @@ body[data-responsive-page="capstone"] .cap-rubric b{color:#770101!important;font
 body[data-responsive-page="capstone"] .cap-progress-track>div{background:linear-gradient(90deg,#023048,#C58A69)!important}
 @media(max-width:760px){body[data-responsive-page="capstone"] .cap-hero{border-radius:0 0 22px 22px!important}body[data-responsive-page="capstone"] .cap-drop{padding:20px!important}}
 @media(prefers-reduced-motion:reduce){body[data-responsive-page="capstone"] .cap-track{transition:none}}
+
+@layer dl-critical-contrast {
+  html[data-brand-mode=dark] body[data-responsive-page=capstone-guide] .dl-optional-trigger,
+  html[data-brand-mode=dark] body[data-responsive-page=capstone] :is(
+    .lp-eyebrow,.capstone-path-v74>summary,.cap-retry,#learnerName,#projectTitle,#projectSummary,
+    .cap-choose,.cap-rebuild-review-journey>span
+  ) {color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
+  html[data-brand-mode=dark] body[data-responsive-page=capstone] .cap-side-panel>.cap-kicker {
+    color:#770101!important;-webkit-text-fill-color:#770101!important;
+  }
+}

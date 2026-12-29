@@ -70,3 +70,13 @@ html[data-theme="light"] body.auth-page button.auth-submit[type="submit"]{
   html[data-theme="light"] body.auth-page.auth-page .auth-shell { width: calc(100% - 20px) !important; }
   html[data-theme="light"] body.auth-page.auth-page .auth-minimal-foot { justify-content: center !important; text-align: center !important; }
 }
+
+@layer dl-critical-contrast {
+  html[data-brand-mode=dark] body.auth-page .auth-brand-wordmark {
+    color:var(--dl-text)!important;-webkit-text-fill-color:var(--dl-text)!important;
+  }
+  html[data-brand-mode=dark] body.auth-page #configWarn {
+    background:var(--dl-card-bg)!important;border-color:var(--dl-card-border)!important;
+    color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important;
+  }
+}

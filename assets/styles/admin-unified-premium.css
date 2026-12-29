@@ -372,3 +372,18 @@ html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-rea
 /* Keep sidebar labels legible while letting the selected border follow the appearance accent. */
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-shell>.ac-sidebar{--admin-nav-muted:#fff}
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-side-nav a.ac-side-link:is(.ac-selected,[aria-current="page"]){border-color:var(--dl-brand-accent,#B66B42)!important}
+
+@layer dl-critical-contrast {
+  html[data-brand-ready] body.dalp-admin-page .ac-courses-hero-link {
+    background:var(--dl-action-bg)!important;color:var(--dl-action-text)!important;
+    -webkit-text-fill-color:var(--dl-action-text)!important;
+  }
+  html[data-brand-mode=dark] body.dalp-admin-page :is(
+    #adminNotice,#adminUpdated,.ac-action-card strong,.ac-inline-link,.ac-capstone-link,
+    .ac-chart-legend,.ac-chart-label,.ac-course-symbol,.ac-directory-account strong,.ac-progress-cell strong
+  ) {color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
+  html[data-brand-mode=dark] body.dalp-admin-page .ac-capstone-meta>small {
+    background:var(--dl-card-bg)!important;color:var(--dl-card-text)!important;
+    -webkit-text-fill-color:var(--dl-card-text)!important;
+  }
+}

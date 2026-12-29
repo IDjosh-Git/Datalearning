@@ -36,10 +36,12 @@ export async function verifyOfflinePractice(browser, dist) {
     await check(formula, null, /All three checks matched/);
 
     await open('offline-python.html');
-    assert(await page.locator('optgroup[label="Python"] option').count() > 50);
+    assert.equal(await page.locator('optgroup[label="Python"] option').count(), 54);
     await check('py_sales_total', null, /Python checks completed/);
     await check('py_sales_total', 'def total_sales(numbers):\n    return -1', /did not complete the checks/);
     await check('py_average', null, /Python checks completed/);
+    await check('py_pandas', null, /Python checks completed/);
+    await check('py_extended_46', null, /Python checks completed/);
     assert.deepEqual(external, []);
     console.log('PASS disconnected SQL, Excel-style formulas and Python practice, keyboard execution and 320px reflow');
   } finally {

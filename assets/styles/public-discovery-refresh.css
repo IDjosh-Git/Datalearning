@@ -180,3 +180,12 @@ html body.public-guide main:has(>.dl-catalog-hero) { padding-top: clamp(22px,4vw
 .dl-compact-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .dl-compact-card-head img { flex: none; object-fit: contain; }
 .dl-compact-card-head .dl-compact-tag { margin: 0; }
+
+@layer dl-critical-contrast {
+  html[data-brand-mode=light] body.public-guide .landing-section>.eyebrow {
+    color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important;
+  }
+  html[data-brand-mode=dark] body :is(.dl-career-card ol a,.start-hero .ghost,.start-hero .hero-visual>strong,.dl-public-choice .dl-choice-grid a>b) {
+    color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important;
+  }
+}

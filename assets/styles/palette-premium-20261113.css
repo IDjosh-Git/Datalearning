@@ -57,15 +57,6 @@ html[data-theme="light"] body.dlp-course-v29{
 }
 html[data-theme="light"] body:where(.dalp-admin-page,.dalp-account-page,.profile-page,.dalp-utility-page) :is(.ac-page-area,.ac-main-frame,.dalp-admin-main,.mld-container,.profile-shell,.px-utility-main){background-image:none!important}
 /* Public navigation stays light and legible; the shared accent is consistent. */
-html[data-theme="light"] body .dlu-header{
- background:linear-gradient(100deg,#F0EDDE 0%,#FFFFFF 52%,#F6F0E8 100%)!important;
- border-bottom:1px solid #E8E1D8!important;
- box-shadow:0 8px 24px rgba(11,9,9,.07)!important;
-}
-html[data-theme="light"] body .dlu-brand-name b{color:#023048!important}
-html[data-theme="light"] body .dlu-primary-links a:hover,
-html[data-theme="light"] body .dlu-primary-links a[aria-current="page"]{background:#F6F0E8!important;color:#023048!important}
-html[data-theme="light"] body .dlu-primary-links a[aria-current="page"]::after{background:var(--dl-gradient-accent)!important}
 /* Premium authenticated sidebar: dark, but not covered by a page-wide overlay. */
 html[data-theme] body.ac-ready .ac-sidebar{
  background:linear-gradient(165deg,#0B0909 0%,#023048 58%,#023048 100%)!important;
@@ -176,7 +167,7 @@ html[data-theme] body :is(.ac-page-area,.profile-shell,.mld-container,.cert-view
  html[data-theme] body :is(.account-overview.mld-hero,.profile-hero,.ip-hero,.review-hero,.px-utility-hero,.cert-view-header,.ac-welcome.ac-command-hero,#admin-courses .ac-courses-heading,.ac-roster>.ac-section-header){border-radius:18px!important}
  html[data-theme] body.ac-ready .ac-topbar{min-height:64px!important}
 }
-@media(prefers-reduced-motion:reduce){html[data-theme] body :is(.ac-topbar,.dlu-header,.ac-sidebar){transition:none!important}}
+@media(prefers-reduced-motion:reduce){html[data-theme] body :is(.ac-topbar,.ac-sidebar){transition:none!important}}
 /* Remove obsolete ambient page overlays from authenticated workspaces. */
 html[data-theme] body[data-private-workspace="true"]::before,
 html[data-theme] body[data-private-workspace="true"]::after{content:none!important;display:none!important}

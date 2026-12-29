@@ -6,3 +6,11 @@
 .dlp-library-navigation a span { font-size:.87rem; opacity:.8; }
 .dlp-library-navigation a:hover, .dlp-library-navigation a:focus-visible { border-color:currentColor; }
 @media(max-width:680px){.dlp-library-navigation{grid-template-columns:1fr;gap:9px}.dlp-library-navigation a{padding:14px 16px}}
+
+@layer dl-critical-contrast {
+  html[data-brand-mode=dark] body #masterLearningPath :is(
+    .dlp-intro-side>a, .dlp-level-count, button[data-level]>strong, button[data-level]>span,
+    .dlp-mini-kicker, .dlp-outcomes>summary strong, #dlpCollapseAll,
+    .dlp-module-index, .dlp-module-label>strong, .dlp-module-meta
+  ) {color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
+}

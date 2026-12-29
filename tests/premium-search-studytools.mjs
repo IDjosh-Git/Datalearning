@@ -20,7 +20,8 @@ for(const token of ['premiumSearchDialog','ps-filter-list','aria-expanded','aria
 assert(!search.includes("['progress.html'"),'Retired admin progress destination must not be advertised in search');
 const styles=read(css);
 const unified=read('assets/styles/navigation-search-signout.css');
-assert(unified.includes('premium-search-trigger.dalp-unified-search')&&unified.includes('.dalp-public-session-card'),'Shared search and session card styles are present');
+assert(unified.includes('premium-search-trigger.dalp-unified-search'),'Shared search styles are present');
+assert(read('assets/styles/academy-navigation.css').includes('.academy-account'),'The current menu provides learner account styles');
 for(const token of ['dialog.premium-search-dialog','ps-result-grid','max-width:640px','dlx-tools-grid>.dlx-tools-card>a::after','focus-visible','prefers-reduced-motion'])assert(styles.includes(token),`Search style missing: ${token}`);
 const hub=read('study-tools.html');
 const destinations=['learning-coach.html','learning-lab.html','practice.html','reference.html','prompt-library.html'];

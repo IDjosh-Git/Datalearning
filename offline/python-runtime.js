@@ -5,18 +5,18 @@ const resourceTypes = {
 };
 
 // Pyodide reads its bundled runtime through fetch. Serve those resources from
-// memory and reject every other request, including optional package downloads.
+// memory and reject every other request, including unbundled package downloads.
 self.fetch = async input => {
   const url = new URL(typeof input === 'string' ? input : input.url || input.href, 'https://offline.invalid/');
   const name = url.origin === 'https://offline.invalid' ? url.pathname.slice(1) : '';
   const bytes = embeddedPython[name];
   if (!bytes) throw new Error('This resource is not included in offline Python.');
-  return new Response(Uint8Array.fromBase64(bytes), { headers: { 'Content-Type': resourceTypes[name] } });
+  return new Response(Uint8Array.fromBase64(bytes), { headers: { 'Content-Type': resourceTypes[name] || 'application/zip' } });
 };
 
 let python;
 const runPythonChallenge = async ({ task, code, grade }) => {
-  python ||= await loadPyodide({ indexURL: 'https://offline.invalid/' });
+  python ||= await loadPyodide({ indexURL: 'https://offline.invalid/', packages: ['numpy', 'pandas'] });
   const namespace = python.toPy({ __name__: '__main__' });
   let printed = '';
   const append = text => {

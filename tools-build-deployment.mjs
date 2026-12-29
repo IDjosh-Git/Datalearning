@@ -27,6 +27,6 @@ bundlePageStyles(output);
 cleanDeploymentStyles(output);
 optimizeDeployment(output);
 await preparePwa(output);
-packOfflinePractice(output);
+await packOfflinePractice(output);
 addPublicSpeedInsights(output);
 console.log('Built clean static deployment: duplicate catalogue and progress pages, source, tests, database scripts and release reports excluded.');

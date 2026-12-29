@@ -81,9 +81,9 @@
   paint();const b=current,name=String(b.name||fallback.name).trim();originalTitle??=document.title;
   const title=originalTitle.replace(/DataLearning|Data Analysis Learning Path|data learning/gi,()=>name);if(document.title!==title)document.title=title;
   document.querySelectorAll('meta[name="theme-color"]').forEach(el=>{if(el.content!==b.secondary)el.content=b.secondary});
-  document.querySelectorAll('.dlp-brand span,.dlu-brand-name,.dlx-loader-wordmark,.brand-name,[data-brand-name],[data-academy-name],.ac-brand strong').forEach(el=>{if(el.dataset.brandOriginal===undefined)el.dataset.brandOriginal=el.textContent||'';if(el.textContent!==name)el.textContent=name});
+  document.querySelectorAll('.dlp-brand span,.dlx-loader-wordmark,.brand-name,[data-brand-name],[data-academy-name],.ac-brand strong').forEach(el=>{if(el.dataset.brandOriginal===undefined)el.dataset.brandOriginal=el.textContent||'';if(el.textContent!==name)el.textContent=name});
   const src=logoFor(b);
-  document.querySelectorAll('img[src*="da-logo"],img[data-brand-logo],img[data-academy-logo],img[data-footer-logo],.dlp-brand img,.dlu-brand img,.ac-brand img').forEach(el=>{if(['brandPreviewLogo','brandAppIcon'].includes(el.id))return;if(el.dataset.brandLogo===undefined)el.dataset.brandLogo='';if(el.getAttribute('src')!==src)el.src=src;if(el.alt!==name+' logo')el.alt=name+' logo'});
+  document.querySelectorAll('img[src*="da-logo"],img[data-brand-logo],img[data-academy-logo],img[data-footer-logo],.dlp-brand img,.ac-brand img').forEach(el=>{if(['brandPreviewLogo','brandAppIcon'].includes(el.id))return;if(el.dataset.brandLogo===undefined)el.dataset.brandLogo='';if(el.getAttribute('src')!==src)el.src=src;if(el.alt!==name+' logo')el.alt=name+' logo'});
   document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(el=>{const size=el.rel==='apple-touch-icon'?180:32;const href='/api/branding?icon='+size+'&v='+encodeURIComponent(b.version||0);if(el.getAttribute('href')!==href)el.href=href;if(el.type!=='image/png')el.type='image/png'});
   let link=document.getElementById('dl-published-appearance');if(!link){link=document.createElement('link');link.id='dl-published-appearance';link.rel='stylesheet';link.href='/assets/styles/brand-runtime.css?v=workspace-53';(document.body||document.head).append(link);}
   syncLoaderLogo();

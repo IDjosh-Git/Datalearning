@@ -74,13 +74,13 @@ function commandRecords(){
 }
 const searchIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>';
 function init(){if(document.getElementById('premiumSearchDialog'))return;
- const unifiedHeader=document.querySelector('.academy-header .academy-actions, .dlu-header .dlu-header-actions');
+ const unifiedHeader=document.querySelector('.academy-header .academy-actions');
  const header=document.querySelector('.dalp-global-header .dalp-global-inner');
  const privateTop=document.querySelector('.ac-topbar .ac-top-actions');
  const quizTop=document.querySelector('.dl-quiz-nav-actions');
  const sharedHeader=document.querySelector('.dlx-header-inner,.za-header-inner');
  const trigger=document.createElement('button');trigger.type='button';trigger.className='premium-search-trigger dalp-unified-search';trigger.setAttribute('aria-label','Search courses and learning tools');trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','premiumSearchDialog');trigger.setAttribute('aria-expanded','false');trigger.innerHTML=searchIcon+'<span>Search learning</span><kbd>'+(/Mac|iPhone|iPad/i.test(navigator.platform||'')?'⌘ K':'Ctrl K')+'</kbd>'; 
- if(unifiedHeader){trigger.classList.add('dlu-search-button');unifiedHeader.prepend(trigger);}
+ if(unifiedHeader){unifiedHeader.prepend(trigger);}
  else if(header){const nav=header.querySelector('.dalp-global-nav');header.insertBefore(trigger,header.querySelector('.dalp-global-toggle')||nav||null);}
  else if(sharedHeader){let actions=sharedHeader.querySelector('.dlx-utility-actions');if(!actions){actions=document.createElement('div');actions.className='dlx-utility-actions';actions.setAttribute('aria-label','Quick learning tools');const menu=sharedHeader.querySelector('.dlx-menu-button,.za-menu-open');sharedHeader.insertBefore(actions,menu||null);}trigger.classList.add('dlx-header-search');actions.append(trigger);} 
  else if(privateTop){privateTop.prepend(trigger);}

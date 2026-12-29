@@ -23,12 +23,16 @@ assert(!read('auth.html').includes('navigation-search-signout.css'),'Sign-in ent
 for(const part of ["trigger.className='premium-search-trigger dalp-unified-search'",'Search learning','ps-result-grid','ctrlKey','metaKey','aria-expanded']){
  assert(search.includes(part),`Unified search retained ${part}`);
 }
-for(const part of ['dalpGlobalLogout','dalp-public-signout','dalpPublicSessionCard','dlu-nav-content','dalp-session-email','Administrator account','Learner account','dalp:auth-ready','DALP_SERVER_SESSION?.clear()']){
+for(const part of ['dalpGlobalLogout','dalp-public-signout','dalp:auth-ready','DALP_SERVER_SESSION?.clear()']){
  assert(auth.includes(part),`Safe public sign-out retained ${part}`);
 }
-for(const part of ['button.premium-search-trigger.dalp-unified-search','min-width:1360px','max-width:360px','min-width:1650px','dalp-public-signout','dalp-public-session-card','dlu-nav-scroll{box-sizing:border-box','focus-visible','prefers-reduced-motion']){
+for(const part of ['button.premium-search-trigger.dalp-unified-search','min-width:1360px','max-width:360px','min-width:1650px','dalp-public-signout','focus-visible','prefers-reduced-motion']){
  assert(css.includes(part),`Shared responsive UI missing ${part}`);
 }
+for(const file of fs.readdirSync(path.join(root,'assets/styles')).filter(file=>file.endsWith('.css'))){
+ assert(!/\.dlu-[\w-]+/.test(read('assets/styles/'+file)),file+' must not style the retired navigation');
+}
+assert(search.includes("querySelector('.academy-header .academy-actions')"),'Search uses the current Academy navigation');
 assert(!read('assets/styles/public-search-premium.css').includes('/* Unified search action.'),'Retired duplicate public search styling');
 assert(!read('assets/styles/private-premium-rebuild.css').includes('/* Match the public search bar'),'Retired duplicate private search styling');
 console.log(`PASS shared Search and premium Sign Out across ${routes.length} app pages; public/private responsive and authenticated actions`);

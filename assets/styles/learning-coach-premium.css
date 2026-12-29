@@ -96,3 +96,26 @@ body[data-responsive-page="learning-coach"] :is(.ss-setup,.ss-plan,.ss-recall,.s
   grid-column:2;justify-self:start;width:auto;max-width:100%;
  }
 }
+
+@layer dl-critical-contrast {
+  html[data-brand-mode=dark] body[data-study-tool-page=coach] :is(
+    .dlst-breadcrumb>a,.ss-step-badge,.ss-kicker,.ss-learning-method>strong,
+    .ss-learning-method li>span,.ss-learning-method li b,
+    #ss-course-label,#ss-plan-description,#ss-time-badge,#ss-plan-count,#ss-percent,
+    .ss-session-number,.ss-session-copy strong,button[data-focus],.ss-check>span,.ss-session-links>a,
+    #ss-export,#ss-import,#ss-reveal,#ss-tutor-link,#ss-studio-link,.dlst-next-actions>a,.mastery-option
+  ) {color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important}
+
+  html[data-brand-mode=dark] body[data-study-tool-page=coach] .ss-success-tip {
+    background:var(--dl-card-bg)!important;color:var(--dl-card-text)!important;
+  }
+  html[data-brand-mode=dark] body[data-study-tool-page=coach] .ss-success-tip :is(p,em,strong) {
+    color:var(--dl-card-text)!important;-webkit-text-fill-color:var(--dl-card-text)!important;
+  }
+  html[data-brand-mode=dark] body[data-study-tool-page=coach] :is(
+    #masteryQuestion>button,#masteryNext,#masteryReset,#practicalSave
+  ) {
+    background:var(--dl-action-bg)!important;color:var(--dl-action-text)!important;
+    -webkit-text-fill-color:var(--dl-action-text)!important;
+  }
+}
