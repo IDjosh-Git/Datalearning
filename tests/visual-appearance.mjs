@@ -136,6 +136,24 @@ try{
     await page.waitForLoadState('domcontentloaded');
     await page.locator('[data-academy-navigation] > .academy-header').waitFor({state:'visible'});
     assert.equal(await main.evaluate(element=>element.getBoundingClientRect().top),top,'Practice main keeps its first-paint position when navigation mounts');
+   }else if(name==='practice'&&theme==='light'&&viewport.width===768){
+    // Recreate the startup window where the course context and tools arrive late.
+    const gate=new Promise(resolve=>{releaseNavigation=resolve});
+    await page.route('**/assets/scripts/arena-product.js*',async request=>{await gate;await request.fallback()});
+    await page.goto(origin+route,{waitUntil:'commit',timeout:30000});
+    await page.waitForFunction(()=>document.getElementById('dl-published-appearance')?.sheet&&document.querySelector('.hub-tools')&&document.querySelector('script[src*="arena-product.js"]'));
+    await page.evaluate(()=>document.documentElement.classList.remove('dalp-auth-checking'));
+    const geometry=()=>page.evaluate(()=>{
+     const bridge=document.querySelector('.arena-course-bridge').getBoundingClientRect();
+     const tools=document.querySelector('.hub-tools').getBoundingClientRect();
+     return {bridgeHeight:bridge.height,toolsHeight:tools.height,toolsWidth:tools.width};
+    });
+    const before=await geometry();
+    assert(before.bridgeHeight>0&&before.toolsWidth>=104&&before.toolsHeight>=48,'Practice reserves space for context and both controls before startup');
+    releaseNavigation();
+    await page.waitForLoadState('domcontentloaded');
+    await page.waitForFunction(()=>document.querySelector('.hub-tools #dl-float-coach')&&document.querySelector('.hub-tools .lc-pulse-trigger')&&document.querySelector('.arena-course-bridge a').getAttribute('href')!=='index.html#zaDiscoverCards');
+    assert.deepEqual(await geometry(),before,'Practice context and tool sizes are stable after startup');
    }else await page.goto(origin+route,{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>document.documentElement.dataset.brandReady==='true',{timeout:10000});
    // Fixture clears only visual gate/loader, not the application's production authorization.
@@ -163,6 +181,24 @@ try{
     await page.evaluate(()=>{document.querySelectorAll('#dl-toast-stack .ds-toast-close').forEach(b=>b.click())});
    }
    if(name==='practice'&&[390,1366].includes(viewport.width)){await page.waitForFunction(()=>document.querySelector('.hub-actions #dl-float-coach')&&document.querySelector('.hub-actions .lc-pulse-trigger'));}
+   if(name==='practice'&&theme==='light'&&viewport.width===768){
+    const launcher=page.getByRole('button',{name:'Browse challenges'});
+    const library=page.getByRole('dialog');
+    await launcher.focus();
+    await page.keyboard.press('Control+k');
+    await library.waitFor({state:'visible'});
+    assert.equal(await library.getAttribute('id'),await launcher.getAttribute('aria-controls'));
+    assert(await library.getByRole('searchbox',{name:'Search challenges'}).evaluate(element=>element===document.activeElement),'Practice shortcut focuses the challenge search');
+    await page.keyboard.press('Escape');
+    await library.waitFor({state:'hidden'});
+    assert(await launcher.evaluate(element=>element===document.activeElement),'Closing the Practice library returns focus');
+    await page.keyboard.press('/');
+    const siteSearch=page.getByRole('dialog',{name:'Search the DataLearning platform'});
+    await siteSearch.waitFor({state:'visible'});
+    await page.keyboard.press('Escape');
+    await siteSearch.waitFor({state:'hidden'});
+
+   }
    if(name==='landing')assert.equal(await page.locator('#dl-public-ai').count(),1,'Public AI entry point');
    if(name==='quiz')assert.equal(await page.locator('.dl-float-launcher,.lc-pulse-trigger').count(),0,'Assessment tools must not initialize');
    if(offlineTest){
@@ -231,6 +267,26 @@ try{
      const trigger=page.getByRole('button',{name:'Search courses and learning tools'});
      assert(await trigger.evaluate(element=>element===document.activeElement),'Search restores focus on Escape');
      assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+    }
+    if(name==='account'&&theme==='light'){
+     const launch=page.getByRole('button',{name:'Open Study Pulse'});
+     const panel=page.getByRole('dialog',{name:'Study Pulse'});
+     const close=panel.getByRole('button',{name:'Close Study Pulse'});
+     await launch.focus();
+     await page.keyboard.press('Enter');
+     await close.waitFor({state:'visible'});
+     assert(await launch.getAttribute('aria-expanded')==='true');
+     await page.waitForFunction(()=>document.activeElement?.classList.contains('lc-close'));
+     const focus=await close.evaluate(element=>{
+      const rect=element.getBoundingClientRect();
+      const top=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+      return {uncovered:element.contains(top),outline:getComputedStyle(element).outlineStyle};
+     });
+     assert(focus.uncovered&&focus.outline!=='none','The Study Pulse close control shows unobscured keyboard focus');
+     assert.equal(await panel.evaluate(element=>element.scrollWidth<=element.clientWidth+2),true,'Study Pulse fits the phone viewport');
+     await page.keyboard.press('Escape');
+     await panel.waitFor({state:'hidden'});
+     assert(await launch.evaluate(element=>element===document.activeElement),'Study Pulse returns focus to its launcher');
     }
     accessibility.push({name,route,theme,viewport:viewport.width,...await runAxe(page)});
    }

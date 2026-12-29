@@ -286,7 +286,7 @@
           <article class="za-learning-concept"><span>02 · SEE IT WORK</span><h4>Small worked example</h4><p>${safe(educator.worked)}</p></article>
           <article class="za-learning-concept"><span>03 · CHECK THE REASONING</span><h4>Why the method works</h4><p>Identify the input, the transformation, and the expected output. Explain which assumption could change the result.</p></article>
         </div>
-        <div class="za-teacher-journey" aria-label="Seven stages of guided instruction">
+        <div class="za-teacher-journey" role="group" aria-label="Seven stages of guided instruction">
           <article><span>01 · WHY IT MATTERS</span><h4>Start with the business question</h4><p>${safe(educator.whyItMatters)}</p></article>
           <article><span>02 · UNDERSTAND</span><h4>Explain the idea simply</h4><p>${safe(educator.foundation)}</p></article>
           <article><span>03 · WATCH THE METHOD</span><h4>Step-by-step demonstration</h4><ol>${educator.walkthrough.map(step=>`<li>${safe(step)}</li>`).join('')}</ol></article>

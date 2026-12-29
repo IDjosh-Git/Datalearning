@@ -74,12 +74,13 @@ function commandRecords(){
 }
 const searchIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>';
 function init(){if(document.getElementById('premiumSearchDialog'))return;
+ const practiceLibrary=document.getElementById('challengeModal');
  const unifiedHeader=document.querySelector('.academy-header .academy-actions');
  const header=document.querySelector('.dalp-global-header .dalp-global-inner');
  const privateTop=document.querySelector('.ac-topbar .ac-top-actions');
  const quizTop=document.querySelector('.dl-quiz-nav-actions');
  const sharedHeader=document.querySelector('.dlx-header-inner,.za-header-inner');
- const trigger=document.createElement('button');trigger.type='button';trigger.className='premium-search-trigger dalp-unified-search';trigger.setAttribute('aria-label','Search courses and learning tools');trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','premiumSearchDialog');trigger.setAttribute('aria-expanded','false');trigger.innerHTML=searchIcon+'<span>Search learning</span><kbd>'+(/Mac|iPhone|iPad/i.test(navigator.platform||'')?'⌘ K':'Ctrl K')+'</kbd>'; 
+ const trigger=document.createElement('button');trigger.type='button';trigger.className='premium-search-trigger dalp-unified-search';trigger.setAttribute('aria-label','Search courses and learning tools');trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','premiumSearchDialog');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-keyshortcuts',practiceLibrary?'/':'Control+K Meta+K /');trigger.innerHTML=searchIcon+'<span>Search learning</span><kbd>'+(practiceLibrary?'/':/Mac|iPhone|iPad/i.test(navigator.platform||'')?'⌘ K':'Ctrl K')+'</kbd>';
  if(unifiedHeader){unifiedHeader.prepend(trigger);}
  else if(header){const nav=header.querySelector('.dalp-global-nav');header.insertBefore(trigger,header.querySelector('.dalp-global-toggle')||nav||null);}
  else if(sharedHeader){let actions=sharedHeader.querySelector('.dlx-utility-actions');if(!actions){actions=document.createElement('div');actions.className='dlx-utility-actions';actions.setAttribute('aria-label','Quick learning tools');const menu=sharedHeader.querySelector('.dlx-menu-button,.za-menu-open');sharedHeader.insertBefore(actions,menu||null);}trigger.classList.add('dlx-header-search');actions.append(trigger);} 
@@ -122,7 +123,7 @@ function init(){if(document.getElementById('premiumSearchDialog'))return;
  inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&cards.length){e.preventDefault();cards[0].focus()}else if(e.key==='Enter'&&cards.length){e.preventDefault();cards[0].click()}});
  dlg.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}});
  results.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;const idx=cards.indexOf(document.activeElement);if(idx<0)return;e.preventDefault();if(e.key==='ArrowUp'&&idx===0)inp.focus();else cards[Math.max(0,Math.min(cards.length-1,idx+(e.key==='ArrowDown'?1:-1)))].focus();});
- document.addEventListener('keydown',e=>{const t=e.target;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!e.isComposing){e.preventDefault();dlg.open?close():open()}else if(e.key==='/'&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!dlg.open&&!['INPUT','TEXTAREA','SELECT'].includes(t.tagName)&&!t.isContentEditable&&!t.closest?.('[role=textbox],.monaco-editor,.cm-editor,.ace_editor')&&!document.querySelector('dialog[open]')){e.preventDefault();open()}});
+ document.addEventListener('keydown',e=>{const t=e.target;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!e.isComposing&&!e.defaultPrevented&&!practiceLibrary){e.preventDefault();dlg.open?close():open()}else if(e.key==='/'&&practiceLibrary?.hidden!==false&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!dlg.open&&!['INPUT','TEXTAREA','SELECT'].includes(t.tagName)&&!t.isContentEditable&&!t.closest?.('[role=textbox],.monaco-editor,.cm-editor,.ace_editor')&&!document.querySelector('dialog[open]')){e.preventDefault();open()}});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

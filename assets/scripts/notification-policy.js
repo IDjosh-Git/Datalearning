@@ -11,7 +11,7 @@ const titles={success:'Success',info:'Information',warning:'Attention',critical:
 const icons={success:'check',info:'info',warning:'circle-help',critical:'shield-check'};
 let host,queue=[],visible=[],recent=new Map();
 function isAdminWorkspace(){return page==='admin'}
-function frame(){if(!host){host=document.createElement('div');host.id='dl-toast-stack';host.setAttribute('aria-label','Notifications')}const target=document.querySelector('dialog[open]')||document.body;if(host.parentElement!==target)target.append(host);return host}
+function frame(){if(!host){host=document.createElement('div');host.id='dl-toast-stack';host.setAttribute('role','group');host.setAttribute('aria-label','Notifications')}const target=document.querySelector('dialog[open]')||document.body;if(host.parentElement!==target)target.append(host);return host}
 function dismiss(item){clearTimeout(item.timer);if(item.node)item.node.remove();visible=visible.filter(x=>x!==item);queue=queue.filter(x=>x!==item);recent.set(item.key,Date.now());pump()}
 function schedule(item){item.paused=false;clearTimeout(item.timer);if(duration[item.kind])item.timer=setTimeout(()=>dismiss(item),item.remaining??duration[item.kind]);item.started=Date.now()}
 function render(item){item.paused=false;
@@ -55,7 +55,7 @@ function init(){
  let scheduled=false;
  const place=()=>{
   scheduled=false;
-  const ai=document.getElementById('dl-float-coach'),pulse=document.querySelector('.lc-launch.lc-pulse-trigger'),toolbar=page==='practice'?document.querySelector('.hub-actions'):null,tools=page==='tutor'?document.getElementById('tutorStudyPulse'):null;
+  const ai=document.getElementById('dl-float-coach'),pulse=document.querySelector('.lc-launch.lc-pulse-trigger'),toolbar=page==='practice'?document.querySelector('.hub-tools'):null,tools=page==='tutor'?document.getElementById('tutorStudyPulse'):null;
   if(toolbar){if(ai){const target=ai.classList.contains('is-open')?body:toolbar;if(ai.parentElement!==target)target.append(ai)}if(pulse&&pulse.parentElement!==toolbar)toolbar.append(pulse)}
   if(tools&&pulse&&pulse.parentElement!==tools)tools.append(pulse);
   body.classList.toggle('ds-has-ai',!!ai||!!document.getElementById('dl-public-ai'));

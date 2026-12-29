@@ -39,4 +39,5 @@ body #dalp-save-status:is([data-state="conflict"],[data-state="unsaved"],[data-s
  body .lc-panel.lc-pulse-panel{inset:auto 0 0 0!important;max-width:100%!important;max-height:82dvh!important}
 }
 @media(prefers-reduced-motion:reduce){body :is(.ds-toast,.lc-pulse-trigger,.dl-float-launcher,#dl-public-ai){animation:none!important;transition:none!important}}
+@media print{body button.lc-launch.lc-pulse-trigger{display:none!important}}
 }

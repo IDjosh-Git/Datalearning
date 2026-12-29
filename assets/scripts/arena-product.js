@@ -17,9 +17,12 @@
      (assessment.parentElement!==root||help.parentElement!==root||
       assessment.nextElementSibling!==help)){root.append(assessment,help);}
   if(t.id===oldId)return;oldId=t.id;
-  const bridge=$('.arena-course-bridge');bridge?.remove();
-  const course={SQL:['SQL course','courses/sql.html'],Excel:['Excel course','courses/excel.html'],Python:['Python course','courses/python.html']}[subject];
-  if(course){const aside=document.createElement('aside');aside.className='arena-course-bridge';aside.setAttribute('aria-label','Connect practice to your course');const p=document.createElement('p');p.textContent=`Practising ${t.topic.toLowerCase()}? Use the ${course[0]} to learn the concept, then apply it in your capstone.`;const a=document.createElement('a');a.href=course[1];a.textContent='Review course lessons ↗';aside.append(p,a);$('.arena-subject-launcher')?.after(aside);}
+  const course={SQL:'courses/sql.html',Excel:'courses/excel.html',Python:'courses/python.html'}[subject];
+  const bridge=$('.arena-course-bridge');
+  if(course&&bridge){
+   $('p',bridge).textContent=`Practising ${t.topic.toLowerCase()}? Use the ${subject} course to learn the concept, then apply it in your capstone.`;
+   $('a',bridge).setAttribute('href',course);
+  }
   // The SQL/Excel IDE inserts its own task panel. Keep our learning metadata
   // separate above the IDE, not nested in hidden mobile tabs.
   const brief=$('.arena-learning-brief',root);if(brief){brief.setAttribute('data-challenge-id',t.id)}

@@ -7,6 +7,9 @@
   const close = $('#hubClose');
   const filters = $('#arenaFilterDetails');
   if (!modal || !launch || !close) return;
+  const shortcut = launch.querySelector('[data-practice-shortcut]');
+  if (shortcut && /Mac|iPhone|iPad/i.test(navigator.platform || '')) shortcut.textContent = '⌘ K';
+
 
   let previousFocus = null;
   const compact = window.matchMedia('(max-width: 720px)');
@@ -50,7 +53,7 @@
     if (event.target.closest('[data-hub-close]')) hide();
   });
   document.addEventListener('keydown', event => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !event.isComposing && !event.defaultPrevented && !document.querySelector('dialog[open]')) {
       event.preventDefault();
       modal.hidden ? show() : hide();
       return;

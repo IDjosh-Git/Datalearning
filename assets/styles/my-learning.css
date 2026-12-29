@@ -4,3 +4,7 @@
 .my-learning-tabs a:hover,.my-learning-tabs a:focus-visible{background:#023048;color:#fff;outline-offset:3px}
 #my-learning-overview,#my-learning-courses,#my-learning-assessments,#my-learning-activity,#certificates{scroll-margin-top:110px}
 @media(max-width:600px){.my-learning-tabs{margin-inline:-.25rem}.my-learning-tabs a{padding:.6rem .85rem;font-size:.82rem}}
+
+html body .my-learning-tabs{background:transparent!important}
+html body .my-learning-tabs a{color:var(--dl-brand-primary,#123B4A)!important;background:#fff!important;border:1px solid var(--dl-border,#D8E1E8)!important}
+html body .my-learning-tabs a:is([aria-current=page],[aria-selected=true],.active,.is-active){color:#fff!important;background:var(--dl-brand-primary,#123B4A)!important;border-color:var(--dl-brand-primary,#123B4A)!important}

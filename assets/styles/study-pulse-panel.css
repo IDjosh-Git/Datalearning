@@ -1,16 +1,4 @@
 /* Study Pulse: a quiet habits-and-revision shortcut, separate from the full Learning Coach page. */
-html body .lc-launch.lc-pulse-trigger,html body.dl-workspace .lc-launch.lc-pulse-trigger{
- position:fixed!important;inset:auto auto calc(17px + env(safe-area-inset-bottom)) calc(17px + env(safe-area-inset-left))!important;
- display:grid!important;place-items:center!important;z-index:1600!important;
- width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important;max-width:56px!important;
- padding:0!important;margin:0!important;flex:none!important;border-radius:18px!important;
- border:1px solid var(--bw-burgundy)!important;background:linear-gradient(140deg,var(--bw-midnight),var(--bw-midnight))!important;
- box-shadow:0 13px 35px rgba(2,48,72,.29),inset 0 1px 0 #FFFFFF55!important;color:#FFFFFF!important;cursor:pointer;
- -webkit-text-fill-color:#FFFFFF!important;transform:none!important;transition:transform .18s,box-shadow .18s!important;
-}
-html body .lc-launch.lc-pulse-trigger:hover{transform:translateY(-3px)!important;box-shadow:0 17px 38px #02304860!important}
-html body .lc-launch.lc-pulse-trigger svg{width:25px;height:25px;stroke:#FFFFFF;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-html body .lc-launch.lc-pulse-trigger-label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 html body .lc-backdrop{position:fixed!important;inset:0!important;z-index:1700!important;background:rgba(2,48,72,.5)!important}
 html body .lc-backdrop[hidden],html body .lc-panel.lc-pulse-panel[hidden]{display:none!important}
 html body .lc-panel.lc-pulse-panel{position:fixed!important;inset:auto auto calc(88px + env(safe-area-inset-bottom)) calc(17px + env(safe-area-inset-left))!important;
@@ -56,13 +44,9 @@ html body .lc-panel.lc-pulse-panel .lc-review summary{cursor:pointer;color:var(-
 html body .lc-panel.lc-pulse-panel .lc-badges{display:flex;gap:6px;flex-wrap:wrap}
 html body .lc-panel.lc-pulse-panel .lc-badge{padding:6px 9px;border-radius:50px;background:#F1E3D0;color:var(--bw-burgundy);font-size:11px;font-weight:800}
 html body .lc-panel.lc-pulse-panel :is(button,a,textarea,select):focus-visible{outline:3px solid var(--bw-copper)!important;outline-offset:2px!important}
-@media(max-width:580px){html body .lc-launch.lc-pulse-trigger{width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;max-width:52px!important;border-radius:16px!important;inset:auto auto calc(14px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))!important}
+@media(max-width:580px){
  html body .lc-panel.lc-pulse-panel{inset:auto 0 0 0!important;width:100vw!important;max-height:min(88dvh,790px)!important;border-radius:20px 20px 0 0!important;padding-bottom:env(safe-area-inset-bottom)!important}}
-@media(prefers-reduced-motion:reduce){html body .lc-launch.lc-pulse-trigger{transition:none!important;animation:none!important}}
-@media print{.lc-launch.lc-pulse-trigger,.lc-panel.lc-pulse-panel,.lc-backdrop{display:none!important}}
-/* The launcher is icon-only; its accessible name remains on the button. */
-html body .lc-launch.lc-pulse-trigger .lc-launch-label {display:none!important;visibility:hidden!important;position:absolute!important;width:0!important;height:0!important;overflow:hidden!important}
-html body .lc-launch.lc-pulse-trigger svg{display:block!important;flex:none!important}
+@media print{.lc-panel.lc-pulse-panel,.lc-backdrop{display:none!important}}
 html body .lc-panel.lc-pulse-panel .lc-goal-topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 9px;color:var(--bw-midnight);font-size:12px}
 html body .lc-panel.lc-pulse-panel .lc-goal-topline span{font-weight:800;color:var(--bw-midnight)}
 /* The Study Pulse sheet must sit above its backdrop even on pages with older dialog styles. */

@@ -131,3 +131,25 @@ html[data-brand-ready] body #learningInsightsCards[aria-busy=true]>article{justi
 html[data-brand-ready] body #learningInsightsCards[aria-busy=true] .ds-insight-placeholder{display:block;width:80%;height:10px;border-radius:8px;background:var(--dl-soft)}
 html[data-brand-ready] body #learningInsightsCards[aria-busy=true] .ds-insight-placeholder+span{width:60%}
 @media(max-width:767px){html body[data-course] #zaLessonOutcome{min-block-size:3lh}}
+
+
+/* Keep Practice support controls and the course link in their first-paint slots. */
+body[data-responsive-page="practice"] .hub-tools{
+ display:flex;align-items:center;gap:8px;min-inline-size:104px;min-block-size:48px;flex:0 0 auto
+}
+body[data-responsive-page="practice"] .arena-course-bridge{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;min-block-size:4lh;box-sizing:border-box
+}
+@media(max-width:600px){
+ body[data-responsive-page="practice"] .arena-course-bridge{
+  grid-template-columns:minmax(0,1fr);min-block-size:6lh
+ }
+}
+@media(min-width:701px) and (max-width:900px){
+ html body[data-responsive-page="practice"] #main-content>.hub-topbar{
+  display:grid!important;grid-template-columns:minmax(0,1fr);align-content:center
+ }
+ html body[data-responsive-page="practice"] #main-content>.hub-topbar .hub-actions{
+  width:100%;min-block-size:48px;justify-content:space-between
+ }
+}

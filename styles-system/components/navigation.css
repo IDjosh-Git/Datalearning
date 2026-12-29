@@ -60,3 +60,10 @@ html[data-brand-ready] body [data-academy-navigation] > header.academy-header .a
 @media(min-width:1181px) and (max-width:1370px){html[data-brand-ready] body [data-academy-navigation] > header.academy-header .premium-search-trigger :is(span,kbd){display:none!important}}
 /* The mobile drawer retains its tested full-width layout and inherits the same tokens. */
 @media(max-width:1180px){html[data-brand-ready] body [data-academy-navigation] > header.academy-header .academy-menu-button{min-width:44px!important;min-height:44px!important;display:grid!important;place-items:center!important;padding:0!important;color:var(--dl-nav-text)!important;-webkit-text-fill-color:var(--dl-nav-text)!important;border-color:var(--dl-nav-border)!important}}
+
+/* Learner workspace navigation and focus states. */
+html body .ac-topbar{background:var(--dl-nav-bg)!important;color:var(--dl-nav-text)!important;border-bottom:1px solid var(--dl-nav-border)!important}
+html body .ac-topbar :is(a,button,.ac-secure,.ac-trail,.ac-crumb,.ac-topbar-title){color:var(--dl-nav-text)!important}
+html body .ac-topbar :is(a,button):hover{background:color-mix(in srgb,var(--dl-nav-text) 13%,transparent)!important}
+html body .ac-topbar :is(input,select){color:var(--dl-card-text)!important;background:var(--dl-card-bg)!important}
+html body .ac-topbar :is(a,button):focus-visible{outline:3px solid var(--dl-nav-text)!important;outline-offset:3px!important}
