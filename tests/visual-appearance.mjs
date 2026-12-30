@@ -207,7 +207,7 @@ try{
    }
    if(name==='practice'&&[390,1366].includes(viewport.width)){await page.waitForFunction(()=>document.querySelector('.hub-actions #dl-float-coach')&&document.querySelector('.hub-actions .lc-pulse-trigger'));}
    if(name==='practice'&&theme==='light'&&viewport.width===768){
-    const launcher=page.getByRole('button',{name:'Browse challenges'});
+    const launcher=page.getByRole('button',{name:'Challenges',exact:true});
     const library=page.getByRole('dialog');
     await launcher.focus();
     await page.keyboard.press('Control+k');
@@ -218,20 +218,20 @@ try{
     await library.waitFor({state:'hidden'});
     assert(await launcher.evaluate(element=>element===document.activeElement),'Closing the Practice library returns focus');
     const startingUrl = page.url();
-    const startingTitle = await page.locator('#arenaChallengeTitle').textContent();
     await page.locator('[data-arena-subject="Python"]').click();
+    assert.equal(await page.locator('#practiceDetail').getAttribute('data-active-editor'), 'Python');
+    assert(await page.locator('#arenaChallengeTitle').evaluate(element => element === document.activeElement));
+    const pythonTitle = await page.locator('#arenaChallengeTitle').textContent();
+    await launcher.click();
     await library.waitFor({state:'visible'});
-    assert.equal(await library.getByRole('heading').textContent(), 'Python challenges');
     await library.locator('#practiceKind').selectOption('Excel');
     assert.equal(await library.getByRole('heading').textContent(), 'Excel challenges');
+    assert.equal(await page.locator('#arenaChallengeTitle').textContent(), pythonTitle);
     await library.locator('#practiceKind').selectOption('Python');
-    assert.equal(page.url(), startingUrl, 'Opening a subject does not replace the exercise');
-    assert.equal(await page.locator('#arenaChallengeTitle').textContent(), startingTitle);
     await library.getByRole('searchbox').fill('zzzz no matching challenge');
     await library.getByRole('button', {name:'clear filters'}).click();
     await library.locator('[data-id]').first().click();
     assert.equal(await page.locator('#practiceDetail').getAttribute('data-active-editor'), 'Python');
-    assert(await page.locator('#arenaChallengeTitle').evaluate(element => element === document.activeElement));
     await page.locator('#practiceNext').click();
     assert.equal(await page.locator('#practiceDetail').getAttribute('data-active-editor'), 'Python');
     await page.goto(startingUrl, {waitUntil:'domcontentloaded'});
@@ -243,6 +243,49 @@ try{
     await page.keyboard.press('Escape');
     await siteSearch.waitFor({state:'hidden'});
 
+   }
+   if(theme==='light'&&viewport.width===390&&['account','discover','reader-excel'].includes(name)){
+    const brandName = page.locator('.academy-header [data-academy-name]');
+    assert(await brandName.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'Mobile header shows the full DataLearning name');
+   }
+   if(name==='practice'&&theme==='dark'&&viewport.width===390){
+    const contrast = await page.evaluate(() => {
+     function luminance(rgb) {
+      const values = rgb.match(/[\d.]+/g).slice(0, 3).map(value => Number(value) / 255);
+      return values.reduce((sum, value, index) => {
+       const linear = value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+       return sum + linear * [.2126, .7152, .0722][index];
+      }, 0);
+     }
+     const keyword = document.querySelector('#arenaHighlight .arena-kw');
+     const foreground = luminance(getComputedStyle(keyword).webkitTextFillColor);
+     const background = luminance(getComputedStyle(keyword.closest('.arena-code')).backgroundColor);
+     return (Math.max(foreground, background) + .05) / (Math.min(foreground, background) + .05);
+    });
+    assert(contrast >= 4.5, 'Dark mode SQL also shows the starter query at readable contrast');
+   }
+   if(name==='practice'&&theme==='light'&&viewport.width===390){
+    const editor = page.locator('#practiceDetail');
+    await page.locator('[data-arena-subject="SQL"]').click();
+    assert.equal(await editor.getAttribute('data-active-editor'), 'SQL');
+    assert.equal(await page.locator('[data-arena-subject]').count(), 3);
+    assert.equal(await editor.locator('.ide-modes,[data-arena-subject],#idePythonMode').count(), 0);
+    assert.equal(await page.locator('#hubOpen kbd').isVisible(), false);
+    assert(await page.evaluate(() => {
+     const top = selector => document.querySelector(selector).getBoundingClientRect().top;
+     const input = getComputedStyle(document.querySelector('#practiceAnswer'));
+     const showsQuery = input.webkitTextFillColor !== 'rgba(0, 0, 0, 0)' ||
+      (input.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+       document.querySelector('#arenaHighlight').textContent.includes('SELECT'));
+     return showsQuery && top('#practiceAnswer') < top('#practiceHint') &&
+      top('#practiceAnswer') < top('.ds-editor-settings') &&
+      getComputedStyle(document.querySelector('.arena-command-bar')).borderTopWidth === '1px';
+    }), 'Mobile shows SQL text and places the editor before optional actions and settings');
+    await page.getByRole('button',{name:'Get hint',exact:true}).click();
+    assert(await editor.locator('#practiceSupport').isVisible());
+    await editor.getByRole('button',{name:'Close hint'}).click();
+    assert(await page.locator('#practiceHint').evaluate(el => el === document.activeElement));
+    await page.evaluate(() => window.scrollTo(0, 0));
    }
    if(name==='landing')assert.equal(await page.locator('#dl-public-ai').count(),1,'Public AI entry point');
    if(name==='quiz')assert.equal(await page.locator('.dl-float-launcher,.lc-pulse-trigger').count(),0,'Assessment tools must not initialize');

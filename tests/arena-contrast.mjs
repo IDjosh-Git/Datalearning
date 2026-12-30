@@ -35,7 +35,7 @@ for (const [label,[fg,bg]] of Object.entries(pairs)) {
   assert(contrast(fg,bg) >= 4.5, `${label} contrast must meet WCAG AA normal text`);
   assert(root.includes(fg) && root.includes(bg), `${label} colours must exist in active Arena stylesheet`);
 }
-for (const key of ['results','schema','console','hints']) {
+for (const key of ['results','schema','console']) {
   assert(ide.includes(`data-ide-tab="${key}"`), `Missing ${key} output tab`);
 }
 assert(root.includes('button[data-ide-tab][aria-selected="true"]'), 'Selected output tab needs explicit text and fill colour');
@@ -46,4 +46,4 @@ assert(code.includes('class="pc-card-selection">Current</span>'), 'Currently sel
 assert(code.includes("${selected ? ' aria-current=\"true\"' : ''}"), 'The current challenge must be exposed to assistive technology');
 assert(root.includes('.ide-secondary .ide-panel :is(#ideConsoleMount,#arenaConsole)'), 'Console needs dark-surface contrast for both rendering paths');
 assert(!global.includes(':is(.ide-results-tabs,.ide-section-heading,.ide-output-heading) :is(button,span,strong)'), 'Global rule must not darken selected output tab text');
-console.log(`PASS Practice Arena contrast: ${Object.keys(pairs).length} WCAG AA colour pairs, 4 output tabs, selected states, console and filter labels`);
+console.log(`PASS Practice Arena contrast: ${Object.keys(pairs).length} WCAG AA colour pairs, 3 output tabs, selected states, console and filter labels`);

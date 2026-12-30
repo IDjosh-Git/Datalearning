@@ -16,10 +16,9 @@
   let previousFocus = null;
   let background = [];
 
-  function show(subject, focusSearch = !compact.matches) {
+  function show(focusSearch = !compact.matches) {
     if (!modal.hidden) return;
     previousFocus = document.activeElement;
-    if (subject) document.dispatchEvent(new CustomEvent('dalp:library-subject', {detail: subject}));
     // The body-level modal stays above the global navigation.
     if (modal.parentElement !== document.body) document.body.appendChild(modal);
     modal.hidden = false;
@@ -51,7 +50,7 @@
   document.addEventListener('keydown', event => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !event.isComposing && !event.defaultPrevented && !document.querySelector('dialog[open]')) {
       event.preventDefault();
-      modal.hidden ? show(undefined, true) : hide();
+      modal.hidden ? show(true) : hide();
       return;
     }
     if (modal.hidden) return;
@@ -73,5 +72,5 @@
       first.focus();
     }
   });
-  window.DALP_HUB = {open: show, close: hide};
+  window.DALP_HUB = {close: hide};
 })();

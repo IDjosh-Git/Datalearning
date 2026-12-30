@@ -6,15 +6,6 @@
  let oldId='',scheduled=false;
  function update(){const t=getTask();if(!t)return;
   const subject=t.kind;
-  // The legacy IDE places grading feedback inside its hidden Console tab.
-  // Keep assessment and optional support visible after the workspace instead.
-  const shell=$('.ide-shell',root),assessment=$('#practiceFeedback',root),help=$('#practiceSupport',root);
-  // The IDE shell may be nested inside another wrapper. Comparing its sibling
-  // position to root-level feedback made this condition permanently true and
-  // triggered the MutationObserver indefinitely, freezing the whole page.
-  if(shell&&assessment&&help&&
-     (assessment.parentElement!==root||help.parentElement!==root||
-      assessment.nextElementSibling!==help)){root.append(assessment,help);}
   if(t.id===oldId)return;oldId=t.id;
   const course={SQL:'courses/sql.html',Excel:'courses/excel.html',Python:'courses/python.html'}[subject];
   const bridge=$('.arena-course-bridge');

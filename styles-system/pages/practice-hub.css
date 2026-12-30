@@ -1,6 +1,6 @@
 
 /* Final component ownership prevents older global hero and anchor rules from winning. */
-html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-hero{display:grid!important;grid-template-columns:minmax(0,1.65fr) minmax(210px,.65fr);min-height:0!important;margin:0!important;padding:clamp(22px,3vw,40px)!important;background:var(--dl-hero-bg)!important;color:var(--dl-hero-text)!important;border:0!important;border-radius:var(--dl-radius-card)!important;box-shadow:none!important}
+html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-hero{display:grid!important;grid-template-columns:minmax(0,1fr);min-height:0!important;margin:0!important;padding:clamp(22px,3vw,40px)!important;background:var(--dl-hero-bg)!important;color:var(--dl-hero-text)!important;border:0!important;border-radius:var(--dl-radius-card)!important;box-shadow:none!important}
 html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-hero:after{content:none!important}
 html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-hero h1{color:var(--dl-hero-text)!important;-webkit-text-fill-color:var(--dl-hero-text)!important;font-size:clamp(2rem,3.2vw,3.2rem)!important;line-height:1.12!important;margin:8px 0 12px!important;max-width:24ch!important}
 html[data-brand-ready] body main.dlx-practice-hub .dlx-hub-hero :is(p,.dlx-hub-eyebrow){color:var(--dl-hero-muted)!important;-webkit-text-fill-color:var(--dl-hero-muted)!important;opacity:1!important}

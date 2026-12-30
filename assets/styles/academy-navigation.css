@@ -44,7 +44,7 @@ html body [data-academy-navigation] .academy-brand {
   font-weight: 750;
 }
 [data-academy-navigation] .academy-brand img { flex: none; object-fit: contain; background: #fff; border-radius: 8px; }
-[data-academy-navigation] .academy-brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 11ch; }
+[data-academy-navigation] .academy-brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-inline-size: 0; max-inline-size: clamp(14ch, 16vw, 19ch); }
 .academy-primary, .academy-nav-group, .academy-actions, .academy-account { display: flex; align-items: center; gap: 4px; }
 .academy-nav-group { position: relative; }
 html body [data-academy-navigation] :is(.academy-group-link, .academy-disclosure, .academy-account a, .academy-account button, .academy-menu-button, .academy-menu-close) {

@@ -1,10 +1,11 @@
-/* Subject shortcuts open the same library with a fresh set of filters. */
+/* The Arena has one editor selector. The challenge library browses independently. */
 (() => {
   'use strict';
-  const library = window.DALP_HUB;
-  if (!library) return;
-
-  for (const button of document.querySelectorAll('[data-arena-subject]')) {
-    button.addEventListener('click', () => library.open(button.dataset.arenaSubject));
-  }
+  const selector = document.querySelector('.arena-selector-buttons');
+  selector?.addEventListener('click', event => {
+    const button = event.target.closest('[data-arena-subject]');
+    if (button) document.dispatchEvent(new CustomEvent('dalp:workspace-subject', {
+      detail: button.dataset.arenaSubject
+    }));
+  });
 })();
