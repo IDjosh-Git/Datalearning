@@ -1,61 +1,57 @@
-/* Full-viewport, accessible challenge selection for Practice Arena. */
+/* Accessible challenge selection for Practice Arena. */
 (() => {
   'use strict';
   const $ = selector => document.querySelector(selector);
   const modal = $('#challengeModal');
   const launch = $('#hubOpen');
   const close = $('#hubClose');
-  const filters = $('#arenaFilterDetails');
   if (!modal || !launch || !close) return;
   const shortcut = launch.querySelector('[data-practice-shortcut]');
   if (shortcut && /Mac|iPhone|iPad/i.test(navigator.platform || '')) shortcut.textContent = '⌘ K';
 
 
-  let previousFocus = null;
+  const dialog = $('#practiceLibraryDialog');
+  const search = $('#hubSearch');
   const compact = window.matchMedia('(max-width: 720px)');
-  function syncFilters() {
-    if (!filters) return;
-    filters.open = !compact.matches;
-  }
-  syncFilters();
-  if (compact.addEventListener) compact.addEventListener('change', syncFilters);
-  else if (compact.addListener) compact.addListener(syncFilters);
+  let previousFocus = null;
+  let background = [];
 
-  function show() {
+  function show(subject, focusSearch = !compact.matches) {
+    if (!modal.hidden) return;
     previousFocus = document.activeElement;
-    // Move the dialog out of the Arena main stacking context so it covers the global header.
-    // Its node and event listeners remain unchanged, preserving the practice engine.
+    if (subject) document.dispatchEvent(new CustomEvent('dalp:library-subject', {detail: subject}));
+    // The body-level modal stays above the global navigation.
     if (modal.parentElement !== document.body) document.body.appendChild(modal);
     modal.hidden = false;
     document.body.classList.add('hub-modal-open');
     document.documentElement.classList.add('dl-arena-modal-open');
-    const search = $('#hubSearch');
-    if (search) search.focus({preventScroll:true});
+    background = Array.from(document.body.children).filter(element =>
+      element !== modal && !element.inert && !element.matches('script, style, link')
+    );
+    background.forEach(element => { element.inert = true; });
+    (focusSearch ? search : dialog)?.focus({preventScroll: true});
   }
-  function hide() {
+
+  function hide(focusTarget = previousFocus) {
+    if (modal.hidden) return;
     modal.hidden = true;
     document.body.classList.remove('hub-modal-open');
     document.documentElement.classList.remove('dl-arena-modal-open');
-    if (previousFocus && previousFocus.isConnected) previousFocus.focus({preventScroll:true});
+    background.forEach(element => { element.inert = false; });
+    background = [];
+    if (focusTarget?.isConnected) focusTarget.focus({preventScroll: !focusTarget.matches('#arenaChallengeTitle')});
     previousFocus = null;
   }
-  function sync(task) {
-    if (!task) return;
-    const title = $('#hubActiveTitle');
-    const difficulty = $('#hubActiveDifficulty');
-    if (title) title.textContent = task.title;
-    if (difficulty) difficulty.textContent = `${task.kind} · ${task.topic}`;
-  }
 
-  launch.addEventListener('click', show);
-  close.addEventListener('click', hide);
+  launch.addEventListener('click', () => show());
+  close.addEventListener('click', () => hide());
   modal.addEventListener('click', event => {
     if (event.target.closest('[data-hub-close]')) hide();
   });
   document.addEventListener('keydown', event => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !event.isComposing && !event.defaultPrevented && !document.querySelector('dialog[open]')) {
       event.preventDefault();
-      modal.hidden ? show() : hide();
+      modal.hidden ? show(undefined, true) : hide();
       return;
     }
     if (modal.hidden) return;
@@ -69,7 +65,7 @@
       .filter(element => element.getClientRects().length && (!element.closest('details:not([open])') || element.matches('summary')));
     if (!focusable.length) return;
     const first = focusable[0], last = focusable.at(-1);
-    if (event.shiftKey && document.activeElement === first) {
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
       event.preventDefault();
       last.focus();
     } else if (!event.shiftKey && document.activeElement === last) {
@@ -77,6 +73,5 @@
       first.focus();
     }
   });
-  window.DALP_HUB = {open:show,close:hide,sync};
-  sync((window.DALP_PRACTICE || [])[0]);
+  window.DALP_HUB = {open: show, close: hide};
 })();

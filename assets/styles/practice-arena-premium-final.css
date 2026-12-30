@@ -461,12 +461,12 @@ html[data-theme] body[data-responsive-page="practice"] #challengeModal .hub-sear
   margin:0!important;padding:16px clamp(18px,2.8vw,33px) 14px!important;
   background:#F7F3EA!important;border-bottom:1px solid #E8E1D8!important;
 }
-html[data-theme] body[data-responsive-page="practice"] #challengeModal .hub-search-label,
+html[data-theme] body[data-responsive-page="practice"] #challengeModal .arena-search-controls label,
 html[data-theme] body[data-responsive-page="practice"] #challengeModal .pc-filter-row label{
   display:grid!important;gap:7px!important;color:#023048!important;
   -webkit-text-fill-color:#023048!important;font-size:12px!important;font-weight:800!important;
 }
-html[data-theme] body[data-responsive-page="practice"] #challengeModal #hubSearch,
+html[data-theme] body[data-responsive-page="practice"] #challengeModal .arena-search-controls :is(input, select),
 html[data-theme] body[data-responsive-page="practice"] #challengeModal .pc-filter-row select{
   width:100%!important;min-height:44px!important;
   padding:10px 13px!important;border:1px solid #D9BFA4!important;
@@ -2215,5 +2215,212 @@ html[data-brand-ready] body #practiceDetail .ide-shell[data-custom-editor-font=t
   html[data-brand-mode=dark] body[data-responsive-page=practice] button[data-ide-tab][aria-selected=true] {
     background:var(--dl-action-bg)!important;color:var(--dl-action-text)!important;
     -webkit-text-fill-color:var(--dl-action-text)!important;
+  }
+}
+
+/* Workspace-first layout for the Arena and its shared challenge library. */
+html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] main#main-content > header.pc-hero.arena-modern-hero {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  gap: 12px 28px !important;
+  min-height: 0 !important;
+  margin-block: 0 12px !important;
+  padding: clamp(16px, 2vw, 28px) !important;
+  border-radius: 20px !important;
+}
+
+html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-modern-hero h1 {
+  max-width: none;
+  margin: 0 0 6px !important;
+  font-size: clamp(1.85rem, 4vw, 3.2rem) !important;
+  letter-spacing: -.05em !important;
+}
+
+html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-modern-hero .arena-modern-intro {
+  max-width: 62ch;
+  margin: 0 !important;
+}
+
+html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-hero-steps {
+  display: flex !important;
+  gap: 0;
+  margin: 0;
+}
+
+html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-hero-steps li {
+  min-height: 0 !important;
+  padding: 3px 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none;
+}
+
+html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-hero-steps li + li::before {
+  content: "→" / "";
+  margin-inline: .5rem;
+  color: var(--dlp-melon);
+}
+
+html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content nav.arena-subject-launcher {
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content nav.arena-subject-launcher div.arena-subject-options {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: clamp(6px, 1.2vw, 14px) !important;
+}
+
+html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content nav.arena-subject-launcher div.arena-subject-options > button.arena-editor-choice {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 68px !important;
+  padding: 9px clamp(8px, 1.2vw, 15px) !important;
+  border-radius: 14px !important;
+}
+
+html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-editor-choice .arena-editor-choice-meta {
+  margin: 0 0 0 auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .hub-current {
+  display: grid !important;
+  gap: 2px !important;
+}
+
+#practiceStats {
+  display: block;
+  min-block-size: 1.45em;
+}
+
+.arena-editor-choice .arena-count {
+  min-inline-size: 10ch;
+  text-align: center;
+}
+
+#practiceDetail > .arena-editor-loading {
+  min-block-size: 320px;
+}
+
+html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-practice-notes {
+  margin-block: 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--ar-v3-line);
+  border-radius: 12px;
+  background: var(--ar-v3-paper);
+  color: var(--ar-v3-ink);
+}
+
+.arena-practice-notes summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.arena-practice-notes p {
+  margin: 8px 0 2px;
+  max-width: 76ch;
+}
+
+#arenaChallengeTitle {
+  scroll-margin-block-start: 100px;
+}
+
+html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #challengeModal .hub-dialog {
+  inline-size: min(900px, calc(100vw - 48px)) !important;
+  block-size: min(730px, 88dvh) !important;
+  max-block-size: 88dvh !important;
+  border-radius: 20px !important;
+}
+
+html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #challengeModal .pc-challenge-heading {
+  align-items: center;
+}
+
+html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #challengeModal .pc-challenge-heading h2 {
+  margin: 0;
+}
+
+html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #challengeModal .arena-filter-details > summary {
+  display: list-item !important;
+  min-block-size: 38px;
+  padding: 7px 11px;
+  cursor: pointer;
+}
+
+html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #challengeModal .pc-filter-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #challengeModal #practiceList {
+  grid-auto-rows: max-content;
+}
+
+html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #challengeModal #practiceList .pc-item {
+  min-height: 142px !important;
+  gap: 8px !important;
+}
+
+#challengeModal .arena-search-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(95px, 26%);
+  align-items: end;
+  gap: clamp(8px, 1.8vw, 18px);
+}
+
+#challengeModal .arena-search-controls #hubSearch {
+  margin: 0;
+}
+
+#challengeModal #practiceList .pc-card-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+#challengeModal .pc-no-challenges button {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] main#main-content > header.pc-hero.arena-modern-hero {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-editor-choice :is(.arena-editor-choice-subtitle, .arena-editor-choice-arrow) {
+    display: none !important;
+  }
+}
+
+@media (max-width: 650px) {
+  html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-hero-steps {
+    flex-wrap: wrap;
+  }
+
+  html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content nav.arena-subject-launcher div.arena-subject-options > button.arena-editor-choice {
+    flex-direction: column;
+    justify-content: center !important;
+    gap: 4px !important;
+    text-align: center !important;
+  }
+
+  html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-editor-choice .arena-editor-choice-meta {
+    display: none !important;
+  }
+
+  html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #challengeModal .pc-filter-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #challengeModal .hub-dialog {
+    inline-size: 100% !important;
+    block-size: min(740px, 94dvh) !important;
+    max-block-size: 94dvh !important;
+    border-radius: 18px 18px 0 0 !important;
   }
 }

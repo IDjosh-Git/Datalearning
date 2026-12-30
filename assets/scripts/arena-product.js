@@ -6,7 +6,6 @@
  let oldId='',scheduled=false;
  function update(){const t=getTask();if(!t)return;
   const subject=t.kind;
-  document.querySelectorAll('[data-arena-subject]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.arenaSubject===subject)));
   // The legacy IDE places grading feedback inside its hidden Console tab.
   // Keep assessment and optional support visible after the workspace instead.
   const shell=$('.ide-shell',root),assessment=$('#practiceFeedback',root),help=$('#practiceSupport',root);

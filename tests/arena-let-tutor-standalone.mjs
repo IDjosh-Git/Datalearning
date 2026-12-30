@@ -28,7 +28,7 @@ const picker=fs.readFileSync('assets/styles/practice-arena-premium-final.css','u
 assert(!html.includes('floating-learning-ai.js'),'Tutor page must not load duplicate floating assistant');
 assert(script.includes('tutor\\.html'),'Floating assistant must refuse to initialize on tutor route');
 assert(practice.includes('practice-arena-premium-final.css'),'Premium challenge selector stylesheet must be loaded');
-assert(practice.includes('pc-library-stats'),'Challenge selector header includes live statistics');
+assert.match(practice, /aria-live="polite" id="practiceStats"/, 'Workspace header includes live completion progress');
 assert(ide.includes('ideLetExample'),'LET starter insertion must be wired');
 for(const token of ['#hubClose','.pc-card-selection','#practiceList','@media(max-width:720px)'])assert(picker.includes(token),`Missing ${token}`);
 console.log(`PASS ${checks.length} LET calculations, ${failures.length} validation failures, floating tutor hidden, and premium selector wiring`);
