@@ -42,8 +42,8 @@ assert(root.includes('button[data-ide-tab][aria-selected="true"]'), 'Selected ou
 assert(root.includes('button[data-ide-tab].is-active'), 'Selected output tab must share visual state with controller');
 assert(root.includes('-webkit-text-fill-color:#FFFFFF!important'), 'WebKit selected text must remain light');
 assert(root.includes('#challengeModal .pc-card-selection'), 'Selected challenge badge must be visually styled');
-assert(code.includes('class="pc-card-selection">Selected</span>'), 'Currently selected challenge must have a visible badge');
-assert(code.includes('aria-pressed="${selected?\'true\':\'false\'}"'), 'Accessible challenge selection must remain connected to state');
+assert(code.includes('class="pc-card-selection">Current</span>'), 'Currently selected challenge must have a visible badge');
+assert(code.includes("${selected ? ' aria-current=\"true\"' : ''}"), 'The current challenge must be exposed to assistive technology');
 assert(root.includes('.ide-secondary .ide-panel :is(#ideConsoleMount,#arenaConsole)'), 'Console needs dark-surface contrast for both rendering paths');
 assert(!global.includes(':is(.ide-results-tabs,.ide-section-heading,.ide-output-heading) :is(button,span,strong)'), 'Global rule must not darken selected output tab text');
 console.log(`PASS Practice Arena contrast: ${Object.keys(pairs).length} WCAG AA colour pairs, 4 output tabs, selected states, console and filter labels`);

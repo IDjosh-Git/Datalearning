@@ -17,20 +17,11 @@
    toggle.addEventListener('click',()=>{const expanded=content.hidden;content.hidden=!expanded;toggle.setAttribute('aria-expanded',String(expanded));toggle.querySelector('.arena-table-toggle-label').textContent=expanded?'Hide schema':'Show schema';});
    heading.append(copy,toggle);reference.append(heading,content);
  }
- function addWorkspaceHeading(){
-   const anchor=$('.ide-shell')||$('.python-in-challenge');
-   if(!anchor||root.querySelector('.arena-workspace-heading'))return;
-   const block=document.createElement('div');block.className='arena-workspace-heading';
-   const title=subjectName()==='Excel'?'Excel Formula Studio':subjectName()==='SQL'?'SQL Query Studio':'Python Coding Studio';
-   block.innerHTML='<div><span class="arena-small-kicker">02 · BUILD YOUR SOLUTION</span><h3></h3><p>Write, execute and inspect your work. Challenge grading remains separate from successful execution.</p></div><span class="arena-workspace-indicator" aria-label="Local browser-based practice">● Practice workspace</span>';
-   block.querySelector('h3').textContent=title;
-   anchor.before(block);
- }
  function polishAssessment(){
    const feedback=$('#practiceFeedback');if(feedback){feedback.classList.add('arena-assessment-zone');feedback.setAttribute('aria-label','Challenge assessment and answer feedback');}
    const support=$('#practiceSupport');if(support)support.classList.add('arena-premium-answer-zone');
  }
- function prepare(){prepareReference();addWorkspaceHeading();polishAssessment();}
+ function prepare(){prepareReference();polishAssessment();}
  let scheduled=false;
  function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;prepare();});}
  new MutationObserver(schedule).observe(root,{childList:true});
