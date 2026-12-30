@@ -2552,13 +2552,23 @@ html[data-theme] body.arena-page[data-responsive-page="practice"] main#main-cont
 html[data-theme] body.arena-page[data-responsive-page="practice"] main#main-content #practiceDetail[data-active-editor="SQL"] .ide-primary .arena-editor textarea#practiceAnswer {
   background: transparent !important;
 }
-.arena-page .arena-query-examples > summary {
+html[data-theme] body.arena-page[data-responsive-page="practice"] #practiceDetail .arena-query-examples > summary {
   cursor: pointer;
   padding: 8px 12px;
   min-height: 40px;
   font-size: .8rem;
   font-weight: 700;
+  background: var(--dl-surface, var(--ui-surface)) !important;
+  color: var(--dl-text, var(--ui-text)) !important;
+  -webkit-text-fill-color: var(--dl-text, var(--ui-text)) !important;
 }
+@media (min-width: 761px) and (max-width: 920px) {
+  .arena-page .arena-command-bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+
 @media (max-width: 760px) {
   html[data-theme] body.arena-page main#main-content.pc-wrap {
     gap: 10px !important;
