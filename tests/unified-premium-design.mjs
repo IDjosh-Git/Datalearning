@@ -6,7 +6,7 @@ const hub=read('assets/styles/practice-hub.css');assert(!hub.includes('--dlu-')&
 const nav=read('styles-system/components/navigation.css');assert(nav.includes('--dl-nav-selected-text')&&nav.includes('min-width:1181px'));
 const runtime=read('assets/scripts/brand-runtime.js');for(const token of ['--dl-hero-bg','--dl-hero-muted','--dl-nav-selected-bg','--dl-nav-selected-text'])assert(runtime.includes(token));
 assert(read('tools-build-deployment.mjs').includes('assembleDesignSystem(output)'));
-for(const route of ['practice.html','questions.html','quiz.html','capstone.html','learning-coach.html','tutor.html'])assert(read('practice-hub.html').includes('href="'+route+'"'));
+for(const route of ['practice.html','learning-lab.html','quiz.html','capstone.html','learning-coach.html','tutor.html'])assert(read('practice-hub.html').includes('href="'+route+'"'));
 const scroll=postcss.parse(read('styles-system/core/scrollbars.css'));
 scroll.walkDecls(d=>assert(!/^overflow(?:-[xy])?$/.test(d.prop),'scrolling must not be disabled'));
 scroll.walkRules(r=>assert(!r.selector.includes('*'),'no wildcard scrollbar hiding'));

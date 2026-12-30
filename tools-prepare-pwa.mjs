@@ -15,6 +15,11 @@ export async function preparePwa(output){
   let html=fs.readFileSync(file,'utf8');
   if(!/<\/head>/i.test(html))continue;
   if(!/rel=["']manifest["']/i.test(html))html=html.replace(/<\/head>/i,metadata+'</head>');else html=html.replace(/href=["']\/manifest\.webmanifest["']/gi,'href="/api/branding?manifest=1"');
+  html=html.replace(/<meta\b[^>]*>/gi, tag => {
+   if (!/\bname=["']viewport["']/i.test(tag)) return tag;
+   return tag.replace(/\bcontent=(["'])([^"']*)\1/i, (attribute, quote, content) =>
+    content.includes('viewport-fit') ? attribute : 'content='+quote+content+',viewport-fit=cover'+quote);
+  });
   fs.writeFileSync(file,html);
  }
 }

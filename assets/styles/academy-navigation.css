@@ -225,3 +225,38 @@ html body [data-academy-audience="visitor"] .academy-menu [data-current-group] >
   background: var(--academy-tint);
   text-decoration: underline;
 }
+
+/* Make installation discoverable from the shared navigation drawer. */
+html[data-brand-ready] body dialog.academy-menu .academy-install-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  cursor: pointer;
+  border: 1px solid var(--ds-surface-line);
+  border-radius: var(--dl-radius-control);
+  color: var(--dl-card-text) !important;
+  background: var(--dl-soft);
+}
+
+html[data-brand-ready] body dialog.academy-menu [data-pwa-install-help] {
+  margin: 6px 0 0;
+  color: var(--dl-card-text) !important;
+  font-size: .82rem;
+  line-height: 1.45;
+}
+
+@media (display-mode: standalone) {
+  html[data-brand-ready] body [data-academy-navigation] .academy-header,
+  html[data-brand-ready] body.ac-ready .ac-topbar {
+    padding-top: env(safe-area-inset-top,0px);
+  }
+
+  html[data-brand-ready] body .academy-header-row {
+    padding-left: max(var(--ds-gutter),env(safe-area-inset-left,0px));
+    padding-right: max(var(--ds-gutter),env(safe-area-inset-right,0px));
+  }
+}

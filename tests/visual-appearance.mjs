@@ -126,11 +126,11 @@ try{
    try{
    // Synthetic local-only records for actual populated dashboard layout checks.
    const offlineTest=name==='reader-excel'&&viewport.width===390&&theme==='light';
-   const populated=name.startsWith('admin-')||name==='account'||offlineTest;
+   const populated=name.startsWith('admin-')||['account','reviewer','profile','certificate'].includes(name)||offlineTest;
    const who={id:'visual-fixture',email:'learner@example.invalid',user_metadata:{full_name:'Fixture Learner'},is_anonymous:false};
-   const role=name.startsWith('admin-')?'admin':'learner';
-   const records={learner_profiles:[{user_id:who.id,full_name:'Fixture Learner',email:who.email,role,joined_at:'2026-12-01T00:00:00Z'}],site_admins:role==='admin'?[{user_id:who.id}]:[],course_enrollments:[{user_id:who.id,course_slug:'excel'}],course_progress:[{user_id:who.id,course_slug:'excel',week_no:1,completed:true,updated_at:'2026-12-20T10:00:00Z'}],quiz_results:[{user_id:who.id,course_slug:'excel',week_no:1,score:3,total:5,percentage:60,submitted_at:'2026-12-20T10:00:00Z'}],capstone_submissions:[],certificates:[],datalearning_app_users:[{user_id:who.id,first_used_at:'2026-12-01T00:00:00Z',last_used_at:'2026-12-20T10:00:00Z'}]};
-   const mockClient=({who,records})=>{const from=table=>{let rows=[...(records[table]||[])];let single=false;const q={select(){return q},eq(k,v){rows=rows.filter(r=>r[k]===v);return q},in(k,v){rows=rows.filter(r=>v.includes(r[k]));return q},order(){return q},range(a,b){rows=rows.slice(a,b+1);return q},limit(n){rows=rows.slice(0,n);return q},maybeSingle(){single=true;return q},single(){single=true;return q},upsert(){return q},insert(){return q},update(){return q},delete(){return q},then(resolve,reject){return Promise.resolve({data:single?rows[0]||null:rows,error:null}).then(resolve,reject)}};return q};return {configured:true,client:{from,rpc:async()=>({data:true,error:null}),auth:{getUser:async()=>({data:{user:who},error:null}),getSession:async()=>({data:{session:{user:who}},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}},user:async()=>who}};
+   const role=name.startsWith('admin-')||name==='reviewer'?'admin':'learner';
+   const records={learner_profiles:[{user_id:who.id,full_name:'Fixture Learner',email:who.email,role,joined_at:'2026-12-01T00:00:00Z'}],site_admins:role==='admin'?[{user_id:who.id}]:[],course_enrollments:[{user_id:who.id,course_slug:'excel'}],course_progress:[{user_id:who.id,course_slug:'excel',week_no:1,completed:true,updated_at:'2026-12-20T10:00:00Z'}],quiz_results:[{user_id:who.id,course_slug:'excel',week_no:1,score:3,total:5,percentage:60,submitted_at:'2026-12-20T10:00:00Z'}],capstone_reviewers:name==='reviewer'?[{user_id:who.id}]:[],capstone_submissions:name==='reviewer'?[{id:'fixture-submission',user_id:'fixture-learner',learner_name:'Sample Learner',project_title:'Retail sales summary',course_slug:'excel',status:'submitted',project_summary:'Synthetic project for the browser audit.',attachments:[],created_at:'2026-12-20T10:00:00Z'}]:[],certificates:[],datalearning_app_users:[{user_id:who.id,first_used_at:'2026-12-01T00:00:00Z',last_used_at:'2026-12-20T10:00:00Z'}]};
+   const mockClient=({who,records})=>{const from=table=>{let rows=[...(records[table]||[])];let single=false;const q={select(){return q},eq(k,v){rows=rows.filter(r=>r[k]===v);return q},in(k,v){rows=rows.filter(r=>v.includes(r[k]));return q},order(){return q},range(a,b){rows=rows.slice(a,b+1);return q},limit(n){rows=rows.slice(0,n);return q},maybeSingle(){single=true;return q},single(){single=true;return q},upsert(){return q},insert(){return q},update(){return q},delete(){return q},then(resolve,reject){return Promise.resolve({data:single?rows[0]||null:rows,count:rows.length,error:null}).then(resolve,reject)}};return q};return {configured:true,client:{from,rpc:async()=>({data:true,error:null}),auth:{getUser:async()=>({data:{user:who},error:null}),getSession:async()=>({data:{session:{user:who}},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}},user:async()=>who}};
    if(populated)await page.route('**/assets/scripts/supabase-client.js*',r=>r.fulfill({contentType:'text/javascript',body:'window.ZAH_DB=('+mockClient.toString()+')('+JSON.stringify({who,records})+');window.DALP_AUTH_RESTORE=Promise.resolve(true);'}));
    if(populated)await page.route('**/assets/scripts/auth-gate.js*',r=>r.fulfill({contentType:'text/javascript',body:'document.documentElement.classList.remove("dalp-auth-checking");window.DALP_AUTH_USER='+JSON.stringify(who)+';window.DALP_ROLE='+JSON.stringify(role)+';window.DALP_AUTH_READY=Promise.resolve(window.DALP_AUTH_USER);window.DALP_AUTH_GATE={whenReady:window.DALP_AUTH_READY};document.addEventListener("DOMContentLoaded",()=>window.dispatchEvent(new CustomEvent("dalp:auth-ready",{detail:{role:window.DALP_ROLE}})),{once:true});'}));
    else await page.route('**/assets/scripts/auth-gate.js*',r=>r.fulfill({contentType:'text/javascript',body:"document.documentElement.classList.remove('dalp-auth-checking');window.DALP_AUTH_READY=Promise.resolve({id:'visual-fixture'});"}));
@@ -190,6 +190,25 @@ try{
    if(sizes.scroll>sizes.width+8)console.warn('Visual overflow candidate',name,theme,viewport.width,sizes);
    await page.waitForFunction(()=>document.getElementById('dl-published-appearance')?.sheet);
    await page.waitForFunction(()=>document.documentElement.dataset.brandPending===undefined);
+   if(name==='reviewer'){
+    await page.locator('#reviewApp').waitFor({state:'visible'});
+    await page.locator('#reviewList').getByRole('button',{name:/Retail sales summary/}).waitFor();
+    if(viewport.width===390&&theme==='light'){
+     await page.locator('#reviewList').getByRole('button',{name:/Retail sales summary/}).click();
+     assert(await page.locator('#reviewSelected').isVisible(),'Mobile Review Desk opens a selected submission');
+     assert(await page.locator('#detailTitle').evaluate(element=>element===document.activeElement),'Selecting a submission moves focus into its details');
+     await page.evaluate(()=>window.scrollTo(0,0));
+    }
+   }
+   if(name==='admin-learners'&&viewport.width===390&&theme==='light'){
+    const row=page.locator('#adminLearnerRows tr').first();
+    await row.getByRole('button',{name:'View details'}).waitFor();
+    const fits=await row.evaluate(el=>{
+     const box=el.closest('.dalp-admin-table-wrap');
+     return getComputedStyle(el).display==='grid'&&box.scrollWidth<=box.clientWidth+1;
+    });
+    assert(fits,'Mobile learner details are reachable without horizontal scrolling');
+   }
    if(name==='account')await page.waitForFunction(()=>document.getElementById('learningInsightsCards')?.getAttribute('aria-busy')==='false'&&document.getElementById('learningInsightsCards')?.children.length>=2,null,{timeout:12000});
    if(name.startsWith('admin-'))await page.waitForFunction(()=>document.getElementById('adminTotal')?.textContent.trim()==='1',null,{timeout:12000});
    if((name==='practice-hub'||name==='account')&&[390,1366].includes(viewport.width)){
@@ -525,6 +544,14 @@ try{
      return selectors.map(s=>{const el=document.querySelector(s);if(!el)return [s,0];return [s,ratio(color(el),bg(el))]});
     });
     for(const [label,contrast] of checks)assert(contrast>=4.45,label+' text contrast '+contrast.toFixed(2));
+   }
+   if(name==='discover'&&viewport.width===390&&theme==='light'){
+    await page.getByRole('button',{name:'Open navigation'}).click();
+    const drawer=page.getByRole('dialog',{name:'Academy navigation'});
+    await drawer.getByRole('button',{name:'Install app'}).click();
+    const instructions=drawer.getByRole('status').filter({hasText:'Add to Home Screen'});
+    assert(await instructions.isVisible(),'Browser installation guidance is available in the mobile drawer');
+    await drawer.getByRole('button',{name:'Close navigation'}).click();
    }
    if(name==='practice-hub'&&viewport.width===390){
     await page.evaluate(()=>{const mount=document.querySelector('[data-academy-navigation]');mount.dataset.academySignedIn='true';window.dispatchEvent(new Event('datalearning:navigation-session'))});
