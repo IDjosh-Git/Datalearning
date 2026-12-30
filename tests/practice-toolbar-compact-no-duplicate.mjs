@@ -12,10 +12,9 @@ assert(page.includes('practice-arena-premium-final.css?v=20261111-mobile-sql-res
 assert.equal((practice.match(/class="arena-learning-brief"/g)||[]).length,1,'Retain one challenge brief at top');
 assert(!stable.includes('CHALLENGE BRIEF'),'No additional task brief in IDE');
 assert(!stable.includes('data-arena-view="task"'),'Mobile tabs must not provide duplicate task panel');
-assert(stable.includes('data-arena-view="editor"')&&stable.includes('data-arena-view="output"'),'Keep editor and output navigation');
+assert(ide.includes('href="#arenaResultsPanel"'),'Keep one jump link from the editor to results');
 assert(stable.includes("root.querySelector('.arena-task-panel')?.remove()"),'Remove old task panel from existing DOM');
-for(const id of ['ideSqlMode','ideExcelMode','idePythonMode'])assert(ide.includes(`id="${id}"`),`Missing ${id}`);
-assert.equal((ide.match(/class="ide-brand-mark"/g)||[]).length,3,'Each tool logo must have a constrained badge');
-assert.equal((ide.match(/width="23" height="23"/g)||[]).length,3,'Explicit logo dimensions must prevent intrinsic SVG expansion');
-for(const property of ['.ide-brand-mark','.ide-brand-img','object-fit:contain','width:23px!important','max-width:23px!important','@media(max-width:540px)'])assert(style.includes(property),`Missing compact responsive toolbar rule: ${property}`);
+assert(!ide.includes('class="ide-modes"'),'Editor cannot render an additional subject selector');
+assert.equal((page.match(/data-arena-subject=/g) || []).length, 3, 'Keep exactly one button per subject');
+assert(style.includes('--arena-rule:'), 'Editor and control bar use a shared subtle border');
 console.log('PASS Practice Arena: constrained SQL/Excel toolbar icons, mobile two-panel navigation, one preserved top challenge brief');

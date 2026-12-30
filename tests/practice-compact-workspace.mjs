@@ -24,5 +24,5 @@ for(const page of pages){
   assert(markup.includes(required),`Missing applicable workspace styles: ${page}`);
   assert(!markup.includes('assets/styles/practice-workspace-premium.css'),`${page}: retired Studio CSS still loaded`);
 }
-assert(fs.readFileSync('practice.html','utf8').includes('arena-hero-steps'),'Missing practice guide');
+assert(fs.readFileSync('practice.html','utf8').includes('arena-command-bar'),'Missing Arena toolbar');
 console.log('PASS compact worksheet and active Arena workspace styles, retired Studio styles absent');

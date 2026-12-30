@@ -11,13 +11,12 @@ assert(html.includes('practice-arena-premium-final.css?v=20261111-mobile-sql-res
 assert(html.includes('arena-ide.js?v=arena-unified-20261111-r1'), 'Unified editor JS must load with fresh revision');
 assert(html.includes('practice.js?v=arena-unified-20261111-r1'), 'Challenge selection controller must load with fresh revision');
 assert.equal((practice.match(/class="arena-learning-brief"/g)||[]).length,1, 'Only one top challenge brief allowed');
-for(const subject of ['SQL','Excel','Python']){
- assert(ide.includes(`id="ide${subject==='SQL'?'Sql':subject}Mode"`), `Missing ${subject} mode button`);
- assert(ide.includes(`subject==='${subject}'`)||ide.includes(`kind==='${subject}'`), `Missing ${subject} selection state`);
+for (const subject of ['SQL', 'Excel', 'Python']) {
+ assert(html.includes(`data-arena-subject="${subject}"`), `Missing ${subject} subject control`);
 }
-assert.equal((ide.match(/class="ide-brand-mark"/g)||[]).length,3, 'Each tool uses a compact icon badge');
+assert(!ide.includes('class="ide-modes"'), 'Subject switching belongs to the Arena toolbar');
 assert(ide.includes("if(!['SQL','Excel','Python'].includes(subject))return"), 'Single IDE must support all three subjects');
-for(const token of ["slot.append(lab)","runtime.append(runtimeState)","buttons.append(actions)","mount.append(output)","#pythonCode',shell", 'window.DALP_ARENA_IDE={restorePython:restorePythonLab}'])
+for(const token of ["slot.append(lab)","runtime.append(runtimeState)","buttons.append(actions)","mount.append(output)", 'window.DALP_ARENA_IDE={restorePython:restorePythonLab}'])
  assert(ide.includes(token), `Missing Python editor integration or restoration: ${token}`);
 assert(practice.includes('window.DALP_ARENA_IDE?.restorePython?.()'),'Python controls must be restored before changing tasks');
 assert(practice.includes('gradeSource.value')&&practice.includes('source.value=e.target.value'),'Python grade source remains synced with editor');

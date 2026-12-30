@@ -29,6 +29,7 @@ const cases=[
  ['Can I watch YouTube without leaving the app?','videos','/index.html#zaDiscoverCards'],
  ['What is the complete data career path?','career-path','/career-path.html'],
  ['Where is the Practice Arena?','practice-arena','/practice.html'],
+ ['Where is the Practice Studio?','practice-studio','/practice-hub.html'],
  ['Where do I see my learning progress?','progress','/account.html'],
  ['What do we learn in Excel Week 8?','weekly-excel-8','/courses/excel.html#week8'],
  ['What does Python Week 10 teach?','weekly-python-10','/courses/python.html#week10']

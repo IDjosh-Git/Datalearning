@@ -2218,114 +2218,6 @@ html[data-brand-ready] body #practiceDetail .ide-shell[data-custom-editor-font=t
   }
 }
 
-/* Workspace-first layout for the Arena and its shared challenge library. */
-html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] main#main-content > header.pc-hero.arena-modern-hero {
-  grid-template-columns: minmax(0, 1fr) auto !important;
-  gap: 12px 28px !important;
-  min-height: 0 !important;
-  margin-block: 0 12px !important;
-  padding: clamp(16px, 2vw, 28px) !important;
-  border-radius: 20px !important;
-}
-
-html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-modern-hero h1 {
-  max-width: none;
-  margin: 0 0 6px !important;
-  font-size: clamp(1.85rem, 4vw, 3.2rem) !important;
-  letter-spacing: -.05em !important;
-}
-
-html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-modern-hero .arena-modern-intro {
-  max-width: 62ch;
-  margin: 0 !important;
-}
-
-html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-hero-steps {
-  display: flex !important;
-  gap: 0;
-  margin: 0;
-}
-
-html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-hero-steps li {
-  min-height: 0 !important;
-  padding: 3px 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  backdrop-filter: none;
-}
-
-html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-hero-steps li + li::before {
-  content: "→" / "";
-  margin-inline: .5rem;
-  color: var(--dlp-melon);
-}
-
-html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content nav.arena-subject-launcher {
-  margin: 0 0 12px !important;
-  padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content nav.arena-subject-launcher div.arena-subject-options {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: clamp(6px, 1.2vw, 14px) !important;
-}
-
-html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content nav.arena-subject-launcher div.arena-subject-options > button.arena-editor-choice {
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  min-height: 68px !important;
-  padding: 9px clamp(8px, 1.2vw, 15px) !important;
-  border-radius: 14px !important;
-}
-
-html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-editor-choice .arena-editor-choice-meta {
-  margin: 0 0 0 auto !important;
-  padding: 0 !important;
-  border: 0 !important;
-}
-
-html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .hub-current {
-  display: grid !important;
-  gap: 2px !important;
-}
-
-#practiceStats {
-  display: block;
-  min-block-size: 1.45em;
-}
-
-.arena-editor-choice .arena-count {
-  min-inline-size: 10ch;
-  text-align: center;
-}
-
-#practiceDetail > .arena-editor-loading {
-  min-block-size: 320px;
-}
-
-html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-practice-notes {
-  margin-block: 14px;
-  padding: 12px 16px;
-  border: 1px solid var(--ar-v3-line);
-  border-radius: 12px;
-  background: var(--ar-v3-paper);
-  color: var(--ar-v3-ink);
-}
-
-.arena-practice-notes summary {
-  cursor: pointer;
-  font-weight: 700;
-}
-
-.arena-practice-notes p {
-  margin: 8px 0 2px;
-  max-width: 76ch;
-}
-
 #arenaChallengeTitle {
   scroll-margin-block-start: 100px;
 }
@@ -2387,32 +2279,7 @@ html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #challengeMod
   text-decoration: underline;
 }
 
-@media (max-width: 900px) {
-  html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] main#main-content > header.pc-hero.arena-modern-hero {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-
-  html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-editor-choice :is(.arena-editor-choice-subtitle, .arena-editor-choice-arrow) {
-    display: none !important;
-  }
-}
-
 @media (max-width: 650px) {
-  html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-hero-steps {
-    flex-wrap: wrap;
-  }
-
-  html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content nav.arena-subject-launcher div.arena-subject-options > button.arena-editor-choice {
-    flex-direction: column;
-    justify-content: center !important;
-    gap: 4px !important;
-    text-align: center !important;
-  }
-
-  html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #main-content .arena-editor-choice .arena-editor-choice-meta {
-    display: none !important;
-  }
-
   html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #challengeModal .pc-filter-row {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
@@ -2422,5 +2289,296 @@ html[data-theme] body.dlx-rebuilt[data-responsive-page="practice"] #challengeMod
     block-size: min(740px, 94dvh) !important;
     max-block-size: 94dvh !important;
     border-radius: 18px 18px 0 0 !important;
+  }
+}
+
+/* Arena layout. Subject selection and challenge browsing share one control bar. */
+body.arena-page {
+  --arena-rule: color-mix(in srgb, var(--dl-text, var(--ui-text)) 16%, transparent);
+  --arena-tint: color-mix(in srgb, var(--dl-text, var(--ui-text)) 5%, var(--dl-surface, var(--ui-surface)));
+}
+html[data-theme] body.arena-page main#main-content.pc-wrap {
+  width: min(1360px, calc(100% - clamp(24px, 5vw, 76px))) !important;
+  max-width: 1360px !important;
+  margin-inline: auto !important;
+  inset-inline: auto !important;
+  gap: 14px !important;
+  padding: 18px 0 36px !important;
+  background: transparent !important;
+}
+.arena-page .arena-page-intro {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: clamp(4px, 1vw, 14px) 0 5px;
+}
+.arena-page .arena-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  color: var(--dl-muted, var(--ui-text));
+  text-decoration: none;
+  font-weight: 700;
+  font-size: .82rem;
+}
+.arena-page .arena-back:hover {
+  text-decoration: underline;
+}
+.arena-page .arena-page-intro h1 {
+  color: var(--dl-text, var(--ui-text));
+  font-size: clamp(1.9rem, 4.5vw, 3.35rem);
+  line-height: 1.06;
+  letter-spacing: -.045em;
+  margin: 0;
+}
+.arena-page .arena-page-intro p {
+  color: var(--dl-muted, var(--ui-text));
+  margin: 2px 0 0;
+  font-size: clamp(.83rem, 1.4vw, 1rem);
+}
+.arena-page .arena-command-bar {
+  display: grid;
+  grid-template-columns: minmax(260px, 400px) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 9px 12px;
+  background: var(--dl-surface, var(--ui-surface));
+  border: 1px solid var(--arena-rule);
+  border-radius: 14px;
+}
+.arena-page .arena-selector-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--arena-rule);
+  border-radius: 11px;
+  background: var(--arena-tint);
+}
+.arena-page .arena-selector-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dl-text, var(--ui-text));
+  font-size: .85rem;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.arena-page .arena-selector-button:is(:hover,[aria-pressed="true"]) {
+  background: var(--dl-surface, var(--ui-surface));
+  border-color: var(--arena-rule);
+}
+.arena-page .arena-selector-button[aria-pressed="true"] {
+  box-shadow: 0 1px 3px var(--arena-rule);
+  font-weight: 850;
+  text-decoration: underline;
+  text-decoration-color: var(--dl-brand-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: .25em;
+}
+.arena-page .arena-selector-button:focus-visible {
+  outline: 2px solid var(--dl-action-bg);
+  outline-offset: 1px;
+}
+.arena-page .arena-selector-button-icon {
+  display: grid;
+  flex: 0 0 22px;
+  place-items: center;
+}
+.arena-page .arena-selector-button-icon svg {
+  width: 22px;
+  height: 22px;
+}
+html[data-theme] body.arena-page[data-responsive-page="practice"] .arena-command-bar .hub-topbar {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex-wrap: wrap;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  min-height: 48px !important;
+}
+html[data-theme] body.arena-page[data-responsive-page="practice"] .arena-command-bar #practiceStats {
+  margin: 0 auto 0 0 !important;
+  min-block-size: 1.45em;
+  font-size: .78rem !important;
+  color: var(--dl-muted, var(--ui-text)) !important;
+  -webkit-text-fill-color: var(--dl-muted, var(--ui-text)) !important;
+}
+html[data-theme] body.arena-page[data-responsive-page="practice"] .arena-command-bar .hub-actions {
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+  width: auto !important;
+}
+html[data-theme] body.arena-page[data-responsive-page="practice"] .arena-command-bar #hubOpen {
+  white-space: nowrap;
+  gap: 8px;
+  min-height: 44px !important;
+  padding-inline: 12px !important;
+  border: 1px solid var(--arena-rule) !important;
+  background: var(--dl-action-bg) !important;
+  color: var(--dl-action-text) !important;
+  -webkit-text-fill-color: var(--dl-action-text) !important;
+  box-shadow: none !important;
+}
+.arena-command-bar #hubOpen kbd {
+  font-size: .68rem;
+  white-space: nowrap;
+  opacity: .82;
+}
+html[data-theme] body.arena-page[data-responsive-page="practice"] main#main-content #practiceDetail {
+  padding: clamp(13px, 2.1vw, 28px) !important;
+  border: 1px solid var(--arena-rule) !important;
+  border-radius: 15px !important;
+  background: var(--dl-surface, var(--ui-surface)) !important;
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--dl-text) 5%, transparent) !important;
+}
+.arena-page #practiceDetail::before {
+  display: none !important;
+}
+html[data-theme] body.arena-page[data-responsive-page="practice"] #practiceDetail > .pc-question {
+  margin: 0 0 8px !important;
+  padding: 8px 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+html[data-theme] body.arena-page[data-responsive-page="practice"] #practiceDetail > .arena-learning-brief {
+  margin: 0 0 14px !important;
+  border: 1px solid var(--arena-rule) !important;
+  border-radius: 9px !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  background: var(--arena-tint) !important;
+}
+html[data-theme] body.arena-page[data-responsive-page="practice"] #practiceDetail > details.arena-learning-brief > summary.arena-brief-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  min-height: 44px !important;
+  padding: 7px 12px !important;
+  align-items: center;
+  background: transparent !important;
+  color: var(--dl-text, var(--ui-text)) !important;
+  -webkit-text-fill-color: var(--dl-text, var(--ui-text)) !important;
+  font-size: .84rem;
+  font-weight: 750;
+}
+.arena-page .arena-learning-brief[open] .arena-brief-chevron {
+  rotate: 180deg;
+}
+.arena-page #practiceDetail > .arena-editor-loading {
+  min-block-size: 460px;
+}
+.arena-page #practiceDetail [hidden] {
+  display: none !important;
+}
+/* Keep the editor's explicit label available to assistive technology. */
+.arena-page #ideEditorSlot > label[for="practiceAnswer"] {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html[data-theme] body.arena-page[data-responsive-page="practice"] #practiceDetail :is(.ide-primary,.ide-secondary,.ds-editor-settings) {
+  border: 1px solid var(--arena-rule) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+html[data-theme] body.arena-page[data-responsive-page="practice"] #practiceDetail .ide-section-heading {
+  background: var(--arena-tint) !important;
+  border-bottom: 1px solid var(--arena-rule) !important;
+}
+html[data-theme] body.arena-page[data-responsive-page="practice"] #practiceDetail .pc-buttons {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 4px !important;
+  padding: 5px 8px !important;
+  border-top: 1px solid var(--arena-rule);
+}
+html[data-theme] body.arena-page[data-responsive-page="practice"] #practiceDetail .pc-buttons > button {
+  flex: 0 1 auto !important;
+  width: auto !important;
+  min-height: 44px !important;
+  padding-inline: 8px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  color: var(--dl-text, var(--ui-text)) !important;
+  -webkit-text-fill-color: var(--dl-text, var(--ui-text)) !important;
+  font-size: .8rem !important;
+}
+.arena-page .arena-results-link {
+  display: none;
+}
+.arena-page #arenaResultsPanel,
+.arena-page #practiceSupport {
+  scroll-margin-block-start: 96px;
+}
+.arena-page .arena-practice-notes {
+  max-width: 75ch;
+  padding: 8px 0;
+  color: var(--dl-muted, var(--ui-text));
+}
+.arena-page .arena-practice-notes summary {
+  cursor: pointer;
+  font-size: .86rem;
+  font-weight: 700;
+}
+.arena-page .arena-practice-notes p {
+  margin: 6px 0 0;
+}
+html[data-theme] body.arena-page[data-responsive-page="practice"] main#main-content #practiceDetail .ide-shell {
+  border: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+/* The transparent input sits over the syntax layer. Keep its surface clear. */
+html[data-theme] body.arena-page[data-responsive-page="practice"] main#main-content #practiceDetail[data-active-editor="SQL"] .ide-primary .arena-editor textarea#practiceAnswer {
+  background: transparent !important;
+}
+.arena-page .arena-query-examples > summary {
+  cursor: pointer;
+  padding: 8px 12px;
+  min-height: 40px;
+  font-size: .8rem;
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  html[data-theme] body.arena-page main#main-content.pc-wrap {
+    gap: 10px !important;
+    padding-top: 6px !important;
+  }
+  .arena-page .arena-command-bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 7px;
+  }
+  .arena-command-bar #hubOpen kbd {
+    display: none;
+  }
+  .arena-page .arena-results-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-inline: 12px;
+    color: var(--dl-text, var(--ui-text));
+    font-size: .81rem;
+    font-weight: 750;
   }
 }
