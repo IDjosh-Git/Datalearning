@@ -2385,6 +2385,10 @@ html[data-theme] body.arena-page main#main-content.pc-wrap {
   text-decoration-thickness: 2px;
   text-underline-offset: .25em;
 }
+html[data-theme] body.arena-page[data-responsive-page="practice"] main#main-content .arena-selector-button .arena-selector-button-label {
+  color: var(--dl-text, var(--ui-text)) !important;
+  -webkit-text-fill-color: var(--dl-text, var(--ui-text)) !important;
+}
 .arena-page .arena-selector-button:focus-visible {
   outline: 2px solid var(--dl-action-bg);
   outline-offset: 1px;
