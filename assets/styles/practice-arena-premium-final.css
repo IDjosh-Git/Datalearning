@@ -2556,6 +2556,14 @@ html[data-theme] body.arena-page[data-responsive-page="practice"] main#main-cont
 html[data-theme] body.arena-page[data-responsive-page="practice"] main#main-content #practiceDetail[data-active-editor="SQL"] .ide-primary .arena-editor textarea#practiceAnswer {
   background: transparent !important;
 }
+html[data-brand-mode="dark"][data-theme] body.arena-page[data-responsive-page="practice"] main#main-content #practiceDetail[data-active-editor="SQL"] .ide-primary .arena-code pre#arenaHighlight,
+html[data-brand-mode="dark"][data-theme] body.arena-page[data-responsive-page="practice"] main#main-content #practiceDetail[data-active-editor="SQL"] .ide-primary .arena-code pre#arenaHighlight :is(.arena-kw,.arena-string,.arena-number,.arena-comment) {
+  color: var(--dl-text) !important;
+  -webkit-text-fill-color: var(--dl-text) !important;
+}
+html[data-brand-mode="dark"][data-theme] body.arena-page[data-responsive-page="practice"] main#main-content #practiceDetail[data-active-editor="SQL"] .ide-primary .arena-code textarea#practiceAnswer {
+  caret-color: var(--dl-text) !important;
+}
 html[data-theme] body.arena-page[data-responsive-page="practice"] #practiceDetail .arena-query-examples > summary {
   cursor: pointer;
   padding: 8px 12px;

@@ -248,6 +248,22 @@ try{
     const brandName = page.locator('.academy-header [data-academy-name]');
     assert(await brandName.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'Mobile header shows the full DataLearning name');
    }
+   if(name==='practice'&&theme==='dark'&&viewport.width===390){
+    const contrast = await page.evaluate(() => {
+     function luminance(rgb) {
+      const values = rgb.match(/[\d.]+/g).slice(0, 3).map(value => Number(value) / 255);
+      return values.reduce((sum, value, index) => {
+       const linear = value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+       return sum + linear * [.2126, .7152, .0722][index];
+      }, 0);
+     }
+     const keyword = document.querySelector('#arenaHighlight .arena-kw');
+     const foreground = luminance(getComputedStyle(keyword).webkitTextFillColor);
+     const background = luminance(getComputedStyle(keyword.closest('.arena-code')).backgroundColor);
+     return (Math.max(foreground, background) + .05) / (Math.min(foreground, background) + .05);
+    });
+    assert(contrast >= 4.5, 'Dark mode SQL also shows the starter query at readable contrast');
+   }
    if(name==='practice'&&theme==='light'&&viewport.width===390){
     const editor = page.locator('#practiceDetail');
     await page.locator('[data-arena-subject="SQL"]').click();
