@@ -681,6 +681,53 @@ try{
     assert(await menu.evaluate(element=>document.activeElement===element),'The mobile menu returns keyboard focus');
 
    }
+   if(theme==='light'&&viewport.width===390&&['tutor','practice'].includes(name)){
+    const studio=name==='tutor',requests=[];
+    const question='Help me identify the columns.';
+    const longAnswer='Begin with the requested columns. '.repeat(35);
+    const stream=(answer,provider='groq')=>'event: delta\ndata: '+JSON.stringify({text:answer})+'\n\nevent: done\ndata: '+JSON.stringify({provider})+'\n\n';
+    await page.route('**/api/ai-history',route=>route.fulfill({json:{messages:[]}}));
+    await page.route('**/api/tutor',route=>{
+     if(route.request().method()==='GET')return route.fulfill({json:{aiEnabled:true,provider:'groq'}});
+     requests.push(route.request().postDataJSON());
+     if(!studio&&requests.length===1)return route.fulfill({status:502,json:{error:'Temporary fixture failure.',code:'provider_unavailable'}});
+     const answer=studio?(requests.length===1?longAnswer:'Second answer'):'Verified guide answer';
+     return route.fulfill({contentType:'text/event-stream',body:stream(answer,studio?'groq':'guide')});
+    });
+    if(studio){
+     const params=new URLSearchParams({mode:'hint',topic:'sql',q:question});
+     await page.goto(origin+'/tutor.html?'+params,{waitUntil:'domcontentloaded'});
+     await page.evaluate(()=>{document.documentElement.classList.remove('dalp-auth-checking');document.getElementById('dlxPageLoader')?.remove()});
+     await page.waitForFunction(()=>document.getElementById('tutorModeAi')?.getAttribute('aria-pressed')==='true');
+     const input=page.locator('#chatQuestion'),send=page.locator('#sendQuestion');
+     assert.equal(await input.inputValue(),question,'The hint handoff prefills the unchanged question');
+     await send.click();
+     await page.locator('#chatMessages').getByText(longAnswer.trim(),{exact:true}).waitFor();
+     await input.fill('What should I check next?');await send.click();
+     await page.locator('#chatMessages').getByText('Second answer',{exact:true}).waitFor();
+     assert.equal(requests[0].mode,'hint');
+     assert.equal(requests[0].topic,'sql');
+     assert.equal(requests[1].history[1].content.length,900,'Long answers fit the server history limit');
+     assert.equal(requests[1].mode,'hint','A follow-up remains a hint');
+    }else{
+     const coach=page.locator('#dl-float-coach'),input=coach.locator('#dl-float-question');
+     await coach.getByRole('button',{name:'Open AI learning coach'}).click();
+     await input.fill(question);
+     await coach.getByRole('button',{name:'Send question'}).click();
+     await coach.getByText('Temporary fixture failure.',{exact:false}).waitFor();
+     assert.equal(await input.inputValue(),question,'The floating coach keeps the draft after failure');
+     const guide=coach.getByRole('link',{name:'Use offline guide'});
+     assert.match(await guide.getAttribute('href'),/topic=sql.*mode=offline/);
+     await coach.getByRole('button',{name:'Retry last question'}).click();
+     await coach.getByText('Verified guide answer',{exact:true}).waitFor();
+     assert.equal(await coach.locator('.dl-float-bubble.is-user').count(),1,'Retry reuses the original question');
+     assert.equal(requests[1].mode,'hint');
+     assert.equal(requests[1].topic,'sql');
+     assert.match(requests[1].context,/Practice Arena challenge/);
+     assert.equal(await input.inputValue(),'');
+    }
+    console.log('PASS '+(studio?'Tutor hint handoff and bounded follow-up history':'Practice coach draft, context, retry and guide fallback'));
+   }
    }catch(error){const failure={name,route,theme,viewport:viewport.width,error:String(error.message||error).slice(0,900)};failures.push(failure);console.error('Route audit failure',JSON.stringify(failure));try{await page.screenshot({path:path.join(output,'failure-'+name+'-'+theme+'-'+viewport.width+'.png'),animations:'disabled',timeout:5000})}catch{}}
    finally{releaseNavigation?.();await page.close();}
   }

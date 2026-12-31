@@ -141,5 +141,59 @@
    }
    return container;
  }
- window.DALP_AI_RESPONSE = Object.freeze({render, inline, cells});
+ function historyForRequest(messages) {
+   return messages.slice(-6).map(({role,content})=>({role,content:content.slice(0,900)}));
+ }
+ async function requestStream(payload,signal,onText) {
+   const request={...payload,stream:true,history:historyForRequest(payload.history)};
+   const encoder=new TextEncoder();
+   let body=JSON.stringify(request);
+   while(encoder.encode(body).length>14000 && request.history.length){
+     request.history.shift();
+     body=JSON.stringify(request);
+   }
+   if(encoder.encode(body).length>14000&&request.context){
+     request.context='';
+     body=JSON.stringify(request);
+   }
+   const response=await fetch('/api/tutor',{method:'POST',credentials:'same-origin',cache:'no-store',
+     headers:{'Content-Type':'application/json',Accept:'text/event-stream'},body,signal});
+   if(!response.ok){
+     const data=await response.json().catch(()=>({}));
+     throw Object.assign(new Error(data.error||'The AI service is unavailable. Please retry.'),{code:data.code});
+   }
+   if(!response.body)throw new Error('The AI response could not open. Please retry.');
+   const reader=response.body.getReader(),decoder=new TextDecoder();
+   let buffer='',answer='',provider=null,finished=false,paintTimer=null;
+   function paint(){paintTimer=null;onText(answer)}
+   function frame(value){
+     const type=value.match(/^event:\s*(\S+)/m)?.[1];
+     const content=value.split(/\r?\n/).filter(line=>line.startsWith('data:')).map(line=>line.slice(5).trimStart()).join('\n');
+     if(!content)return;
+     let data;
+     try{data=JSON.parse(content)}catch{return}
+     if(type==='error')throw new Error(data.error||'The AI response was interrupted.');
+     if(type==='done'){finished=true;provider=data.provider}
+     if(type==='delta'&&typeof data.text==='string'){
+       answer+=data.text;
+       if(paintTimer===null)paintTimer=setTimeout(paint,65);
+     }
+   }
+   try{
+     while(!finished){
+       const {done,value}=await reader.read();
+       signal.throwIfAborted();
+       if(done){buffer+=decoder.decode();if(buffer.trim())frame(buffer);break}
+       buffer+=decoder.decode(value,{stream:true});
+       const frames=buffer.split(/\r?\n\r?\n/);buffer=frames.pop()||'';
+       for(const value of frames)frame(value);
+     }
+     if(!finished||!answer.trim())throw new Error('The AI response was incomplete. Please retry.');
+     return {answer,provider};
+   }finally{
+     if(paintTimer!==null)clearTimeout(paintTimer);
+     void reader.cancel().catch(()=>{});
+   }
+ }
+ window.DALP_AI_RESPONSE = Object.freeze({render, inline, cells, requestStream});
 })();
