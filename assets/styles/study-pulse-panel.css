@@ -3,13 +3,15 @@ html body #learningCoach.lc-pulse-panel {
   --pulse-surface: var(--dl-card-bg, Canvas);
   --pulse-text: var(--dl-card-text, CanvasText);
   --pulse-muted: var(--dl-surface-muted, var(--pulse-text));
-  --pulse-line: color-mix(in srgb, var(--pulse-text) 16%, var(--pulse-surface));
-  --pulse-soft: color-mix(in srgb, var(--dl-action-bg, Highlight) 8%, var(--pulse-surface));
+  --pulse-line: color-mix(in srgb, var(--pulse-text) 14%, var(--pulse-surface));
+  --pulse-soft: color-mix(in srgb, var(--dl-action-bg, Highlight) 9%, var(--pulse-surface));
+  --pulse-emphasis: color-mix(in srgb, var(--dl-action-bg, Highlight) 15%, var(--pulse-surface));
+  --pulse-ink: var(--dl-link, var(--pulse-text));
   --pulse-gap: clamp(12px, calc(var(--dl-space-unit, 8px) * 2), 18px);
   --pulse-radius: var(--dl-radius-control, 10px);
   position: fixed !important;
   inset: auto max(18px, env(safe-area-inset-right, 0px)) max(18px, env(safe-area-inset-bottom, 0px)) auto !important;
-  inline-size: min(460px, calc(100vw - 36px)) !important;
+  inline-size: min(490px, calc(100vw - 36px)) !important;
   block-size: min(720px, calc(100dvh - 36px)) !important;
   max-inline-size: none !important;
   max-block-size: none !important;
@@ -42,7 +44,7 @@ html:has(body.lc-dialog-open), body.lc-dialog-open {
   overflow: hidden;
 }
 
-#learningCoach :is(.pulse-header,.pulse-titleline,.pulse-header > div,.pulse-disclosure > summary) {
+#learningCoach :is(.pulse-header,.pulse-titleline,.pulse-header > div,.pulse-disclosure > summary,.pulse-section-label) {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -55,13 +57,38 @@ html:has(body.lc-dialog-open), body.lc-dialog-open {
 #learningCoach .pulse-header > div {
   justify-content: flex-start;
 }
-#learningCoach .pulse-header > div > span {
-  display: grid;
+#learningCoach :is(.pulse-brand-icon,.pulse-plan-icon,.pulse-section-icon,.pulse-metric-icon) {
+  display: inline-grid;
   place-items: center;
-  inline-size: 34px;
-  block-size: 34px;
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
   border-radius: var(--pulse-radius);
   background: var(--pulse-soft);
+  color: var(--pulse-ink);
+}
+#learningCoach .pulse-brand-icon {
+  inline-size: 38px;
+  block-size: 38px;
+  background: var(--pulse-emphasis);
+}
+#learningCoach .pulse-section-label {
+  justify-content: flex-start;
+  min-inline-size: 0;
+}
+#learningCoach .pulse-plan {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-inline-size: 0;
+}
+#learningCoach .pulse-plan-icon {
+  inline-size: 40px;
+  block-size: 40px;
+  background: var(--pulse-emphasis);
+}
+#learningCoach .pulse-plan p {
+  margin-block-start: 4px;
 }
 html body #learningCoach :is(h2,h3,strong,summary,dt,dd,label) {
   color: var(--pulse-text) !important;
@@ -96,7 +123,7 @@ html body #learningCoach :is(h2,h3,strong,summary,dt,dd,label) {
 }
 #learningCoach .pulse-today {
   display: grid;
-  gap: 7px;
+  gap: 11px;
   padding: var(--pulse-gap);
   border: 1px solid var(--pulse-line);
   border-radius: var(--dl-radius-card, 14px);
@@ -110,25 +137,28 @@ html body #learningCoach :is(h2,h3,strong,summary,dt,dd,label) {
 #learningCoach .pulse-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border: 1px solid var(--pulse-line);
-  border-radius: var(--pulse-radius);
+  gap: 7px;
 }
 #learningCoach .pulse-metrics > div {
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
-  gap: 4px;
+  gap: 7px;
   min-inline-size: 0;
-  padding: 8px;
-}
-#learningCoach .pulse-metrics > div + div {
-  border-inline-start: 1px solid var(--pulse-line);
+  padding: 9px 8px;
+  background: var(--pulse-surface);
+  border: 1px solid var(--pulse-line);
+  border-radius: var(--pulse-radius);
 }
 #learningCoach .pulse-metrics dt {
   font-size: .72rem;
   line-height: 1.3;
 }
 #learningCoach .pulse-metrics dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
   font-size: 1.15rem;
   line-height: 1.2;
   font-weight: 750;
@@ -145,7 +175,7 @@ html body #learningCoach :is(h2,h3,strong,summary,dt,dd,label) {
 }
 #learningCoach .pulse-disclosure > summary {
   min-block-size: 44px;
-  padding: 6px 10px;
+  padding: 7px 10px;
   cursor: pointer;
   font-size: .87rem;
   list-style: none;
@@ -153,8 +183,23 @@ html body #learningCoach :is(h2,h3,strong,summary,dt,dd,label) {
 #learningCoach .pulse-disclosure > summary::-webkit-details-marker {
   display: none;
 }
-#learningCoach .pulse-disclosure[open] > summary > span:last-child {
+#learningCoach .pulse-disclosure[open] > summary > .pulse-chevron {
   rotate: 180deg;
+}
+#learningCoach .pulse-review-name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+#learningCoach .pulse-empty {
+  border-inline-start: 2px solid var(--pulse-line);
+  padding-inline-start: 10px;
+}
+#learningCoach .pulse-sync[data-state="unsynced"] {
+  padding: 8px 10px;
+  border: 1px solid var(--pulse-line);
+  border-inline-start: 3px solid var(--dl-danger, var(--pulse-ink));
+  border-radius: var(--pulse-radius);
 }
 #learningCoach .pulse-review small {
   display: block;
@@ -227,6 +272,7 @@ html body #learningCoach a:not(.pulse-primary) {
   padding: 10px var(--pulse-gap);
   border-block-start: 1px solid var(--pulse-line);
   background: var(--pulse-surface) !important;
+  box-shadow: 0 -4px 14px color-mix(in srgb, var(--pulse-text) 5%, transparent);
 }
 html body #learningCoach .pulse-primary {
   display: flex !important;
@@ -265,6 +311,11 @@ html body #learningCoach :is(a,button,summary,textarea,select):focus-visible {
   #learningCoach :is(.pulse-header,.pulse-body,.pulse-footer) {
     padding-inline: max(var(--pulse-gap), env(safe-area-inset-left, 0px)) max(var(--pulse-gap), env(safe-area-inset-right, 0px));
   }
+}
+@media (max-width: 360px) {
+  #learningCoach .pulse-metrics dd { align-items: flex-start; flex-direction: column; }
+  #learningCoach .pulse-metric-icon { inline-size: 22px; block-size: 22px; }
+  #learningCoach .pulse-metric-icon svg { inline-size: 15px; block-size: 15px; }
 }
 @media print {
   html body #learningCoach.lc-pulse-panel[open] { display: none !important; }

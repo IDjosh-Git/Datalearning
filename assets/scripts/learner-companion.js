@@ -9,14 +9,19 @@ const normalise=x=>{const v=x&&typeof x==='object'&&!Array.isArray(x)?x:{};v.ses
 let state=normalise(get());
 let syncStatus='checking',syncSequence=0,syncTimer=0;
 const syncMessages={
- checking:'Checking your secure cloud account…',
- ready:'Connected to your secure Supabase account.',
- saving:'Saving changes to your account…',
- synced:'Saved securely to your Supabase account.',
+ saving:'Saving your changes…',
+ synced:'Changes saved.',
  unsigned:'Sign in to save notes, habits and bookmarks to your account.',
  unsynced:'Cloud save unavailable. Changes are in memory only and may be lost when this page closes.'
 };
-const updateStatus=()=>{for(const el of panel.querySelectorAll('[data-lc-sync-status]')){el.textContent=syncMessages[syncStatus]||syncMessages.checking;el.dataset.state=syncStatus}};
+const updateStatus=()=>{
+ const message=syncMessages[syncStatus]||'';
+ for(const el of panel.querySelectorAll('[data-lc-sync-status]')){
+  el.textContent=message;
+  el.hidden=!message;
+  el.dataset.state=syncStatus;
+ }
+};
 async function syncNow(sequence){
  if(sequence!==syncSequence)return;
  if(!ownerId()){syncStatus='unsigned';updateStatus();return;}
@@ -53,16 +58,18 @@ const launch=document.createElement('button');launch.type='button';launch.classN
 const launchPage=document.body.dataset.responsivePage;
 const launchSlot=launchPage==='tutor'?document.getElementById('tutorStudyPulse'):launchPage==='practice'?document.querySelector('.hub-tools'):null;
 (launchSlot||document.body).append(launch);
-const pulseIcon = name => `<span data-dl-icon="${name}" aria-hidden="true"></span>`;
+const pulseIcon = (name, className = '') => `<span class="${className}" data-dl-icon="${name}" aria-hidden="true"></span>`;
+const sectionLabel = (icon,text) => `<span class="pulse-section-label">${pulseIcon(icon,'pulse-section-icon')}<strong>${text}</strong></span>`;
+const metric = (icon,label,value,detail = '') => `<div><dt>${label}</dt><dd>${pulseIcon(icon,'pulse-metric-icon')}<span>${value}${detail ? `<small>${detail}</small>` : ''}</span></dd></div>`;
 const panelHeader = () => `<header class="pulse-header">
-  <div>${pulseIcon('target')}<h2 id="lc-panel-heading">Study Pulse</h2></div>
+  <div>${pulseIcon('target','pulse-brand-icon')}<h2 id="lc-panel-heading">Study Pulse</h2></div>
   <button type="button" class="lc-close" data-action="close" aria-label="Close Study Pulse" autofocus>${pulseIcon('x')}<span>Close</span></button>
 </header>`;
 
 function reviewCard(item, index) {
  const courseLabel = {ai:'AI',excel:'Excel',introduction:'Data Analysis',powerbi:'Power BI',powerquery:'Power Query',python:'Python',sql:'SQL',statistics:'Statistics',tableau:'Tableau'}[item.course] || item.course;
  return `<details class="pulse-disclosure pulse-review" data-disclosure="review-${esc(item.key)}"${index===0?' id="lc-current-review"':''}>
-  <summary><span><strong>${esc(item.title)}</strong><small>${esc(courseLabel)}</small></span>${pulseIcon('chevron-down')}</summary>
+  <summary>${pulseIcon('refresh','pulse-section-icon')}<span class="pulse-review-name"><strong>${esc(item.title)}</strong><small>${esc(courseLabel)}</small></span>${pulseIcon('chevron-down','pulse-chevron')}</summary>
   <div class="pulse-disclosure-body">
    <p>${esc(item.prompt)}</p>
    <details class="pulse-answer" data-disclosure="answer-${esc(item.key)}"><summary>Show suggested solution</summary><p>${esc(item.solution)}</p></details>
@@ -85,41 +92,50 @@ function render(){
  const scroll = panel.querySelector('.pulse-body')?.scrollTop || 0;
  const next = due[0];
  const continueUrl = document.getElementById('dashContinueLink')?.href || '/account.html#dashContinueHeading';
+ const message = syncMessages[syncStatus] || '';
  const date = new Intl.DateTimeFormat(document.documentElement?.lang || 'en', {weekday:'long',month:'short',day:'numeric'}).format(new Date());
  panel.innerHTML = `${panelHeader()}
   <div class="pulse-body">
    <section class="pulse-today" aria-labelledby="lc-today-heading">
     <div class="pulse-titleline"><h3 id="lc-today-heading">Today’s plan</h3><span>${esc(date)}</span></div>
-    <strong class="pulse-next-title">${next ? esc(next.title) : 'Continue your learning'}</strong>
-    <p>${next ? 'Spaced review · about 2 minutes' : 'You’re caught up on reviews. Pick up your next lesson.'}</p>
+    <div class="pulse-plan">
+     ${pulseIcon(next ? 'refresh' : 'book-open','pulse-plan-icon')}
+     <div><strong class="pulse-next-title">${next ? esc(next.title) : 'Continue your learning'}</strong>
+     <p>${next ? 'Spaced review · about 2 minutes' : 'You’re caught up on reviews. Pick up your next lesson.'}</p></div>
+    </div>
    </section>
    <dl class="pulse-metrics" aria-label="Study progress">
-    <div><dt>Completed today</dt><dd>${todayCount}<small> / ${state.goal}</small></dd></div>
-    <div><dt>Reviews due</dt><dd>${due.length}</dd></div>
-    <div><dt>Upcoming reviews</dt><dd>${upcoming}</dd></div>
+    ${metric('zap','Completed today',todayCount,` / ${state.goal}`)}
+    ${metric('refresh','Reviews due',due.length)}
+    ${metric('clock','Upcoming reviews',upcoming)}
    </dl>
    <section class="pulse-queue" aria-labelledby="lc-review-heading">
-    <div class="pulse-titleline"><h3 id="lc-review-heading">Review queue</h3><button type="button" data-action="next" class="pulse-text-button">${pulseIcon('plus')} Add skill</button></div>
-    ${due.length ? `${due.slice(0,3).map(reviewCard).join('')}${due.length>3?`<p class="pulse-muted">${due.length-3} more due after these.</p>`:''}` : '<p class="pulse-muted">No reviews due. Add a skill whenever you want to practise it again.</p>'}
+    <div class="pulse-titleline"><h3 id="lc-review-heading">${sectionLabel('brain','Review queue')}</h3><button type="button" data-action="next" class="pulse-text-button">${pulseIcon('plus')} Add skill</button></div>
+    ${due.length ? `${due.slice(0,3).map(reviewCard).join('')}${due.length>3?`<p class="pulse-muted">${due.length-3} more due after these.</p>`:''}` : '<p class="pulse-muted pulse-empty">No reviews due.</p>'}
    </section>
    <details class="pulse-disclosure" data-disclosure="reflection">
-    <summary><strong>Reflection</strong>${pulseIcon('chevron-down')}</summary>
+    <summary>${sectionLabel('pencil','Reflection')}${pulseIcon('chevron-down','pulse-chevron')}</summary>
     <div class="pulse-disclosure-body">
      <label for="lc-notes">Notes for this page</label>
      <textarea id="lc-notes" rows="4" placeholder="What did you learn today?">${esc(state.notes[path] || '')}</textarea>
     </div>
    </details>
    <details class="pulse-disclosure" data-disclosure="history">
-    <summary><strong>Activity and settings</strong>${pulseIcon('chevron-down')}</summary>
+    <summary>${sectionLabel('chart','Activity and settings')}${pulseIcon('chevron-down','pulse-chevron')}</summary>
     <div class="pulse-disclosure-body">
-     <p>${days().length} active days · ${streak()}-day streak · ${Object.keys(state.saved).length} bookmarks</p>
+     <dl class="pulse-metrics pulse-history-metrics" aria-label="Study activity">
+      ${metric('flame','Day streak',streak())}
+      ${metric('sparkles','Skills tracked',Object.keys(state.review).length)}
+      ${metric('bookmark','Bookmarks',Object.keys(state.saved).length)}
+     </dl>
+     <p class="pulse-muted">${days().length} active days</p>
      <label for="lc-goal">Daily activity goal</label>
      <select id="lc-goal">${[1,3,5,10].map(goal=>`<option value="${goal}" ${state.goal===goal?'selected':''}>${goal} ${goal===1?'activity':'activities'}</option>`).join('')}</select>
      <div class="pulse-actions">
-      <button type="button" data-action="study">Log learning session</button>
-      <button type="button" data-action="bookmark">${state.saved[path]?'Remove bookmark':'Bookmark page'}</button>
+      <button type="button" data-action="study">${pulseIcon('check')} Log learning session</button>
+      <button type="button" data-action="bookmark">${pulseIcon('bookmark')} ${state.saved[path]?'Remove bookmark':'Bookmark page'}</button>
       <button type="button" data-action="saved">View bookmarks</button>
-      <button type="button" data-action="export">Export</button>
+      <button type="button" data-action="export">${pulseIcon('download')} Export</button>
       <button type="button" data-action="import">Import</button>
      </div>
      <input id="lc-file" type="file" accept="application/json,.json" hidden>
@@ -127,7 +143,7 @@ function render(){
     </div>
    </details>
    <p id="lc-feedback" class="pulse-muted" role="status"></p>
-   <p class="pulse-sync" role="status"><span data-lc-sync-status data-state="${syncStatus}">${syncMessages[syncStatus]}</span></p>
+   <p class="pulse-sync" role="status" data-lc-sync-status data-state="${syncStatus}"${message ? '' : ' hidden'}>${message}</p>
   </div>
   <footer class="pulse-footer">
    ${next ? `<button type="button" data-action="start-review" class="pulse-primary">${pulseIcon('play')} Start review</button>` :
@@ -151,7 +167,7 @@ function ensureCourseData(){
 let panelCss;
 function ensurePanelCss(){
  if(document.body.dataset.responsivePage!=='account')return Promise.resolve();
- if(!panelCss)panelCss=new Promise((resolve,reject)=>{const link=document.createElement('link');link.rel='stylesheet';link.href='/assets/styles/study-pulse-panel.css?v=study-pulse-20261231';link.onload=resolve;link.onerror=()=>{link.remove();panelCss=null;reject(new Error('Study Pulse styles could not load'))};document.head.append(link)});
+ if(!panelCss)panelCss=new Promise((resolve,reject)=>{const link=document.createElement('link');link.rel='stylesheet';link.href='/assets/styles/study-pulse-panel.css?v=study-pulse-layout-v2';link.onload=resolve;link.onerror=()=>{link.remove();panelCss=null;reject(new Error('Study Pulse styles could not load'))};document.head.append(link)});
  return panelCss;
 }
 let openSequence=0;

@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const src=fs.readFileSync('assets/scripts/learner-companion.js','utf8');
 const cloudSrc=fs.readFileSync('assets/scripts/cloud-workspace.js','utf8');
-for(const old of ['Private and offline-first','Auto-saved on this device','stay in your browser unless'])assert(!src.includes(old),`Legacy Study Pulse copy returned: ${old}`);
+for(const old of ['Private and offline-first','Auto-saved on this device','stay in your browser unless','Connected to your secure Supabase account.'])assert(!src.includes(old),`Legacy Study Pulse copy returned: ${old}`);
 assert(src.includes("window.addEventListener('dalp:cloud-hydrated'"));
 assert(src.includes('DALP_CLOUD_WORKSPACE?.persist?.(KEY)'));
 assert(cloudSrc.includes('async function persist(key)'),'Workspace must confirm a completed cloud save even after background debounce');
@@ -22,13 +22,13 @@ const cloud={userId:'test-user',hydrate:async()=>true,persist:async()=>{writeCal
 const ctx={window:{DALP_AUTH_USER:{id:'test-user'},DALP_CLOUD_WORKSPACE:cloud,DALP_STORAGE:{getItem:k=>records.get(k)||null,setItem:(k,v)=>records.set(k,v)},COURSE_STUDIO_DATA:{},addEventListener(type,cb){hostListeners[type]=cb}},document:doc,location:{pathname:'/index.html',hash:''},setTimeout,clearTimeout,Date,Promise,console};
 vm.runInNewContext(src,ctx,{filename:'learner-companion.js'});
 await launch.onclick();
-assert(panel.innerHTML.includes('Connected to your secure Supabase account.'),'Signed-in, hydrated Study Pulse should show a cloud-ready footer');
+assert.match(panel.innerHTML,/data-state="ready" hidden/,'Routine account status is hidden');
 assert(!panel.innerHTML.includes('on this device'));
 assert(!panel.innerHTML.includes('offline-first'));
 panel.events.click({target:{closest:()=>({dataset:{action:'study'}})}});
-assert.equal(statusNode.textContent,'Saving changes to your account…');
+assert.equal(statusNode.textContent,'Saving your changes…');
 await new Promise(resolve=>setTimeout(resolve,760));
-assert.equal(statusNode.textContent,'Saved securely to your Supabase account.');
+assert.equal(statusNode.textContent,'Changes saved.');
 assert.equal(writeCalls,1);
 persistSuccess=false;
 panel.events.input({target:{id:'lc-notes',value:'A useful SQL lesson'}});

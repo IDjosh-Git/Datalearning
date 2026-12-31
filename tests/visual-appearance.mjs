@@ -480,6 +480,16 @@ try{
      return {matches,fit:element.scrollWidth<=element.clientWidth+2,height:element.clientHeight,viewport:window.innerHeight,footer:footer.bottom};
     });
     assert(layout.matches&&layout.fit,'Study Pulse uses the published surface and fits the screen');
+    const metrics=panel.locator('.pulse-body > .pulse-metrics');
+    assert.equal(await metrics.locator('[data-dl-icon] svg').count(),3,'Study progress icons render');
+    assert.equal(await panel.locator('.pulse-sync').isVisible(),false,'A healthy sync stays quiet');
+    assert.equal(await panel.getByText(/connected to your secure supabase/i).count(),0);
+    const activity=panel.getByText('Activity and settings',{exact:true});
+    await activity.click();
+    await panel.locator('.pulse-history-metrics [data-dl-icon="flame"] svg').waitFor({state:'visible'});
+    assert.equal(await panel.locator('.pulse-history-metrics [data-dl-icon] svg').count(),3);
+    await activity.click();
+
     if(viewport.width<=767)assert(layout.height>=layout.viewport-4&&layout.footer<=layout.viewport+1,'Mobile Study Pulse fills the screen and keeps its action in view');
     if(dueReview){
      await panel.getByRole('button',{name:'Start review'}).click();
@@ -794,6 +804,22 @@ try{
      await openWeek(6);
      assert.match(await start.locator('details').last().textContent(),/UNIQUE or LET/);
     }
+   }
+   if(name==='admin-overview'&&theme==='light'&&[390,1366].includes(viewport.width)){
+    await page.route('**/api/auth/session?status=1',route=>{
+     assert.equal(route.request().method(),'GET');
+     return route.fulfill({json:{signedIn:true,isAdmin:true}});
+    });
+    const mobile=viewport.width===390;
+    if(mobile)await page.locator('.ac-mobile-menu').click();
+    await page.getByRole('link',{name:'Public website',exact:true}).click();
+    await page.waitForURL(origin+'/');
+    if(mobile)await page.locator('.academy-menu-button').click();
+    const accountControls=mobile?page.getByRole('dialog',{name:'Academy navigation'}):page.locator('.academy-header .academy-account');
+    await accountControls.getByRole('link',{name:'My Learning',exact:true}).waitFor();
+    assert.equal(await accountControls.getByRole('link',{name:'My Learning',exact:true}).getAttribute('href'),'/account.html');
+    await accountControls.getByRole('link',{name:'Admin workspace',exact:true}).click();
+    await page.waitForURL(origin+'/admin.html');
    }
    }catch(error){const failure={name,route,theme,viewport:viewport.width,error:String(error.message||error).slice(0,900)};failures.push(failure);console.error('Route audit failure',JSON.stringify(failure));try{await page.screenshot({path:path.join(output,'failure-'+name+'-'+theme+'-'+viewport.width+'.png'),animations:'disabled',timeout:5000})}catch{}}
    finally{releaseNavigation?.();await page.close();}

@@ -74,4 +74,20 @@ assert.equal(res.statusCode,200);
 assert.deepEqual(res.body,{signedIn:false});
 assert.equal(headers.has('Set-Cookie'),false);
 assert.match(headers.get('Cache-Control'),/no-store/);
+const accountId='11111111-1111-4111-8111-111111111111';
+const fixtureAccess='fixture.'+Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+600})).toString('base64url')+'.fixture';
+const originalFetch=globalThis.fetch;
+try{
+  for(const isAdmin of [true,false]){
+    globalThis.fetch=async url=>({
+      ok:true,json:async()=>String(url).endsWith('/auth/v1/user')?{id:accountId,email:'fixture@example.invalid'}:isAdmin?[{user_id:accountId}]:[]
+    });
+    await session({method:'GET',url:'/api/auth/session?status=1',headers:{cookie:'dalp_session_local='+fixtureAccess}},res);
+    assert.deepEqual(res.body,{signedIn:true,isAdmin});
+  }
+  globalThis.fetch=()=>{assert.fail('Public status should never rotate the refresh token')};
+  await session({method:'GET',url:'/api/auth/session?status=1',headers:{cookie:'dalp_refresh_local=fixture-refresh'}},res);
+  assert.deepEqual(res.body,{signedIn:false,canResume:true});
+  assert.equal(headers.has('Set-Cookie'),false);
+}finally{globalThis.fetch=originalFetch;}
 console.log('PASS shared Academy navigation on public, generated and protected routes, selected groups and anonymous session privacy');

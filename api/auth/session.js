@@ -1,5 +1,5 @@
 /* Exchange an existing verified login access token for a first-party HttpOnly session cookie. */
-import {verifyAccount,tokenSecondsLeft,sessionCookie,clearSessionCookies,readServerToken,readRefreshCookie,REFRESH_COOKIE,LOCAL_REFRESH_COOKIE,PUBLIC_KEY,AUTH_URL} from '../../lib/server-auth.js';
+import {verifyAccount,verifyAdmin,tokenSecondsLeft,sessionCookie,clearSessionCookies,readServerToken,readRefreshCookie,REFRESH_COOKIE,LOCAL_REFRESH_COOKIE,PUBLIC_KEY,AUTH_URL} from '../../lib/server-auth.js';
 const cookieRefresh=req=>readRefreshCookie(req.headers.cookie||'');
 const refreshCookie=(token,secure)=> (secure?REFRESH_COOKIE:LOCAL_REFRESH_COOKIE)+'='+encodeURIComponent(token)+'; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800'+(secure?'; Secure':'');
 const isSecure=req=>!/^localhost(?::\d+)?$|^127\.0\.0\.1(?::\d+)?$/.test(req.headers.host||'');
@@ -71,9 +71,16 @@ export default async function handler(req,res){
  if(req.method!=='GET'&&!sameOrigin(req))return reply(res,403,{error:'Request not permitted'});
  if(req.method==='GET'){
   if(new URL(req.url||'/','http://localhost').searchParams.get('status')==='1'){
-   const token=readServerToken(req.headers.cookie||'');
-   const status=tokenSecondsLeft(token)>0?await verifyAccount(token):{ok:false};
-   return reply(res,200,{signedIn:status.ok});
+   const cookies=req.headers.cookie||'';
+   const token=readServerToken(cookies);
+   const account=tokenSecondsLeft(token)>0?await verifyAccount(token):{ok:false};
+   if(!account.ok){
+    const canResume=Boolean(readRefreshCookie(cookies));
+    if(!canResume&&account.status===503)return reply(res,503,{error:'Session verification is temporarily unavailable'});
+    return reply(res,200,{signedIn:false,...(canResume?{canResume:true}:{})},{Vary:'Cookie, Origin'});
+   }
+   const admin=await verifyAdmin(token,account.userId);
+   return reply(res,200,{signedIn:true,isAdmin:admin.ok},{Vary:'Cookie, Origin'});
   }
   const continueTo=resumeTarget(req);
   const refresh=cookieRefresh(req); const token=readServerToken(req.headers.cookie||'');

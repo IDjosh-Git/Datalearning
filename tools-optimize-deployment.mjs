@@ -32,8 +32,20 @@ export function prepareSharedAssets(output){
  const weeklyContent=weeklyNames.map(name=>fs.readFileSync(path.join(output,'assets/scripts',name+'.js'),'utf8')).join(';\n');
  const weeklyBundle='weekly-lesson-'+createHash('sha256').update(weeklyContent).digest('hex').slice(0,16)+'.js';
  fs.writeFileSync(path.join(output,'assets/scripts',weeklyBundle),weeklyContent);
+ // Protected pages already get their session from the auth gate. Keep the
+ // public-page status lookup out of their navigation asset.
+ const navigationSource=fs.readFileSync(path.join(output,'assets/scripts/academy-navigation.js'),'utf8');
+ const publicSessionStart=navigationSource.indexOf('  if (isPublic) {\n    async function readPublicSession()');
+ const protectedSessionStart=navigationSource.indexOf('  } else if (window.DALP_AUTH_GATE) {',publicSessionStart);
+ if(publicSessionStart<0||protectedSessionStart<=publicSessionStart)throw Error('Academy navigation session boundaries missing');
+ const protectedNavigation=navigationSource.slice(0,publicSessionStart)+navigationSource.slice(protectedSessionStart).replace('  } else if (window.DALP_AUTH_GATE) {','  if (window.DALP_AUTH_GATE) {');
+ const navigationBundle='academy-private-'+createHash('sha256').update(protectedNavigation).digest('hex').slice(0,16)+'.js';
+ fs.writeFileSync(path.join(output,'assets/scripts',navigationBundle),protectedNavigation);
  for(const f of walk(output).filter(f=>f.endsWith('.html')&&!f.includes(path.sep+'downloads'+path.sep))){
   let html=fs.readFileSync(f,'utf8');
+  if(!/data-academy-audience=["']visitor["']/.test(html)){
+   html=html.replace(/(src=["'][^"']*\/)academy-navigation\.js(?:\?[^"']*)?(?=["'])/gi,'$1'+navigationBundle);
+  }
   if(html.includes('brand-runtime.js')&&!/<script\b[^>]*\bsrc=["'][^"']*(?:\/|^)icon-system\.js(?:\?[^"']*)?["']/i.test(html)){html=html.replace('</body>','<script src="/assets/scripts/icon-system.js" defer></script>\n</body>');pages++;}
   // The runtime was both inside route bundles and appended after load. Publish
   // one final render-blocking link with the runtime's existing id instead.
@@ -60,7 +72,11 @@ export function prepareSharedAssets(output){
    const names=['ai-response-format','learner-companion','floating-learning-ai','notification-policy'];
    const tags=[...html.matchAll(/<script\b[^>]*\bsrc=["'][^"']*\/(ai-response-format|learner-companion|floating-learning-ai|notification-policy)\.js(?:\?[^"']*)?["'][^>]*><\/script>/gi)];
    if(tags.length!==4||!names.every(name=>tags.some(tag=>tag[1]===name))||tags.some(tag=>!/\bdefer\b/.test(tag[0])))throw Error('Unexpected account floating controller markup');
-   const content=names.map(name=>fs.readFileSync(path.join(output,'assets/scripts',name+'.js'),'utf8')).join(';\n');
+   const content=names.map(name=>fs.readFileSync(path.join(output,'assets/scripts',name+'.js'),'utf8')
+    // These controllers use standalone // implementation notes and optional opening docblocks.
+    // Retain their line breaks and all inline text, including template literal content.
+    .replace(/^([ \t]*)\/\/ (?:Links, bold|Study Pulse uses|The footer and coach|Switching between accounts|Course studio exposes|Tutor Studio already|Shared renderer is loaded|Only monitor insertions)[^\n]*/gm,'$1')
+    .replace(/^\/\*\* (?:Shared, text-node-only AI response formatter|DataLearning site-wide assistant)[\s\S]*?\*\//,'')).join(';\n');
    const filename='account-floating-'+createHash('sha256').update(content).digest('hex').slice(0,16)+'.js';
    fs.writeFileSync(path.join(output,'assets/scripts',filename),content);
    for(const [i,tag] of tags.entries())html=html.replace(tag[0],i===0?'<script defer src="/assets/scripts/'+filename+'"></script>':'');

@@ -70,7 +70,7 @@
   };
   const brand = '<a href="' + (isPublic ? '/' : '/index.html') + '" class="academy-brand"><img data-academy-logo src="/assets/icons/da-logo.svg" width="36" height="36" alt=""><span data-academy-name>DataLearning</span></a>';
   const account = isPublic
-    ? '<div class="academy-account"><a class="academy-visitor-signin" href="/auth.html">Sign in</a></div>'
+    ? '<div class="academy-account"><a class="academy-visitor-signin" data-academy-public-account href="/auth.html">Sign in</a></div>'
     : '<div class="academy-account"><a data-academy-profile href="/auth.html">Sign in</a><button type="button" data-academy-signout hidden>Sign out</button></div>';
   const chevron = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const arrow = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -228,7 +228,38 @@
     mount.querySelectorAll('[data-academy-signout]').forEach(button => { button.hidden = !signedIn; });
     window.dispatchEvent(new Event('datalearning:navigation-session'));
   }
-  if (!isPublic && window.DALP_AUTH_GATE) {
+  if (isPublic) {
+    async function readPublicSession() {
+      try {
+        const response = await fetch('/api/auth/session?status=1', {
+          credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(15000)
+        });
+        if (!response.ok) return;
+        const { signedIn, canResume, isAdmin } = await response.json();
+        const hasWorkspace = signedIn === true || canResume === true;
+        const accountLink = hasWorkspace ? '/account.html' : '/auth.html';
+        for (const anchor of mount.querySelectorAll('[data-academy-public-account]')) {
+          anchor.href = accountLink;
+          anchor.textContent = signedIn === true ? 'My Learning' : hasWorkspace ? 'Continue to My Learning' : 'Sign in';
+          const existingAdminLink = anchor.parentElement.querySelector('[data-academy-public-admin]');
+          if (signedIn === true && isAdmin === true && !existingAdminLink) {
+            const admin = document.createElement('a');
+            admin.dataset.academyPublicAdmin = '';
+            admin.href = '/admin.html';
+            admin.textContent = 'Admin workspace';
+            anchor.after(admin);
+          } else if (signedIn !== true || isAdmin !== true) existingAdminLink?.remove();
+        }
+        for (const anchor of document.querySelectorAll('[data-public-signin]')) {
+          anchor.href = accountLink;
+          anchor.textContent = hasWorkspace ? 'Continue to My Learning' : 'Sign in to continue';
+        }
+        updateAccount(signedIn === true);
+      } catch { /* Public pages stay available without an account response. */ }
+    }
+    void readPublicSession();
+    window.addEventListener('pageshow', event => { if (event.persisted) void readPublicSession(); });
+  } else if (window.DALP_AUTH_GATE) {
     void window.DALP_AUTH_GATE.whenReady.then(user => updateAccount(Boolean(user)));
   }
   mount.querySelectorAll('[data-academy-signout]').forEach(button => {
