@@ -27,6 +27,11 @@ export function prepareSharedAssets(output){
  const core=(source.slice(0,start)+bridge+'\n'+source.slice(end)).replace("if(signedIn()&&!indexed.length)void loadLessonIndex().then(()=>{if(dlg.open)render()})","void loadExtensions().then(async api=>{if(!api)return;if(dlg.open)render();if(api.signedIn()){await api.loadLessonIndex();if(dlg.open)render()}})");
  if(core.includes('!indexed.length'))throw Error('Command bridge rewrite failed');
  fs.writeFileSync(searchFile,core);
+ // Weekly diagrams and coaching are deferred together on course readers.
+ const weeklyNames=['lesson-coaching','lesson-diagrams'];
+ const weeklyContent=weeklyNames.map(name=>fs.readFileSync(path.join(output,'assets/scripts',name+'.js'),'utf8')).join(';\n');
+ const weeklyBundle='weekly-lesson-'+createHash('sha256').update(weeklyContent).digest('hex').slice(0,16)+'.js';
+ fs.writeFileSync(path.join(output,'assets/scripts',weeklyBundle),weeklyContent);
  for(const f of walk(output).filter(f=>f.endsWith('.html')&&!f.includes(path.sep+'downloads'+path.sep))){
   let html=fs.readFileSync(f,'utf8');
   if(html.includes('brand-runtime.js')&&!/<script\b[^>]*\bsrc=["'][^"']*(?:\/|^)icon-system\.js(?:\?[^"']*)?["']/i.test(html)){html=html.replace('</body>','<script src="/assets/scripts/icon-system.js" defer></script>\n</body>');pages++;}
@@ -44,6 +49,11 @@ export function prepareSharedAssets(output){
    html=html.replace(/(<script\b[^>]*\bsrc=["'][^"']*\/brand-runtime\.js)(?:\?[^"']*)?(?=["'])/gi,'$1?v=loader-identity-48');
   }
   html=html.replace(/(<script\b[^>]*\bsrc=["'][^"']*\/(?:notification-policy|floating-learning-ai|learner-companion|ai-response-format|tutor-ai)\.js)(?:\?[^"']*)?(?=["'])/gi,'$1?v=tutor-55');
+  if(html.includes('lesson-diagrams.js')){
+   const tags=[...html.matchAll(/<script\b[^>]*\bsrc=["'][^"']*\/(lesson-coaching|lesson-diagrams)\.js(?:\?[^"']*)?["'][^>]*><\/script>/gi)];
+   if(tags.length!==weeklyNames.length||tags.some((tag,i)=>tag[1]!==weeklyNames[i]||!/\bdefer\b/.test(tag[0])))throw Error('Unexpected weekly lesson script order in '+f);
+   for(const [i,tag] of tags.entries())html=html.replace(tag[0],i===0?'<script defer src="/assets/scripts/'+weeklyBundle+'"></script>':'');
+  }
   // Account has four related deferred controllers. Bundle only these IIFEs,
   // retaining their execution order and protected app-asset boundary.
   if(path.relative(output,f)==='account.html'){

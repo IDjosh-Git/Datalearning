@@ -738,6 +738,45 @@ try{
     const expected=viewport.width<=600?1:2;
     assert.deepEqual(await grid(),{columns:expected,fits:true},'Guided practice fits this device');
     const openWeek=week=>page.locator('.za-week-link[data-week="'+week+'"]').evaluate(button=>button.click());
+    for(const week of [1,5,10]){
+     await openWeek(week);
+     const diagram=page.locator('#zaVisualGuide');
+     await diagram.waitFor({state:'visible'});
+     const geometry=await diagram.evaluate(element=>{
+      const list=element.querySelector('ol'),bounds=element.getBoundingClientRect(),style=getComputedStyle(element);
+      const available=element.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+      return {
+       rows:list.getElementsByTagName('li').length,
+       columns:getComputedStyle(list).gridTemplateColumns.split(' ').length,
+       expected:available>=parseFloat(getComputedStyle(document.documentElement).fontSize)*37?3:1,
+       within:element.scrollWidth<=element.clientWidth+2&&[...list.children].every(item=>item.getBoundingClientRect().right<=bounds.right+1)
+      };
+     });
+     assert.equal(geometry.rows,3);
+     assert.equal(geometry.columns,geometry.expected,'Flow adapts to the actual reading column');
+     assert(geometry.within,'Diagram labels fit without horizontal scrolling');
+    }
+    const sampleWeeks={excel:6,sql:4,powerbi:4,powerquery:7,ai:4};
+    if(sampleWeeks[key]){
+     await openWeek(sampleWeeks[key]);
+     const diagram=page.locator('#zaVisualGuide');
+     const table=diagram.getByRole('table');
+     await table.waitFor({state:'visible'});
+     assert(await table.evaluate(element=>element.scrollWidth<=element.clientWidth+2),'Comparison fits without horizontal scrolling');
+     if(process.env.DL_AUDIT_SCREENSHOTS!=='0'&&[390,1366].includes(viewport.width)){
+      await diagram.screenshot({path:path.join(output,'diagram-'+key+'-'+theme+'-'+viewport.width+'.png'),animations:'disabled'});
+     }
+     if(viewport.width===390)accessibility.push({name:'diagram-'+key,route,theme,viewport:viewport.width,...await runAxe(page)});
+    }
+    if(key==='excel'&&theme==='light'&&viewport.width===390){
+     await openWeek(1);
+     const trigger=page.getByText('Open the full interface guide',{exact:true});
+     await trigger.press('Enter');
+     const fullSize=page.getByRole('link',{name:/Open full-size visual/}).first();
+     assert(await fullSize.isVisible(),'Full-size illustrated tool guide is keyboard accessible');
+     assert.match(await fullSize.getAttribute('href'),/excel-week-1\.png$/);
+    }
+
     await openWeek(5);
     await start.getByRole('heading',{name:'Capstone checkpoint'}).waitFor();
     assert.deepEqual(await grid(),{columns:expected,fits:true},'Checkpoint content fits this device');

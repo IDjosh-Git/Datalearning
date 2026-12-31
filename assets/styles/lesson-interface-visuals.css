@@ -50,3 +50,198 @@ body.za-lesson .za-concept-diagram .za-visual-stage img { width: min(100%, 820px
   .za-visual-actions { justify-content: space-between; }
   .za-visual-actions span { display: inline; }
 }
+
+/* Weekly concept visual. Use the reader's available width, including split-screen layouts. */
+body.za-lesson .dl-week-visual {
+  container-name: lesson-visual;
+  container-type: inline-size;
+  min-inline-size: 0;
+  margin: 1.25rem 0 .75rem;
+  padding: clamp(.85rem, 2.3vw, 1.6rem);
+  border: 1px solid var(--dl-card-border);
+  border-radius: var(--dl-radius-card, 18px);
+  background: var(--dl-card-bg);
+  color: var(--dl-card-text);
+  box-shadow: var(--dl-card-shadow);
+  scroll-margin-block-start: 6rem;
+  overflow-wrap: anywhere;
+}
+
+body.za-lesson .dl-week-visual-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-block-end: 1.1rem;
+}
+
+body.za-lesson .dl-week-visual-label {
+  display: block;
+  color: var(--dl-surface-muted);
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+body.za-lesson .dl-week-visual-head h2 {
+  margin: .25rem 0 0;
+  color: var(--dl-card-text);
+  font-family: var(--dl-font-heading, system-ui);
+  font-size: clamp(1.2rem, 2.6vw, 1.8rem);
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+
+body.za-lesson .dl-week-visual-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--dl-radius-control, .65rem);
+  background: var(--dl-soft);
+  color: var(--dl-card-text);
+}
+
+body.za-lesson .dl-week-visual-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+body.za-lesson .dl-week-visual-flow > li {
+  position: relative;
+  min-inline-size: 0;
+  margin: 0;
+  padding: .85rem;
+  border: 1px solid var(--dl-card-border);
+  border-radius: var(--dl-radius-control, .75rem);
+  background: var(--dl-card-bg);
+  color: var(--dl-card-text);
+}
+
+body.za-lesson .dl-week-visual-flow > li:last-child {
+  background: var(--dl-soft);
+}
+
+body.za-lesson .dl-week-visual-flow > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 1.3rem;
+  inset-block-end: -.7rem;
+  inline-size: .42rem;
+  block-size: .42rem;
+  border: solid var(--dl-link);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+body.za-lesson .dl-week-visual-number {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.65rem;
+  block-size: 1.65rem;
+  margin-block-end: .55rem;
+  padding-inline: .2rem;
+  border-radius: var(--dl-radius-control, .55rem);
+  background: var(--dl-action-bg);
+  color: var(--dl-action-text);
+  font-size: .75rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+body.za-lesson .dl-week-visual-flow h3 {
+  margin: 0 0 .35rem;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--dl-card-text);
+}
+
+body.za-lesson .dl-week-visual :is(p, th, td) {
+  margin: 0;
+  color: var(--dl-card-text);
+  font-size: .9rem;
+  line-height: 1.55;
+}
+
+body.za-lesson .dl-week-visual-comparison {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin-block-start: 1.1rem;
+}
+
+body.za-lesson .dl-week-visual-comparison caption {
+  margin-block-end: .5rem;
+  text-align: start;
+  font-weight: 700;
+  color: var(--dl-card-text);
+}
+
+body.za-lesson .dl-week-visual-comparison :is(th, td) {
+  text-align: start;
+  vertical-align: top;
+  padding: .4rem;
+  border-block-end: 1px solid var(--dl-card-border);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+body.za-lesson .dl-week-visual-comparison thead { background: var(--dl-soft); }
+
+body.za-lesson .dl-week-visual figcaption {
+  display: flex;
+  align-items: flex-start;
+  gap: .65rem;
+  margin-block-start: 1rem;
+  padding-block-start: .85rem;
+  border-block-start: 1px solid var(--dl-card-border);
+  color: var(--dl-card-text);
+}
+
+body.za-lesson .dl-week-visual figcaption [data-dl-icon] {
+  flex: none;
+  color: var(--dl-link);
+}
+
+body.za-lesson .dl-week-visual-detail { margin: .6rem 0 1rem; min-inline-size: 0; }
+body.za-lesson .dl-week-visual-detail > summary {
+  align-content: center;
+  min-block-size: 44px;
+  cursor: pointer;
+  color: var(--dl-link);
+  overflow-wrap: anywhere;
+}
+body.za-lesson .dl-week-visual-detail > summary:focus-visible {
+  outline: var(--dl-focus-width, 2px) solid var(--dl-focus-ring);
+  outline-offset: 2px;
+}
+body.za-lesson .dl-week-visual-detail .za-visual-stage img {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+@container lesson-visual (min-width: 37rem) {
+  body.za-lesson .dl-week-visual-flow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  body.za-lesson .dl-week-visual-flow > li:not(:last-child)::after {
+    inset-block: 1.5rem auto;
+    inset-inline: auto -.83rem;
+    transform: rotate(315deg);
+  }
+}
+
+@media (forced-colors: active) {
+  body.za-lesson .dl-week-visual { border-color: CanvasText; }
+  body.za-lesson .dl-week-visual-flow > li:not(:last-child)::after {
+    border-color: LinkText;
+  }
+}

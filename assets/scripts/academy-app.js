@@ -29,11 +29,37 @@
   const quizStorageKey = (uid,slug,week) => `dalp-academy-quiz:${uid||'guest'}:${slug}:${week}`;
   function lessonVisual(path, description, width, height) {
     const href = safe(base + path);
-    return `<div class="za-visual-stage" role="region" aria-label="Lesson visual" tabindex="0">
+    return `<div class="za-visual-stage">
       <img src="${href}" alt="${safe(description)}" width="${width}" height="${height}" loading="lazy" decoding="async">
-    </div><div class="za-visual-actions"><span>Scroll to inspect the diagram</span>
+    </div><div class="za-visual-actions">
       <a href="${href}" target="_blank" rel="noopener">Open full-size visual ↗</a>
     </div>`;
+  }
+  function weeklyDiagram(slug,week){
+    const visuals=window.DALP_LESSON_DIAGRAMS;
+    const diagram=visuals?.flows[slug]?.[week-1];
+    if(!diagram)return '';
+    const [title,...content]=diagram;
+    const takeaway=content.pop();
+    const comparison=visuals.comparisons[`${slug}:${week}`];
+    return `<figure class="dl-week-visual" id="zaVisualGuide" aria-labelledby="zaVisualTitle" aria-describedby="zaVisualTakeaway">
+      <div class="dl-week-visual-head">
+        <div><span class="dl-week-visual-label">Week ${num(week)} · Visual lesson</span><h2 id="zaVisualTitle">${safe(title)}</h2></div>
+        <span class="dl-week-visual-mark" data-dl-icon="layout-dashboard" aria-hidden="true"></span>
+      </div>
+      <ol class="dl-week-visual-flow" role="list">
+        ${content.map(([label,detail],index)=>`<li>
+          <span class="dl-week-visual-number" aria-hidden="true">${num(index+1)}</span>
+          <h3>${safe(label)}</h3><p>${safe(detail)}</p>
+        </li>`).join('')}
+      </ol>
+      ${comparison ? `<table class="dl-week-visual-comparison">
+        <caption>${safe(comparison.title)}</caption>
+        <thead><tr>${comparison.columns.map(label=>`<th scope="col">${safe(label)}</th>`).join('')}</tr></thead>
+        <tbody>${comparison.rows.map(([name,...values])=>`<tr><th scope="row">${safe(name)}</th>${values.map(value=>`<td>${safe(value)}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>` : ''}
+      <figcaption id="zaVisualTakeaway"><span data-dl-icon="check" aria-hidden="true"></span><div><strong>What to check</strong><p>${safe(takeaway)}</p></div></figcaption>
+    </figure>`;
   }
   function readQuizBest(uid,slug,week){
     try {
@@ -431,7 +457,7 @@
           <span class="za-section-toc-title">IN THIS WEEK</span>
           <button type="button" data-jump="zaLessonStart">Learn by doing</button>
           ${guide?'<button type="button" data-jump="zaConcepts">Read the concepts</button>':''}
-          ${!alignedAI ? '<button type="button" data-jump="zaVisualGuide">Visual interface guide</button>' : ''}
+          <button type="button" data-jump="zaVisualGuide">Visual lesson</button>
           <button type="button" data-jump="zaMasterclass">Tool masterclass</button>
           <button type="button" data-jump="zaLessonResources">Dataset${media?.video ? ' & video' : ''}</button>
           ${formulaHtml?'<button type="button" data-jump="zaFormulaCompanion">Formula & code lab</button>':''}
@@ -443,12 +469,15 @@
         </nav>
         <section class="za-lesson-block za-lesson-objective" id="zaGoals"><div class="za-block-head"><span class="za-block-ico" aria-hidden="true">◎</span><div><span class="za-block-kicker">01 · LEARNING GOAL</span><h2>What you will understand</h2></div></div><p>${safe(record.outcome)}.</p><p><strong>Learning evidence:</strong> ${safe(educator?.evidence || record.exercise)}</p><div class="za-tip"><b>How to study this module:</b> Start with Learn by doing. Try the short task and check your result before exploring the full lesson or opening the answer.</div></section>
         ${startHereHtml}
-        ${!alignedAI ? `<figure class="za-week-interface-visual" id="zaVisualGuide">
+        ${weeklyDiagram(slug,week)}
+        ${!alignedAI ? `<details class="dl-week-visual-detail">
+          <summary>${week===1?'Open the full interface guide':'Open the detailed reference visual'}</summary>
+          <figure class="za-week-interface-visual" id="zaInterfaceReference">
           <div class="za-week-interface-head"><div><span>VISUAL LEARNING GUIDE · WEEK ${num(week)}</span><h2>${safe(record.title)}</h2></div><span class="za-visual-badge">Illustrative interface</span></div>
           ${lessonVisual(`assets/images/lesson-interfaces/${slug}-week-${week}.${slug==='excel'&&week===1?'png':'svg'}`, `Illustrated interface for ${path.title} Week ${week}: ${record.title}`, 1200, 600)}
           <figcaption><strong>Study the visual:</strong> ${safe(record.outcome)}. This topic-specific diagram illustrates the workflow or analytical concept; use your practice dataset to reproduce and verify it.</figcaption>
-        </figure>` : ''}
-        ${conceptDiagram ? `<figure class="za-concept-diagram" aria-label="Concept diagram: ${safe(conceptDiagram.title)}"><div class="za-concept-diagram-heading"><span>CONCEPT EXPLAINED VISUALLY</span><h2>${safe(conceptDiagram.title)}</h2></div>${lessonVisual('assets/images/lesson-concepts/'+conceptDiagram.file, conceptDiagram.description, 720, slug==='powerbi'&&week===3?880:440)}<figcaption>${safe(conceptDiagram.description)} <strong>Try it:</strong> Identify the inputs, follow the connections, and explain what changes in the output.</figcaption></figure>` : ''}
+        </figure></details>` : ''}
+        ${conceptDiagram ? `<details class="dl-week-visual-detail"><summary>Open the extended concept diagram</summary><figure class="za-concept-diagram" aria-label="Concept diagram: ${safe(conceptDiagram.title)}"><div class="za-concept-diagram-heading"><span>CONCEPT EXPLAINED VISUALLY</span><h2>${safe(conceptDiagram.title)}</h2></div>${lessonVisual('assets/images/lesson-concepts/'+conceptDiagram.file, conceptDiagram.description, 720, slug==='powerbi'&&week===3?880:440)}<figcaption>${safe(conceptDiagram.description)} <strong>Try it:</strong> Identify the inputs, follow the connections, and explain what changes in the output.</figcaption></figure></details>` : ''}
         ${kitHtml}
         ${formulaHtml}
         ${masterclassHtml}
@@ -466,6 +495,7 @@
           ${educator ? `<div class="za-practice-transfer"><h3>Apply the skill to a new situation</h3><p>${safe(educator.extension)}</p><p><strong>Success check:</strong> ${safe(educator.evidence)}</p></div>` : ''}
           <div class="za-practice-support"><h3>If you are stuck</h3><p>Review the worked example and guided steps above, try the hint, then compare your attempt with the solution. Revisit the practice file and relevant reference material before continuing.</p>${formulaHref ? `<a href="${formulaHref}">Open the verified formula and code reference for this week</a>` : ''}</div></section>
         <section class="za-lesson-block za-lesson-recap" id="zaRecap"><div class="za-block-head"><span class="za-block-ico" aria-hidden="true">✓</span><div><span class="za-block-kicker">LEARNING RECAP</span><h2>Check your understanding</h2></div></div><p class="za-recap-lead">Before you move on, explain the main idea in your own words and confirm that your calculations or decisions can be checked independently.</p><div class="za-recap-card"><strong>What a correct result should show</strong><p>${safe(guide?.verify || record.outcome)}</p></div><div class="za-recap-card za-recap-warning"><strong>Remember this limitation</strong><p>${safe(record.pitfall)}.</p></div><p class="za-recap-next">Try the exercise, ask the tutor if you get stuck, then check your understanding with this week’s questions.</p>${learningActions}</section>${capstoneProjectHtml}${week===path.weeks.length?deepDive:''}`;
+      window.DataLearningIcons?.refresh(one('#zaLessonBody'));
       notebook(week);
       all('.za-lesson-sections button',one('#zaLessonBody')).forEach(button=>button.addEventListener('click',()=>{
         const section=document.getElementById(button.dataset.jump);
