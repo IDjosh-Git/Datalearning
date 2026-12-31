@@ -728,6 +728,34 @@ try{
     }
     console.log('PASS '+(studio?'Tutor hint handoff and bounded follow-up history':'Practice coach draft, context, retry and guide fallback'));
    }
+   if(name.startsWith('reader-')){
+    const key=name.slice(7);
+    const start=page.locator('#zaLessonStart');
+    await start.waitFor({state:'visible'});
+    const grid=async()=>start.locator('.za-start-steps').evaluate(list=>{
+     return {columns:getComputedStyle(list).gridTemplateColumns.split(' ').length,fits:list.scrollWidth<=list.clientWidth+2};
+    });
+    const expected=viewport.width<=600?1:2;
+    assert.deepEqual(await grid(),{columns:expected,fits:true},'Guided practice fits this device');
+    const openWeek=week=>page.locator('.za-week-link[data-week="'+week+'"]').evaluate(button=>button.click());
+    await openWeek(5);
+    await start.getByRole('heading',{name:'Capstone checkpoint'}).waitFor();
+    assert.deepEqual(await grid(),{columns:expected,fits:true},'Checkpoint content fits this device');
+    if(key==='ai'){
+     await openWeek(4);
+     assert.match(await start.textContent(),/read-only Completed-order summary/);
+     assert.match(await page.locator('.dl-kit-links').getByRole('link',{name:/Download practice file/i}).getAttribute('href'),/retail_practice\.sqlite/);
+     assert.equal(await page.locator('.dl-kit-card--video').count(),0);
+     await openWeek(5);
+     assert.match(await start.textContent(),/Completed revenue measure/);
+     await openWeek(7);
+     assert.match(await start.textContent(),/duplicate IDs/);
+    }
+    if(key==='excel'){
+     await openWeek(6);
+     assert.match(await start.locator('details').last().textContent(),/UNIQUE or LET/);
+    }
+   }
    }catch(error){const failure={name,route,theme,viewport:viewport.width,error:String(error.message||error).slice(0,900)};failures.push(failure);console.error('Route audit failure',JSON.stringify(failure));try{await page.screenshot({path:path.join(output,'failure-'+name+'-'+theme+'-'+viewport.width+'.png'),animations:'disabled',timeout:5000})}catch{}}
    finally{releaseNavigation?.();await page.close();}
   }

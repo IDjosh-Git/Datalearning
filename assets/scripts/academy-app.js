@@ -256,21 +256,68 @@
       one('#zaLessonKicker').textContent=`${path.title.toUpperCase()} · WEEK ${num(week)}`;
       one('#zaLessonTitle').textContent=record.title;
       one('#zaLessonOutcome').textContent=record.outcome;
-      const rebuiltModule = window.DALP_TOOL_TO_REPORT?.[slug]?.[week-1];
-      // AI and Python use the same guided reading/steps structure as all other courses.
-      const guide = window.DALP_GUIDED_LESSONS?.[slug]?.[week-1] || rebuiltModule?.guide;
-      const media = window.DALP_WEEK_MEDIA?.[slug]?.[week-1];
-      const conceptDiagram = window.DALP_CONCEPT_DIAGRAMS?.[`${slug}:${week}`];
-      const educator = window.DALP_EDUCATOR_DEPTH?.[slug]?.[week-1];
+      const coaching = window.DALP_LESSON_COACHING?.[slug];
+      const edited = coaching?.weeks?.[week];
+      const originalModule = window.DALP_TOOL_TO_REPORT?.[slug]?.[week-1];
+      const originalEducator = window.DALP_EDUCATOR_DEPTH?.[slug]?.[week-1];
+      // These AI weeks had material from other weeks in the companion data.
+      const alignedAI = slug === 'ai' && Boolean(edited);
+      const [plain,worked,attempt,verify,extension] = edited || [
+        originalEducator?.foundation || record.outcome,
+        originalEducator?.worked || record.example,
+        record.exercise,
+        originalEducator?.evidence || originalModule?.check || record.outcome,
+        originalEducator?.extension
+      ];
+      const aiResources = {
+        3:['learning_sales_2026.csv','Excel'],
+        4:['retail_practice.sqlite','a read-only SQLite editor'],
+        5:['learning_sales_2026.csv','Power BI Desktop'],
+        7:['learning_sales_quality_lab.csv','a spreadsheet or analysis editor'],
+        8:['learning_monthly_kpis.csv','a spreadsheet or notebook']
+      };
+      const aiSample = {
+        3:'=SUMIFS(Sales[Line_Value],Sales[status],"Completed")',
+        4:"SELECT c.segment, COUNT(*) AS orders, SUM(o.quantity * o.unit_price * (1 - o.discount_pct)) AS net_sales\nFROM orders AS o LEFT JOIN customers AS c ON c.customer_id = o.customer_id\nWHERE o.status = 'Completed' GROUP BY c.segment;",
+        5:'Completed Revenue = CALCULATE(SUMX(Sales, Sales[quantity] * Sales[unit_price_ngn]), Sales[status] = "Completed")'
+      };
+      const rebuiltModule = alignedAI && originalModule ? {
+        ...originalModule,
+        where:`Open ${aiResources[week][1]} and load ${aiResources[week][0]}.`,
+        business:record.outcome,
+        topics:['Understand the idea','Follow the example','Try it yourself','Verify the result'].map((heading,i)=>({heading,explanation:edited[i]})),
+        worked:aiSample[week] || worked,
+        task:attempt,check:verify,trap:record.pitfall,alignedDataset:aiResources[week][0]
+      } : originalModule;
+      const guide = alignedAI ? null : window.DALP_GUIDED_LESSONS?.[slug]?.[week-1] || rebuiltModule?.guide;
+      const originalMedia = window.DALP_WEEK_MEDIA?.[slug]?.[week-1];
+      const media = alignedAI && originalMedia ? {
+        ...originalMedia,dataset:aiResources[week][0],datasetLabel:'Download the exercise dataset',
+        datasetFields:[],datasetStatusValues:[],video:null
+      } : originalMedia;
+      const conceptDiagram = alignedAI ? null : window.DALP_CONCEPT_DIAGRAMS?.[`${slug}:${week}`];
+      const educator = alignedAI ? null : originalEducator;
+      const startHereHtml = `<section class="za-lesson-block za-lesson-start" id="zaLessonStart" aria-labelledby="zaLessonStartTitle">
+        <h2 id="zaLessonStartTitle">Learn by doing</h2>
+        <ol class="za-start-steps">
+          <li><h3>Understand the idea</h3><p>${safe(plain)}</p></li>
+          <li><h3>See it work</h3><p>${safe(worked)}</p>${alignedAI && aiSample[week] ? `<details><summary>Show the ${week===3?'formula':week===4?'SQL query':'DAX measure'}</summary><pre><code>${safe(aiSample[week])}</code></pre></details>` : ''}</li>
+          <li><h3>Try it yourself</h3><p>${safe(attempt)}</p></li>
+          <li><h3>Check your result</h3><p>${safe(verify)}</p></li>
+        </ol>
+        ${extension ? `<details class="za-start-extension"><summary>Optional extension</summary><p>${safe(extension)}</p></details>` : ''}
+        ${week===5 && coaching?.checkpoint ? `<aside class="za-start-checkpoint" aria-labelledby="zaCheckpoint"><h3 id="zaCheckpoint">Capstone checkpoint</h3><p>${safe(coaching.checkpoint)}</p><p>Save your notes for Weeks 8–10.</p></aside>` : ''}
+        ${week>=8 && coaching?.checkpoint ? `<p class="za-start-project"><a href="${courseHref(slug)}?week=5#zaCheckpoint">Revisit your Week 5 capstone checkpoint</a></p>` : ''}
+      </section>`;
       const masterclassHtml = path.specialist ? (window.DALP_TEN_WEEK_UI?.renderSpecialist?.(rebuiltModule,base) || '') : (window.DALP_TEN_WEEK_UI?.renderCore?.(rebuiltModule,base) || '');
       const capstoneProjectHtml = week === 10 && !path.specialist ? (window.DALP_TEN_WEEK_UI?.renderCapstone?.(rebuiltModule,base) || '') : '';
       const kitHtml = media ? `<section class="dl-week-kit" id="zaLessonResources" aria-labelledby="dl-week-kit-title">
-        <div class="dl-week-kit-heading"><div><span class="dl-eyebrow">WEEK ${num(week)} · PRACTISE & WATCH</span><h2 id="dl-week-kit-title">Your learning resources</h2></div><span class="dl-kit-tip">Included with this lesson</span></div>
+        <div class="dl-week-kit-heading"><div><span class="dl-eyebrow">WEEK ${num(week)} · ${media.video ? 'PRACTISE & WATCH' : 'PRACTISE'}</span><h2 id="dl-week-kit-title">Your learning resources</h2></div><span class="dl-kit-tip">Included with this lesson</span></div>
         <div class="dl-week-kit-grid">
           <article class="dl-kit-card"><span class="dl-kit-top">↓ · DOWNLOADABLE PRACTICE</span><h3>${safe(media.datasetLabel)}</h3><p>Work with a fictional dataset selected for this week's topic. Keep an untouched original, record changes and validate your output.</p><div class="dl-kit-links"><a href="${base}downloads/${encodeURIComponent(media.dataset)}" download>Download practice file <span aria-hidden="true">↓</span></a><a class="dl-kit-secondary" href="${base}downloads/${safe(media.worksheet)}" download>Week ${week} worksheet ↓</a></div></article>
-          <article class="dl-kit-card dl-kit-card--video"><span class="dl-kit-top">▶ · TOPIC-MATCHED VIDEO</span><h3>Watch this week's video walkthrough</h3><p>Opens in the DataLearning player without navigating away. Chapter links begin near the relevant topic when available.</p><a href="${safe(media.video)}" data-dalp-video="true" data-video-title="${safe(path.title)} · Week ${week} video companion" aria-haspopup="dialog">Watch lesson video <span aria-hidden="true">▶</span></a></article>
+          ${media.video ? `<article class="dl-kit-card dl-kit-card--video"><span class="dl-kit-top">▶ · TOPIC-MATCHED VIDEO</span><h3>Watch this week's video walkthrough</h3><p>Opens in the DataLearning player without navigating away. Chapter links begin near the relevant topic when available.</p><a href="${safe(media.video)}" data-dalp-video="true" data-video-title="${safe(path.title)} · Week ${week} video companion" aria-haspopup="dialog">Watch lesson video <span aria-hidden="true">▶</span></a></article>` : ''}
         </div></section>` : '';
-      const deepHtml = media ? `<section class="dl-week-deep" aria-label="Detailed tool instruction for this week"><header><span>LEARNING IN DEPTH · WEEK ${num(week)}</span><h2>Apply this skill to a real analysis</h2></header><div class="dl-deep-steps">
+      const deepHtml = media && !alignedAI ? `<section class="dl-week-deep" aria-label="Detailed tool instruction for this week"><header><span>LEARNING IN DEPTH · WEEK ${num(week)}</span><h2>Apply this skill to a real analysis</h2></header><div class="dl-deep-steps">
         <article class="dl-deep-step"><span class="dl-deep-number">01 · UNDERSTAND</span><h3>What you are learning</h3><p>${safe(media.why)}</p></article>
         <article class="dl-deep-step"><span class="dl-deep-number">02 · APPLY</span><h3>Follow along in the tool</h3><p>${safe(media.workthrough)}</p></article>
         <article class="dl-deep-step"><span class="dl-deep-number">03 · EXPLAIN</span><h3>Present and verify your result</h3><p>${safe(media.evidence)}</p></article>
@@ -354,9 +401,9 @@
         sql:{2:'SELECT',3:'GROUP BY',4:'JOIN',5:'CASE',6:'CTE',7:'ROW_NUMBER',8:'GROUP BY',9:'EXPLAIN',10:'JOIN'},
         python:{1:'variables',2:'function',3:'read_csv',4:'missing',5:'groupby',6:'merge',7:'plot',8:'dashboard',9:'report',10:'pipeline'},
         powerquery:{2:'type',3:'null',4:'Text',5:'Table.AddColumn',6:'Table.Combine',7:'Table.NestedJoin',8:'Table.Group',9:'let',10:'Table.TransformColumnTypes'},
-        ai:{4:'IF',5:'SELECT',6:'read_csv'}
+        ai:{3:'SUMIFS',4:'JOIN',5:'CALCULATE',6:'read_csv'}
       };
-      const groupForFormula = slug => ({excel:'Excel',powerbi:'DAX',sql:'SQL',python:'Python',powerquery:'Power Query M',ai:week===4?'Excel':week===5?'SQL':'Python'})[slug];
+      const groupForFormula = slug => ({excel:'Excel',powerbi:'DAX',sql:'SQL',python:'Python',powerquery:'Power Query M',ai:({3:'Excel',4:'SQL',5:'DAX',6:'Python'})[week]})[slug];
       const formulaSearch = formulaWeeks[slug]?.[week];
       const referenceGroup = formulaSearch ? groupForFormula(slug) : '';
       const formulaHref = formulaSearch ? `${base}reference.html?group=${encodeURIComponent(referenceGroup)}&q=${encodeURIComponent(formulaSearch)}#referenceSearch` : '';
@@ -365,7 +412,7 @@
       const journey = window.DALP_TOOL_JOURNEYS?.[slug];
       const journeyIndex = Math.min(5, Math.floor((week - 1) * 6 / path.weeks.length));
       const journeyStep = journey?.stages?.[journeyIndex];
-      const journeyHtml = journeyStep ? `<section class="za-lesson-block za-tool-journey" aria-label="End-to-end analysis workflow"><span class="za-block-kicker">TOOL-TO-REPORT LEARNING JOURNEY · STAGE ${journeyIndex+1} OF 6</span><h2>${safe(journeyStep.heading)}</h2><p>${safe(journeyStep.detail)}</p><p class="za-journey-check"><strong>Practical checkpoint:</strong> ${safe(journeyStep.task)}</p></section>` : '';
+      const journeyHtml = journeyStep && !alignedAI ? `<section class="za-lesson-block za-tool-journey" aria-label="End-to-end analysis workflow"><span class="za-block-kicker">TOOL-TO-REPORT LEARNING JOURNEY · STAGE ${journeyIndex+1} OF 6</span><h2>${safe(journeyStep.heading)}</h2><p>${safe(journeyStep.detail)}</p><p class="za-journey-check"><strong>Practical checkpoint:</strong> ${safe(journeyStep.task)}</p></section>` : '';
       // Course-specific coaching: avoid a one-size-fits-all hint for nine distinct tools.
       const practiceCoaching = {
         introduction: {hint:'First write the decision the analysis should support. Identify the unit of observation, a measurable outcome, and a meaningful comparison.',check:'Can someone else identify the metric, population, comparison and decision from your question?',mistake:'A broad question such as “How are sales?” cannot be tested without a defined metric and period.'},
@@ -382,29 +429,31 @@
       one('#zaLessonBody').innerHTML=`
         <nav class="za-lesson-sections" aria-label="Sections in this lesson">
           <span class="za-section-toc-title">IN THIS WEEK</span>
+          <button type="button" data-jump="zaLessonStart">Learn by doing</button>
           ${guide?'<button type="button" data-jump="zaConcepts">Read the concepts</button>':''}
-          <button type="button" data-jump="zaVisualGuide">Visual interface guide</button>
+          ${!alignedAI ? '<button type="button" data-jump="zaVisualGuide">Visual interface guide</button>' : ''}
           <button type="button" data-jump="zaMasterclass">Tool masterclass</button>
-          <button type="button" data-jump="zaLessonResources">Dataset & video</button>
+          <button type="button" data-jump="zaLessonResources">Dataset${media?.video ? ' & video' : ''}</button>
           ${formulaHtml?'<button type="button" data-jump="zaFormulaCompanion">Formula & code lab</button>':''}
           ${guide?'<button type="button" data-jump="zaMethod">Guided walkthrough</button>':''}
-          ${rebuiltModule?'<button type="button" data-jump="zaDeeperLearning">Beginner to advanced practice</button>':''}
+          ${educator && rebuiltModule?'<button type="button" data-jump="zaDeeperLearning">Beginner to advanced practice</button>':''}
           <button type="button" data-jump="zaExample">Worked example</button>
           <button type="button" data-jump="zaExercise">Try an exercise</button>
           <button type="button" data-jump="zaRecap">Review & recap</button>
         </nav>
-        <section class="za-lesson-block za-lesson-objective" id="zaGoals"><div class="za-block-head"><span class="za-block-ico" aria-hidden="true">◎</span><div><span class="za-block-kicker">01 · LEARNING GOAL</span><h2>What you will understand</h2></div></div><p>${safe(record.outcome)}.</p><p><strong>Learning evidence:</strong> ${safe(educator?.evidence || record.exercise)}</p><div class="za-tip"><b>How to study this module:</b> Read both explanations, follow the guided workflow, examine the example, and solve the exercise before opening its answer. Finish with the separate weekly questions.</div></section>
-        <figure class="za-week-interface-visual" id="zaVisualGuide">
+        <section class="za-lesson-block za-lesson-objective" id="zaGoals"><div class="za-block-head"><span class="za-block-ico" aria-hidden="true">◎</span><div><span class="za-block-kicker">01 · LEARNING GOAL</span><h2>What you will understand</h2></div></div><p>${safe(record.outcome)}.</p><p><strong>Learning evidence:</strong> ${safe(educator?.evidence || record.exercise)}</p><div class="za-tip"><b>How to study this module:</b> Start with Learn by doing. Try the short task and check your result before exploring the full lesson or opening the answer.</div></section>
+        ${startHereHtml}
+        ${!alignedAI ? `<figure class="za-week-interface-visual" id="zaVisualGuide">
           <div class="za-week-interface-head"><div><span>VISUAL LEARNING GUIDE · WEEK ${num(week)}</span><h2>${safe(record.title)}</h2></div><span class="za-visual-badge">Illustrative interface</span></div>
           ${lessonVisual(`assets/images/lesson-interfaces/${slug}-week-${week}.${slug==='excel'&&week===1?'png':'svg'}`, `Illustrated interface for ${path.title} Week ${week}: ${record.title}`, 1200, 600)}
           <figcaption><strong>Study the visual:</strong> ${safe(record.outcome)}. This topic-specific diagram illustrates the workflow or analytical concept; use your practice dataset to reproduce and verify it.</figcaption>
-        </figure>
+        </figure>` : ''}
         ${conceptDiagram ? `<figure class="za-concept-diagram" aria-label="Concept diagram: ${safe(conceptDiagram.title)}"><div class="za-concept-diagram-heading"><span>CONCEPT EXPLAINED VISUALLY</span><h2>${safe(conceptDiagram.title)}</h2></div>${lessonVisual('assets/images/lesson-concepts/'+conceptDiagram.file, conceptDiagram.description, 720, slug==='powerbi'&&week===3?880:440)}<figcaption>${safe(conceptDiagram.description)} <strong>Try it:</strong> Identify the inputs, follow the connections, and explain what changes in the output.</figcaption></figure>` : ''}
         ${kitHtml}
         ${formulaHtml}
         ${masterclassHtml}
         ${guideHtml}
-        ${deeperLearningHtml}
+        ${deeperLearningHtml ? `<details class="za-lesson-block za-start-extension"><summary>Extended practice and teaching notes</summary>${deeperLearningHtml}</details>` : ''}
         ${deepHtml}
         ${journeyHtml}
         ${aiPromptHtml}
@@ -420,6 +469,8 @@
       notebook(week);
       all('.za-lesson-sections button',one('#zaLessonBody')).forEach(button=>button.addEventListener('click',()=>{
         const section=document.getElementById(button.dataset.jump);
+        const disclosure=section?.closest('details');
+        if(disclosure)disclosure.open=true;
         section?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
       }));
       const next=path.weeks[week]?`${courseHref(slug)}?week=${week+1}`:base+'capstone.html?course='+encodeURIComponent(slug);
@@ -475,8 +526,12 @@
     }
     one('#dlcPreviousWeek')?.addEventListener('click',()=>{if(current>1)showLesson(current-1);});
     one('#dlcNextWeek')?.addEventListener('click',()=>{if(current<path.weeks.length)showLesson(current+1);});
-    showLesson(current,false);
-    window.addEventListener('popstate',()=>showLesson(currentUrl(),false));
+    function showLinkedWeek(week){
+      showLesson(week,false);
+      if(location.hash==='#zaCheckpoint')requestAnimationFrame(()=>one('#zaCheckpoint')?.scrollIntoView({block:'start'}));
+    }
+    showLinkedWeek(current);
+    window.addEventListener('popstate',()=>showLinkedWeek(currentUrl()));
     syncCourse(slug,progressView);
     window.addEventListener('dalp:progress-updated',event=>{if(event.detail?.slug===slug)progressView();});
     window.addEventListener('pageshow',event=>{if(event.persisted)void syncCourse(slug,progressView);});

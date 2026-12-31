@@ -14,10 +14,12 @@
  window.DALP_APP_HELP={ready,async find(question,topic='general'){
    const q=String(question||'').trim().slice(0,2000);if(!intent.test(q))return null;
    const knowledge=await ready;if(!knowledge||!Array.isArray(knowledge.entries))return null;
-   let course=null;for(const [slug,re] of Object.entries(courseNames))if(re.test(q)){course=slug;break}
+   const course=courseNames.ai.test(q)?'ai':Object.entries(courseNames).find(([,re])=>re.test(q))?.[0];
    const week=Number(q.match(/\bweek\s*(10|[1-9])\b/i)?.[1]||0);
    const page=course?knowledge.entries.find(x=>x.id==='course-'+course):null;
-   if(page&&week){const w=page.weeks[week-1];return {title:page.title+' · Week '+week+': '+w.title,
+   if(page&&week){const w=page.weeks[week-1],lesson=window.DALP_LESSON_COACHING?.[course]?.weeks?.[week];
+    if(lesson)return {title:page.title+' · Week '+week+': '+w.title,answer:lesson[0],steps:lesson.slice(1),href:page.href+'#week'+week};
+    return {title:page.title+' · Week '+week+': '+w.title,
      answer:'Goal: '+w.goal+'\nWhere to work: '+w.where+'\nBusiness case: '+w.business,
      steps:[...w.topics.map(x=>x.heading+': '+x.explanation),'Worked example: '+w.worked,'Try it: '+w.task,'Verify: '+w.check,'Avoid: '+w.trap],href:page.href+'#week'+week};}
    const best=knowledge.entries.map(e=>({e,score:score(q,e,topic)})).sort((a,b)=>b.score-a.score)[0];

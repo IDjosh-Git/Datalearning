@@ -45,6 +45,7 @@
       </section>`;
   }
   function dataDictionary(module){
+    if(module.alignedDataset)return ''; // The aligned lesson lists the exercise's own fields in the worked example.
     const source=window.DALP_WEEK_MEDIA?.[module.slug]?.[module.week-1];
     if(!source?.datasetFields?.length)return '';
     const names=source.datasetFields.map(name=>`<code>${esc(name)}</code>`).join(' ');
@@ -54,12 +55,15 @@
   function core(module,base){
     if(!module)return '';
     const slug=module.slug,topics=module.topics;
-    const topicHtml=topics.map((t,i)=>`<article class="dlm-topic"><span>${two(i+1)} · ESSENTIAL CONCEPT</span><h3>${esc(t.heading)}</h3><p>${esc(t.explanation)}</p></article>`).join('');
+    const topicHtml=topics.map((t,i)=>{
+     const optional=slug==='excel'&&module.week===6&&i>=2;
+     return `<article class="dlm-topic"><span>${two(i+1)} · ${optional?'OPTIONAL EXTENSION':'ESSENTIAL CONCEPT'}</span><h3>${esc(t.heading)}</h3><p>${esc(t.explanation)}</p></article>`;
+    }).join('');
     return `<section class="dlm-masterclass" id="zaMasterclass" aria-label="Comprehensive ${esc(module.courseLabel)} week ${module.week} masterclass">
       <header class="dlm-masterclass-head"><div><span class="dlm-kicker">FROM THE TOOL TO A VERIFIED REPORT · ${esc(module.stage.toUpperCase())}</span><h2>Learn the skill from the workspace to the result</h2><p>Suggested study: ${module.estimatedMinutes} minutes of guided reading and tool practice, followed by independent work.</p></div><span class="dlm-week-stamp">${two(module.week)}<small>/ 10</small></span></header>
       <div class="dlm-where"><div class="dlm-where-icon" aria-hidden="true">⌘</div><div><h3>First, find your way around the tool</h3><p>${esc(module.where)}</p><p class="dlm-context">If this interface is new, open the tool before continuing and identify each named control. Understanding where an operation lives is as important as remembering its formula or syntax.</p></div></div>
       ${dataDictionary(module)}
-      <h3 class="dlm-section-label">Four ideas you need to understand</h3><div class="dlm-topic-grid">${topicHtml}</div>
+      <h3 class="dlm-section-label">Explore the techniques</h3><div class="dlm-topic-grid">${topicHtml}</div>
       <div class="dlm-practice"><div><span class="dlm-kicker">REALISTIC BUSINESS ASSIGNMENT</span><h3>Put the technique to work</h3><p>${esc(module.business)}</p><p><strong>Your own assignment:</strong> ${esc(module.task)}</p></div><div class="dlm-result"><strong>Quality check / expected result</strong><p>${esc(module.check)}</p><strong>Risk to watch for</strong><p>${esc(module.trap)}</p></div></div>
       ${module.week===8?visual(slug,base,'dashboard'):''}${module.week===9?visual(slug,base,'report'):''}${module.week===10?`<div class="dlm-visual-pair">${visual(slug,base,'dashboard')}${visual(slug,base,'report')}</div>`:''}
       </section>`;

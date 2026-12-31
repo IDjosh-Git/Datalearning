@@ -28,7 +28,7 @@ for(const label of ['Python','Power Query M'])assert(page.includes(`<option>${la
 assert(logic.includes("r.group==='Python'?'python'"),'Python code cards need Python image');
 assert(logic.includes("r.group.startsWith('Power Query')?'powerquery'"),'M cards need Power Query image');
 assert(logic.includes("'Power Query M'"),'Prefiltered M-category URLs must be accepted');
-for(const key of ["excel:{3:'SUM'","powerbi:{4:'CALCULATE'","sql:{2:'SELECT'","python:{1:'variables'","powerquery:{2:'type'","ai:{4:'IF'"]){assert(academy.includes(key),`${key}: weekly lab lookup missing`);}
+for(const key of ["excel:{3:'SUM'","powerbi:{4:'CALCULATE'","sql:{2:'SELECT'","python:{1:'variables'","powerquery:{2:'type'","ai:{3:'SUMIFS'"]){assert(academy.includes(key),`${key}: weekly lab lookup missing`);}
 assert(academy.includes('id="zaFormulaCompanion"')&&academy.includes('reference.html?group='),'Reference companion must be in lesson reader');
 assert(academy.includes('window.DALP_MASTERY_EXAMS?.[slug]'),'Specialist mastery must use the standalone 50-item bank');
 assert(academy.includes('score:Math.round(score/5),total:10'),'Keep database total=10 compatibility for 50-item mastery results');

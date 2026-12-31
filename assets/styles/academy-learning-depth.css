@@ -42,3 +42,27 @@
 .za-teacher-journey p,.za-teacher-journey li{font-size:.91rem;line-height:1.8;color:#675D58;overflow-wrap:anywhere}
 .za-teacher-journey p{margin:8px 0}.za-teacher-journey ol{padding-left:1.5rem;margin:10px 0}.za-teacher-journey li{padding:5px 0}
 @media(max-width:680px){.za-teacher-journey article{padding:16px 15px}}
+
+/* The short guided practice uses the same reading order at every width. */
+.za-lesson-start, .za-start-steps > li { min-inline-size:0; overflow-wrap:anywhere; }
+.za-start-steps {
+ display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:clamp(.6rem,2vw,1rem); padding:0; margin:1rem 0; list-style:none;
+}
+.za-start-steps > li, .za-start-checkpoint {
+ padding:clamp(.75rem,2vw,1rem); border:1px solid var(--dl-card-border);
+ border-radius:var(--dl-radius-control, .75rem); background:var(--dl-card-bg);
+ color:var(--dl-card-text);
+}
+.za-lesson-start h2,.za-lesson-start h3 { margin-block:0 .5rem; }
+.za-start-steps p,.za-start-checkpoint p { margin-block:.4rem 0; }
+.za-start-checkpoint { margin-block-start:1rem; }
+.za-start-extension { margin-block:.75rem; }
+.za-start-extension summary,.za-start-steps summary {
+ cursor:pointer; min-block-size:44px; align-content:center;
+}
+.za-start-steps pre { white-space:pre-wrap; overflow-wrap:anywhere; max-inline-size:100%; }
+#zaLessonStart,#zaCheckpoint { scroll-margin-block-start:6rem; }
+@media (max-width:600px) {
+ .za-start-steps { grid-template-columns:minmax(0,1fr); }
+}
