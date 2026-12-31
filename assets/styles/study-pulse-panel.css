@@ -1,69 +1,271 @@
-/* Study Pulse: a quiet habits-and-revision shortcut, separate from the full Learning Coach page. */
-html body .lc-backdrop{position:fixed!important;inset:0!important;z-index:1700!important;background:rgba(2,48,72,.5)!important}
-html body .lc-backdrop[hidden],html body .lc-panel.lc-pulse-panel[hidden]{display:none!important}
-html body .lc-panel.lc-pulse-panel{position:fixed!important;inset:auto auto calc(88px + env(safe-area-inset-bottom)) calc(17px + env(safe-area-inset-left))!important;
- z-index:1701!important;box-sizing:border-box!important;width:min(440px,calc(100vw - 34px))!important;
- height:auto!important;max-height:min(74dvh,730px)!important;overflow:auto!important;overscroll-behavior:contain;
- background:var(--bw-ivory)!important;color:var(--bw-midnight)!important;border:1px solid #E9DDD0!important;border-radius:21px!important;
- box-shadow:0 22px 75px #02304855!important;padding:0!important;font-family:"DM Sans",system-ui,sans-serif!important;}
-html body .lc-panel.lc-pulse-panel .lc-top{position:sticky!important;top:0!important;z-index:2!important;margin:0!important;padding:15px 18px!important;
- background:linear-gradient(135deg,var(--bw-midnight),var(--bw-midnight))!important;border-bottom:1px solid #FFFFFF26!important;
- display:flex;align-items:center;justify-content:space-between;gap:10px}
-html body .lc-panel.lc-pulse-panel .lc-brand{display:flex;align-items:center;gap:10px}
-html body .lc-panel.lc-pulse-panel .lc-brand-symbol{display:grid;place-items:center;width:37px;height:37px;border-radius:11px;background:#FFFFFF1C;color:#FFFFFF;font-size:21px}
-html body .lc-panel.lc-pulse-panel .lc-brand small{display:block;color:#E8E1D8!important;font-size:9px;letter-spacing:.13em;font-weight:850}
-html body .lc-panel.lc-pulse-panel .lc-top h2{font:800 20px/1.1 "Plus Jakarta Sans",system-ui,sans-serif!important;color:#FFFFFF!important;margin:4px 0 0!important}
-html body .lc-panel.lc-pulse-panel .lc-close{display:grid!important;place-items:center;width:40px!important;height:40px!important;min-width:40px!important;
- color:#FFFFFF!important;background:#FFFFFF20!important;border:1px solid #FFFFFF4F!important;border-radius:11px!important;cursor:pointer}
-html body .lc-panel.lc-pulse-panel .lc-inner{display:grid;gap:15px;padding:17px}
-html body .lc-panel.lc-pulse-panel .lc-welcome{background:linear-gradient(135deg,#F6F0E8,var(--bw-ivory))!important;color:var(--bw-midnight)!important;border:1px solid #E8E1D8!important;border-radius:16px!important;padding:19px!important}
-html body .lc-panel.lc-pulse-panel .lc-welcome :is(h3,p){color:var(--bw-midnight)!important}
-html body .lc-panel.lc-pulse-panel .lc-welcome h3{font:800 23px/1.16 "Plus Jakarta Sans",system-ui,sans-serif!important;margin:8px 0!important}
-html body .lc-panel.lc-pulse-panel .lc-welcome-eyebrow{font-size:10px!important;letter-spacing:.11em;color:var(--bw-midnight)!important;font-weight:850}
-html body .lc-panel.lc-pulse-panel .lc-welcome p{line-height:1.5;margin:0;font-size:13px}
-html body .lc-panel.lc-pulse-panel .lc-section{background:#FFFFFF!important;color:var(--bw-midnight)!important;border-radius:16px!important;
- border:1px solid #E8E1D8!important;box-shadow:0 3px 12px #02304808!important;padding:17px!important}
-html body .lc-panel.lc-pulse-panel .lc-section h3{color:var(--bw-midnight)!important;font-size:16px!important;line-height:1.3!important;margin:3px 0}
-html body .lc-panel.lc-pulse-panel .lc-section-label{font-size:10px;color:var(--bw-midnight)!important;letter-spacing:.1em;font-weight:850}
-html body .lc-panel.lc-pulse-panel .lc-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-html body .lc-panel.lc-pulse-panel .lc-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px!important}
-html body .lc-panel.lc-pulse-panel .lc-stat{display:flex;flex-direction:column;gap:3px;min-width:0;padding:12px 8px!important;background:#F7F2EA!important;border:1px solid #E8E1D8!important;border-radius:13px!important}
-html body .lc-panel.lc-pulse-panel .lc-stat strong{font-size:23px!important;color:var(--bw-midnight)!important;line-height:1.15!important}
-html body .lc-panel.lc-pulse-panel .lc-stat small{font-size:10px!important;color:#675D58!important}
-html body .lc-panel.lc-pulse-panel .lc-stat-icon{font-size:19px}
-html body .lc-panel.lc-pulse-panel :is(select,textarea,input){width:100%;box-sizing:border-box;min-height:43px;font:inherit!important;color:var(--bw-midnight)!important;background:#FFFFFF!important;border:1px solid #E9DDD0!important;border-radius:11px!important;padding:9px 11px}
-html body .lc-panel.lc-pulse-panel :is(label){color:var(--bw-midnight)!important;font-weight:750;font-size:12px}
-html body .lc-panel.lc-pulse-panel .lc-actions{display:flex;flex-wrap:wrap;gap:8px}
-html body .lc-panel.lc-pulse-panel .lc-actions button{min-height:43px;flex:1 1 auto;border:1px solid #E9DDD0;border-radius:11px;background:#F6F0E8;color:var(--bw-midnight);font-weight:800;font-size:12px;padding:9px 10px;cursor:pointer}
-html body .lc-panel.lc-pulse-panel .lc-actions .lc-cta{color:#FFFFFF!important;background:var(--bw-midnight)!important;border-color:var(--bw-midnight)!important}
-html body .lc-panel.lc-pulse-panel :is(.lc-feedback,.lc-section-description){color:#675D58!important;font-size:12px;line-height:1.55}
-html body .lc-panel.lc-pulse-panel .lc-progress{height:9px;border-radius:18px;overflow:hidden;background:#E8E1D8}
-html body .lc-panel.lc-pulse-panel .lc-progress>div{height:100%;background:var(--bw-copper)}
-html body .lc-panel.lc-pulse-panel .lc-review{border:1px solid #E8E1D8;border-radius:12px;padding:11px;background:var(--bw-ivory)}
-html body .lc-panel.lc-pulse-panel .lc-review summary{cursor:pointer;color:var(--bw-midnight);font-weight:750}
-html body .lc-panel.lc-pulse-panel .lc-badges{display:flex;gap:6px;flex-wrap:wrap}
-html body .lc-panel.lc-pulse-panel .lc-badge{padding:6px 9px;border-radius:50px;background:#F1E3D0;color:var(--bw-burgundy);font-size:11px;font-weight:800}
-html body .lc-panel.lc-pulse-panel :is(button,a,textarea,select):focus-visible{outline:3px solid var(--bw-copper)!important;outline-offset:2px!important}
-@media(max-width:580px){
- html body .lc-panel.lc-pulse-panel{inset:auto 0 0 0!important;width:100vw!important;max-height:min(88dvh,790px)!important;border-radius:20px 20px 0 0!important;padding-bottom:env(safe-area-inset-bottom)!important}}
-@media print{.lc-panel.lc-pulse-panel,.lc-backdrop{display:none!important}}
-html body .lc-panel.lc-pulse-panel .lc-goal-topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 9px;color:var(--bw-midnight);font-size:12px}
-html body .lc-panel.lc-pulse-panel .lc-goal-topline span{font-weight:800;color:var(--bw-midnight)}
-/* The Study Pulse sheet must sit above its backdrop even on pages with older dialog styles. */
-html body .lc-panel.lc-pulse-panel:not([hidden]){z-index:30001!important;transform:none!important;animation:none!important}
+/* Study Pulse derives its surfaces and controls from the published appearance. */
+html body #learningCoach.lc-pulse-panel {
+  --pulse-surface: var(--dl-card-bg, Canvas);
+  --pulse-text: var(--dl-card-text, CanvasText);
+  --pulse-muted: var(--dl-surface-muted, var(--pulse-text));
+  --pulse-line: color-mix(in srgb, var(--pulse-text) 16%, var(--pulse-surface));
+  --pulse-soft: color-mix(in srgb, var(--dl-action-bg, Highlight) 8%, var(--pulse-surface));
+  --pulse-gap: clamp(12px, calc(var(--dl-space-unit, 8px) * 2), 18px);
+  --pulse-radius: var(--dl-radius-control, 10px);
+  position: fixed !important;
+  inset: auto max(18px, env(safe-area-inset-right, 0px)) max(18px, env(safe-area-inset-bottom, 0px)) auto !important;
+  inline-size: min(460px, calc(100vw - 36px)) !important;
+  block-size: min(720px, calc(100dvh - 36px)) !important;
+  max-inline-size: none !important;
+  max-block-size: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box;
+  overflow: hidden !important;
+  border: 1px solid var(--pulse-line) !important;
+  border-radius: var(--dl-dialog-radius, 18px) !important;
+  background: var(--pulse-surface) !important;
+  color: var(--pulse-text) !important;
+  box-shadow: var(--dl-card-shadow);
+  font-family: var(--dl-font-body, system-ui, sans-serif);
+}
 
+html body #learningCoach.lc-pulse-panel[open]:not([hidden]) {
+  display: grid !important;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+html body #learningCoach.lc-pulse-panel[hidden],
+html body #learningCoach.lc-pulse-panel:not([open]),
+html body #learningCoach.lc-pulse-panel [hidden] {
+  display: none !important;
+}
 
-/* Study Pulse follows the same legible mobile close-button convention. */
-html body .lc-panel.lc-pulse-panel .lc-top .lc-close{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:auto!important;min-width:77px!important;min-height:42px!important;padding:0 11px!important;border:1px solid #E2DCD3!important;border-radius:11px!important;background:#F8EFE4!important;color:var(--bw-midnight)!important;-webkit-text-fill-color:var(--bw-midnight)!important;font:800 12px/1 "DM Sans",system-ui,sans-serif!important;cursor:pointer!important}
-html body .lc-panel.lc-pulse-panel .lc-top .lc-close>span:first-child{font-size:20px!important;line-height:1!important}
-html body .lc-panel.lc-pulse-panel .lc-top .lc-close:is(:hover,:focus-visible){background:#F1E3D0!important;border-color:var(--bw-sand)!important;color:var(--bw-midnight)!important;-webkit-text-fill-color:var(--bw-midnight)!important}
+#learningCoach::backdrop {
+  background: color-mix(in srgb, var(--dl-nav-bg, CanvasText) 48%, transparent);
+}
+html:has(body.lc-dialog-open), body.lc-dialog-open {
+  overflow: hidden;
+}
 
-/* Study Pulse: truthful cloud sync state instead of obsolete local-browser privacy copy. */
-html body .lc-panel.lc-pulse-panel .lc-privacy{display:flex!important;gap:9px;align-items:flex-start;line-height:1.5!important;margin:0!important;border:1px solid #E9DDD0!important;background:#F6F0E8!important;border-radius:12px!important;padding:12px 13px!important;color:var(--bw-midnight)!important;font-size:12px!important;font-weight:650!important}
-html body .lc-panel.lc-pulse-panel .lc-privacy-icon{font-size:16px;line-height:1.3;color:var(--bw-burgundy);flex:none}
-html body .lc-panel.lc-pulse-panel [data-lc-sync-status][data-state="synced"],html body .lc-panel.lc-pulse-panel [data-lc-sync-status][data-state="ready"]{color:var(--bw-burgundy)!important}
-html body .lc-panel.lc-pulse-panel [data-lc-sync-status][data-state="unsynced"],html body .lc-panel.lc-pulse-panel [data-lc-sync-status][data-state="unsigned"]{color:var(--bw-burgundy)!important}
+#learningCoach :is(.pulse-header,.pulse-titleline,.pulse-header > div,.pulse-disclosure > summary) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#learningCoach .pulse-header {
+  padding: 10px var(--pulse-gap);
+  border-block-end: 1px solid var(--pulse-line);
+}
+#learningCoach .pulse-header > div {
+  justify-content: flex-start;
+}
+#learningCoach .pulse-header > div > span {
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: var(--pulse-radius);
+  background: var(--pulse-soft);
+}
+html body #learningCoach :is(h2,h3,strong,summary,dt,dd,label) {
+  color: var(--pulse-text) !important;
+  -webkit-text-fill-color: var(--pulse-text) !important;
+}
+#learningCoach :is(h2,h3,p,dl,dd) {
+  margin: 0;
+}
+#learningCoach h2 {
+  font-size: clamp(1.15rem, 4vw, 1.4rem);
+  line-height: 1.2;
+}
+#learningCoach h3 {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+#learningCoach :is(.pulse-titleline > span,.pulse-muted,.pulse-sync,.pulse-metrics small,.pulse-review small,.pulse-today p) {
+  color: var(--pulse-muted) !important;
+  -webkit-text-fill-color: var(--pulse-muted) !important;
+  font-size: .82rem;
+  line-height: 1.45;
+}
+#learningCoach .pulse-body {
+  display: grid;
+  align-content: start;
+  gap: var(--pulse-gap);
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--pulse-gap);
+  scroll-padding-block: var(--pulse-gap);
+}
+#learningCoach .pulse-today {
+  display: grid;
+  gap: 7px;
+  padding: var(--pulse-gap);
+  border: 1px solid var(--pulse-line);
+  border-radius: var(--dl-radius-card, 14px);
+  background: var(--pulse-soft);
+}
+#learningCoach .pulse-next-title {
+  font-size: 1.15rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+#learningCoach .pulse-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--pulse-line);
+  border-radius: var(--pulse-radius);
+}
+#learningCoach .pulse-metrics > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+  min-inline-size: 0;
+  padding: 8px;
+}
+#learningCoach .pulse-metrics > div + div {
+  border-inline-start: 1px solid var(--pulse-line);
+}
+#learningCoach .pulse-metrics dt {
+  font-size: .72rem;
+  line-height: 1.3;
+}
+#learningCoach .pulse-metrics dd {
+  font-size: 1.15rem;
+  line-height: 1.2;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+#learningCoach .pulse-queue {
+  display: grid;
+  gap: 6px;
+}
+#learningCoach .pulse-disclosure {
+  min-inline-size: 0;
+  border: 1px solid var(--pulse-line);
+  border-radius: var(--pulse-radius);
+}
+#learningCoach .pulse-disclosure > summary {
+  min-block-size: 44px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: .87rem;
+  list-style: none;
+}
+#learningCoach .pulse-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+#learningCoach .pulse-disclosure[open] > summary > span:last-child {
+  rotate: 180deg;
+}
+#learningCoach .pulse-review small {
+  display: block;
+}
+#learningCoach .pulse-disclosure-body {
+  display: grid;
+  gap: 9px;
+  padding: 8px 10px 12px;
+  border-block-start: 1px solid var(--pulse-line);
+  font-size: .88rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#learningCoach .pulse-answer > summary {
+  min-block-size: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+#learningCoach .pulse-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+html body #learningCoach :is(button,textarea,select):not(.pulse-primary) {
+  min-block-size: 44px;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border: 1px solid var(--pulse-line) !important;
+  border-radius: var(--pulse-radius) !important;
+  background: var(--pulse-surface) !important;
+  color: var(--pulse-text) !important;
+  -webkit-text-fill-color: var(--pulse-text) !important;
+  font: inherit;
+}
+html body #learningCoach button:not(.pulse-primary) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  font-size: .82rem;
+  font-weight: 700;
+}
+#learningCoach :is(textarea,select) {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+#learningCoach textarea {
+  resize: vertical;
+}
+html body #learningCoach a:not(.pulse-primary) {
+  color: var(--dl-link, LinkText) !important;
+  text-decoration: underline;
+}
+#learningCoach [data-dl-icon] svg {
+  inline-size: 18px;
+  block-size: 18px;
+  color: inherit !important;
+}
+#learningCoach .pulse-sync,
+#learningCoach #lc-feedback:empty,
+#learningCoach #lc-msg:empty {
+  margin: 0;
+}
+#learningCoach #lc-feedback:empty,
+#learningCoach #lc-msg:empty {
+  display: none;
+}
+#learningCoach .pulse-footer {
+  padding: 10px var(--pulse-gap);
+  border-block-start: 1px solid var(--pulse-line);
+  background: var(--pulse-surface) !important;
+}
+html body #learningCoach .pulse-primary {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  inline-size: 100%;
+  min-block-size: 46px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid transparent !important;
+  border-radius: var(--pulse-radius) !important;
+  background: var(--dl-action-bg, Highlight) !important;
+  color: var(--dl-action-text, HighlightText) !important;
+  -webkit-text-fill-color: var(--dl-action-text, HighlightText) !important;
+  text-decoration: none !important;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+html body #learningCoach :is(a,button,summary,textarea,select):focus-visible {
+  outline: 2px solid var(--dl-focus-ring, Highlight) !important;
+  outline-offset: 2px !important;
+}
 
-
-
-/* Floating positioning is owned by styles-system/components/floating-interface.css. */
+@media (max-width: 767px) {
+  html body #learningCoach.lc-pulse-panel {
+    inset: env(safe-area-inset-top, 0px) 0 var(--ds-keyboard-inset, 0px) 0 !important;
+    inline-size: 100% !important;
+    block-size: auto !important;
+    border-radius: 0 !important;
+  }
+  #learningCoach .pulse-footer {
+    padding-block-end: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  #learningCoach :is(.pulse-header,.pulse-body,.pulse-footer) {
+    padding-inline: max(var(--pulse-gap), env(safe-area-inset-left, 0px)) max(var(--pulse-gap), env(safe-area-inset-right, 0px));
+  }
+}
+@media print {
+  html body #learningCoach.lc-pulse-panel[open] { display: none !important; }
+}

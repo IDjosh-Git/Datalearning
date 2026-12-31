@@ -43,7 +43,7 @@ export function prepareSharedAssets(output){
    html=html.replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi,svg=>svg.includes('id="dlxInsightLine"')?'':svg);
    html=html.replace(/(<script\b[^>]*\bsrc=["'][^"']*\/brand-runtime\.js)(?:\?[^"']*)?(?=["'])/gi,'$1?v=loader-identity-48');
   }
-  html=html.replace(/(<script\b[^>]*\bsrc=["'][^"']*\/(?:notification-policy|floating-learning-ai|learner-companion)\.js)(?:\?[^"']*)?(?=["'])/gi,'$1?v=floating-51');
+  html=html.replace(/(<script\b[^>]*\bsrc=["'][^"']*\/(?:notification-policy|floating-learning-ai|learner-companion)\.js)(?:\?[^"']*)?(?=["'])/gi,'$1?v=study-pulse-54');
   // Account has four related deferred controllers. Bundle only these IIFEs,
   // retaining their execution order and protected app-asset boundary.
   if(path.relative(output,f)==='account.html'){

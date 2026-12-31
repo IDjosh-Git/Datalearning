@@ -36,7 +36,6 @@ body #dalp-save-status:is([data-state="conflict"],[data-state="unsaved"],[data-s
  body :is(#dl-float-coach .dl-float-launcher,#dl-public-ai,button.lc-launch.lc-pulse-trigger) svg{width:22px!important;height:22px!important}
  body #dl-toast-stack,body :is(.toast.show,.notification-toast.is-visible,.toast.is-visible,.dl-lib-toast.show){inset:calc(max(var(--ds-toast-top,0px),env(safe-area-inset-top,0px)) + 8px) max(16px,env(safe-area-inset-right,0px)) auto max(16px,env(safe-area-inset-left,0px))!important;width:auto!important;max-width:360px!important;margin-inline:auto!important}
  body #dl-float-coach.is-open{inset:auto 0 0 0!important;width:100%!important}
- body .lc-panel.lc-pulse-panel{inset:auto 0 0 0!important;max-width:100%!important;max-height:82dvh!important}
 }
 @media(prefers-reduced-motion:reduce){body :is(.ds-toast,.lc-pulse-trigger,.dl-float-launcher,#dl-public-ai){animation:none!important;transition:none!important}}
 @media print{body button.lc-launch.lc-pulse-trigger{display:none!important}}

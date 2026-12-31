@@ -117,7 +117,7 @@ try{
   for(const [name,route] of pages){
    if(requestedRoutes&&!requestedRoutes.includes(name))continue;
    if(theme!=='light'&&[844,1920].includes(viewport.width))continue;
-   if(theme!=='light'&&viewport.width===320&&!['appearance','tutor','practice-hub','landing','quiz'].includes(name))continue;
+   if(theme!=='light'&&viewport.width===320&&!['appearance','tutor','practice-hub','landing','quiz','account'].includes(name))continue;
    if(theme==='system'&&![390,1366].includes(viewport.width))continue;
    attemptedRoutes.add(name);
    revision=1;palette=theme==='system'?'wood':'ocean';
@@ -130,6 +130,13 @@ try{
    const who={id:'visual-fixture',email:'learner@example.invalid',user_metadata:{full_name:'Fixture Learner'},is_anonymous:false};
    const role=name.startsWith('admin-')?'admin':'learner';
    const records={learner_profiles:[{user_id:who.id,full_name:'Fixture Learner',email:who.email,role,joined_at:'2026-12-01T00:00:00Z'}],site_admins:role==='admin'?[{user_id:who.id}]:[],course_enrollments:[{user_id:who.id,course_slug:'excel'}],course_progress:[{user_id:who.id,course_slug:'excel',week_no:1,completed:true,updated_at:'2026-12-20T10:00:00Z'}],quiz_results:[{user_id:who.id,course_slug:'excel',week_no:1,score:3,total:5,percentage:60,submitted_at:'2026-12-20T10:00:00Z'}],capstone_submissions:[],certificates:[],datalearning_app_users:[{user_id:who.id,first_used_at:'2026-12-01T00:00:00Z',last_used_at:'2026-12-20T10:00:00Z'}]};
+   const dueReview=name==='account'&&viewport.width===390&&theme==='light';
+   if(dueReview)records.learner_workspace_state=[{
+    user_id:who.id,state_key:'dalp-companion-v1:'+who.id,revision:1,
+    state_value:JSON.stringify({sessions:{},notes:{},saved:{},goal:3,review:{
+     'sql:0':{level:1,next:Date.now()-60000},'sql:1':{level:2,next:Date.now()+86400000}
+    }})
+   }];
    const mockClient=({who,records})=>{const from=table=>{let rows=[...(records[table]||[])];let single=false;const q={select(){return q},eq(k,v){rows=rows.filter(r=>r[k]===v);return q},in(k,v){rows=rows.filter(r=>v.includes(r[k]));return q},order(){return q},range(a,b){rows=rows.slice(a,b+1);return q},limit(n){rows=rows.slice(0,n);return q},maybeSingle(){single=true;return q},single(){single=true;return q},upsert(){return q},insert(){return q},update(){return q},delete(){return q},then(resolve,reject){return Promise.resolve({data:single?rows[0]||null:rows,error:null}).then(resolve,reject)}};return q};return {configured:true,client:{from,rpc:async()=>({data:true,error:null}),auth:{getUser:async()=>({data:{user:who},error:null}),getSession:async()=>({data:{session:{user:who}},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}},user:async()=>who}};
    if(populated)await page.route('**/assets/scripts/supabase-client.js*',r=>r.fulfill({contentType:'text/javascript',body:'window.ZAH_DB=('+mockClient.toString()+')('+JSON.stringify({who,records})+');window.DALP_AUTH_RESTORE=Promise.resolve(true);'}));
    if(populated)await page.route('**/assets/scripts/auth-gate.js*',r=>r.fulfill({contentType:'text/javascript',body:'document.documentElement.classList.remove("dalp-auth-checking");window.DALP_AUTH_USER='+JSON.stringify(who)+';window.DALP_ROLE='+JSON.stringify(role)+';window.DALP_AUTH_READY=Promise.resolve(window.DALP_AUTH_USER);window.DALP_AUTH_GATE={whenReady:window.DALP_AUTH_READY};document.addEventListener("DOMContentLoaded",()=>window.dispatchEvent(new CustomEvent("dalp:auth-ready",{detail:{role:window.DALP_ROLE}})),{once:true});'}));
@@ -391,27 +398,47 @@ try{
      assert(await trigger.evaluate(element=>element===document.activeElement),'Search restores focus on Escape');
      assert.equal(await trigger.getAttribute('aria-expanded'),'false');
     }
-    if(name==='account'&&theme==='light'){
-     const launch=page.getByRole('button',{name:'Open Study Pulse'});
-     const panel=page.getByRole('dialog',{name:'Study Pulse'});
-     const close=panel.getByRole('button',{name:'Close Study Pulse'});
-     await launch.focus();
-     await page.keyboard.press('Enter');
-     await close.waitFor({state:'visible'});
-     assert(await launch.getAttribute('aria-expanded')==='true');
-     await page.waitForFunction(()=>document.activeElement?.classList.contains('lc-close'));
-     const focus=await close.evaluate(element=>{
-      const rect=element.getBoundingClientRect();
-      const top=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
-      return {uncovered:element.contains(top),outline:getComputedStyle(element).outlineStyle};
-     });
-     assert(focus.uncovered&&focus.outline!=='none','The Study Pulse close control shows unobscured keyboard focus');
-     assert.equal(await panel.evaluate(element=>element.scrollWidth<=element.clientWidth+2),true,'Study Pulse fits the phone viewport');
-     await page.keyboard.press('Escape');
-     await panel.waitFor({state:'hidden'});
-     assert(await launch.evaluate(element=>element===document.activeElement),'Study Pulse returns focus to its launcher');
-    }
     accessibility.push({name,route,theme,viewport:viewport.width,...await runAxe(page)});
+   }
+   if(name==='account'&&[320,390,1366].includes(viewport.width)){
+    const launch=page.locator('button.lc-pulse-trigger[aria-label="Open Study Pulse"]');
+    const panel=page.getByRole('dialog',{name:'Study Pulse'});
+    const close=panel.getByRole('button',{name:'Close Study Pulse'});
+    await launch.focus();
+    await page.keyboard.press('Enter');
+    await close.waitFor({state:'visible'});
+    await panel.getByRole('heading',{name:'Today’s plan'}).waitFor();
+    assert.equal(await launch.getAttribute('aria-expanded'),'true');
+    await page.waitForFunction(()=>document.activeElement?.classList.contains('lc-close'));
+    const focus=await close.evaluate(element=>{
+     const rect=element.getBoundingClientRect();
+     const top=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+     return {uncovered:element.contains(top),outline:getComputedStyle(element).outlineStyle};
+    });
+    assert(focus.uncovered&&focus.outline!=='none','The Study Pulse close control shows unobscured keyboard focus');
+    const layout=await panel.evaluate(element=>{
+     const root=getComputedStyle(document.documentElement);
+     const surface=document.createElement('span');element.append(surface);
+     surface.style.backgroundColor=root.getPropertyValue('--dl-card-bg');
+     const matches=getComputedStyle(element).backgroundColor===getComputedStyle(surface).backgroundColor;
+     surface.remove();
+     const footer=element.querySelector('.pulse-footer').getBoundingClientRect();
+     return {matches,fit:element.scrollWidth<=element.clientWidth+2,height:element.clientHeight,viewport:window.innerHeight,footer:footer.bottom};
+    });
+    assert(layout.matches&&layout.fit,'Study Pulse uses the published surface and fits the screen');
+    if(viewport.width<=767)assert(layout.height>=layout.viewport-4&&layout.footer<=layout.viewport+1,'Mobile Study Pulse fills the screen and keeps its action in view');
+    if(dueReview){
+     await panel.getByRole('button',{name:'Start review'}).click();
+     assert(await panel.locator('#lc-current-review').evaluate(element=>element.open&&element.contains(document.activeElement)));
+     await panel.getByRole('button',{name:'Good',exact:true}).click();
+     assert.match(await panel.getByRole('link',{name:'Continue learning'}).getAttribute('href'),/courses\/excel\.html\?week=2$/);
+     assert.equal(await panel.getByText('Review scheduled again.').count(),1);
+    }
+    if(process.env.DL_AUDIT_SCREENSHOTS!=='0')await page.screenshot({path:path.join(output,'study-pulse-'+theme+'-'+viewport.width+'.png'),animations:'disabled'});
+    accessibility.push({name:'study-pulse',route,theme,viewport:viewport.width,...await runAxe(page)});
+    await page.keyboard.press('Escape');
+    await panel.waitFor({state:'hidden'});
+    assert(await launch.evaluate(element=>element===document.activeElement),'Study Pulse returns focus to its launcher');
    }
    if(findings.metrics.clsSession>.1)console.warn('Layout stability candidate',name,theme,viewport.width,findings.metrics.clsSession.toFixed(3),JSON.stringify(findings.metrics.shiftSources.slice(0,3)));
    assert(findings.scrollWidth<=findings.width+2,'Page has horizontal overflow of '+(findings.scrollWidth-findings.width)+' CSS pixels');

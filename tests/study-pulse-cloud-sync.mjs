@@ -14,9 +14,9 @@ assert(cloudSrc.includes('async function persist(key)'),'Workspace must confirm 
 const records=new Map();const statusNode={textContent:'',dataset:{}};
 const listeners={};
 function element(){return {dataset:{},hidden:false,isConnected:true,innerHTML:'',style:{},classList:{add(){},remove(){}},setAttribute(){},focus(){},addEventListener(type,cb){this.events??={};this.events[type]=cb},querySelector(){return {focus(){}}},querySelectorAll(){return [statusNode]}}}
-const launch=element(),backdrop=element(),panel=element();let n=0;
+const launch=element(),panel=element();panel.showModal=()=>{panel.open=true};panel.close=()=>{panel.open=false};let n=0;
 const hostListeners={};
-const doc={body:{dataset:{},append(){},classList:{add(){},remove(){}}},createElement:()=>[launch,panel,backdrop][n++],addEventListener(type,cb){listeners[type]=cb},querySelector(){return null},readyState:'complete'};
+const doc={body:{dataset:{},append(){},classList:{add(){},remove(){}}},createElement:()=>[launch,panel][n++],addEventListener(type,cb){listeners[type]=cb},getElementById(){return null},querySelector(){return null},readyState:'complete'};
 let persistSuccess=true,writeCalls=0;
 const cloud={userId:'test-user',hydrate:async()=>true,persist:async()=>{writeCalls++;return persistSuccess}};
 const ctx={window:{DALP_AUTH_USER:{id:'test-user'},DALP_CLOUD_WORKSPACE:cloud,DALP_STORAGE:{getItem:k=>records.get(k)||null,setItem:(k,v)=>records.set(k,v)},COURSE_STUDIO_DATA:{},addEventListener(type,cb){hostListeners[type]=cb}},document:doc,location:{pathname:'/index.html',hash:''},setTimeout,clearTimeout,Date,Promise,console};
