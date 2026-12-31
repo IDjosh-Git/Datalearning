@@ -120,14 +120,26 @@
   filtered=filteredLearners();page=Math.max(0,Math.min(page,Math.max(0,Math.ceil(filtered.length/pageSize)-1)));
   const tbody=$('adminLearnerRows');tbody.replaceChildren();
   const batch=filtered.slice(page*pageSize,(page+1)*pageSize);
-  if(!batch.length){const r=document.createElement('tr');r.setAttribute('role','row');r.innerHTML='<td role="cell" colspan="6">No accounts match your filters. Try another search or clear your filters.</td>';tbody.append(r)}
+  if(!batch.length){
+   const row=tbody.insertRow(),cell=row.insertCell();
+   row.setAttribute('role','row');cell.setAttribute('role','cell');cell.colSpan=6;cell.className='ac-roster-empty';
+   cell.textContent=profiles.length?'No accounts match your filters. Try another search or clear your filters.':'No verified accounts are available yet.';
+  }
   for(const p of batch){const s=profileStats(p),tr=document.createElement('tr'),label=p.full_name||p.email?.split('@')[0]||'Unnamed learner';
    tr.setAttribute('role','row');
-   tr.innerHTML='<td role="cell" data-label="Account"><div class="ac-directory-account"><span class="ac-account-initial" aria-hidden="true">'+esc(label.trim().slice(0,1).toUpperCase())+'</span><span><strong>'+esc(label)+'</strong><small>'+esc(p.email)+'</small></span></div></td><td role="cell" data-label="Role"><span class="ac-account-role '+(p.role==='admin'?'is-admin':'is-learner')+'">'+(p.role==='admin'?'Administrator':'Learner')+'</span></td><td role="cell" data-label="Courses"><strong class="ac-numeric">'+s.paths+' <small>of 9</small></strong></td><td role="cell" data-label="Progress"><div class="ac-progress-cell"><div><strong>'+s.completed+' / 90</strong><small>'+s.progressPct+'%</small></div><div class="ac-mini-meter" role="progressbar" aria-label="'+esc(label)+' total course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+s.progressPct+'"><span style="width:'+s.progressPct+'%"></span></div></div></td><td role="cell" data-label="Last activity"><span class="ac-time-cell">'+esc(date(s.last))+'</span></td><td role="cell" data-label="Details"><button type="button" class="dalp-learner-view">View details <span aria-hidden="true">↗</span></button></td>';
+   tr.innerHTML='<td role="cell" data-label="Account"><div class="ac-directory-account"><span class="ac-account-initial" aria-hidden="true">'+esc(label.trim().slice(0,1).toUpperCase())+'</span><span><strong>'+esc(label)+'</strong><small>'+esc(p.email)+'</small></span></div></td><td role="cell" data-label="Role"><span class="ac-account-role '+(p.role==='admin'?'is-admin':'is-learner')+'">'+(p.role==='admin'?'Administrator':'Learner')+'</span></td><td role="cell" data-label="Courses"><strong class="ac-numeric">'+s.paths+' <small>of 9</small></strong></td><td role="cell" data-label="Progress"><div class="ac-progress-cell"><div><strong>'+s.completed+' / 90</strong><small>'+s.progressPct+'%</small></div><div class="ac-mini-meter" role="progressbar" aria-label="'+esc(label)+' total course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+s.progressPct+'"><span style="width:'+s.progressPct+'%"></span></div></div></td><td role="cell" data-label="Last activity"><span class="ac-time-cell">'+esc(date(s.last))+'</span></td><td role="cell" data-label="Details"><button type="button" class="dalp-learner-view">View details <span data-dl-icon="arrow-up-right" aria-hidden="true"></span></button></td>';
    tr.querySelector('button').addEventListener('click',()=>showLearner(p));tbody.append(tr);
   }
-  const start=filtered.length?page*pageSize+1:0,end=Math.min(filtered.length,(page+1)*pageSize);
-  $('adminRowCount').textContent='Showing '+start+'–'+end+' of '+filtered.length+' matching accounts';
+  window.DataLearningIcons?.refresh(tbody);
+  const start=page*pageSize+1,end=Math.min(filtered.length,(page+1)*pageSize);
+  $('adminRowCount').textContent=filtered.length
+   ? 'Showing '+start+'–'+end+' of '+filtered.length+(filtered.length===1?' account':' accounts')
+   : '0 matching accounts';
+  $('adminExport').disabled=!filtered.length;
+  $('adminResetFilters').disabled=!($('adminSearch').value||['adminCourse','adminRole','adminStatus'].some(id=>$(id).value!=='all')||selectedPeriod());
+  const period=$('adminRosterPeriod'),from=$('adminFrom').value,to=$('adminTo').value;
+  period.hidden=!selectedPeriod();
+  if(!period.hidden)period.textContent='Activity date filter: '+(from||'Any start date')+' to '+(to||'Any end date');
   $('adminPageInfo').textContent='Page '+(page+1)+' of '+Math.max(1,Math.ceil(filtered.length/pageSize));
   $('adminPrevPage').disabled=page===0;$('adminNextPage').disabled=(page+1)*pageSize>=filtered.length;
  }
@@ -201,6 +213,7 @@
  }
  async function load(){
   if(busy)return;busy=true;notice('Loading academy reports…');$('adminReload').disabled=true;
+  const table=$('adminLearnerRows').closest('[role=region]');table.setAttribute('aria-busy','true');
   try{
    const [p,c,q,s,cert]=await Promise.all([
     fetchAll('learner_profiles','user_id,full_name,email,role,joined_at,last_seen_at'),
@@ -229,8 +242,8 @@
    });
    profilesById=new Map(profiles.map(p=>[p.user_id,p]));
    page=0;paintStats();paintInsights();render();$('adminNotice').hidden=true;
-  }catch(e){console.error('Admin reports could not be loaded',e);notice('Dashboard reports could not load: '+(e?.message||'Unknown connection problem')+'. Your account and records have not been changed.',true)}
-  finally{busy=false;$('adminReload').disabled=false}
+  }catch(e){if(table.querySelector('[colspan]')?.textContent==='Loading learner records…'){$('adminRowCount').textContent='Accounts unavailable';table.querySelector('[colspan]').textContent='Learner records could not load. Use Refresh to try again.'}console.error('Admin reports could not be loaded',e);notice('Dashboard reports could not load: '+(e?.message||'Unknown connection problem')+'. Your account and records have not been changed.',true)}
+  finally{busy=false;table.setAttribute('aria-busy','false');$('adminReload').disabled=false}
  }
  // Bounded, in-memory diagnostics for this administrator tab. No telemetry payload.
  function startRuntimeHealth(){
@@ -255,6 +268,12 @@
   $('adminFrom').addEventListener('change',refreshDates);$('adminTo').addEventListener('change',refreshDates);$('adminClearDates').addEventListener('click',()=>{$('adminFrom').value='';$('adminTo').value='';refreshDates()});
   $('adminSearch').addEventListener('input',()=>{page=0;render()});$('adminStatus').addEventListener('change',()=>{page=0;render()});$('adminRole').addEventListener('change',()=>{page=0;render()});$('adminCourse').addEventListener('change',()=>{page=0;render()});
   $('adminReload').addEventListener('click',load);$('adminExport').addEventListener('click',exportCSV);
+  $('adminResetFilters').addEventListener('click',()=>{
+   for(const id of ['adminSearch','adminFrom','adminTo'])$(id).value='';
+   for(const id of ['adminCourse','adminRole','adminStatus'])$(id).value='all';
+   refreshDates();
+   $('adminSearch').focus();
+  });
   $('adminPrevPage').addEventListener('click',()=>{page--;render()});$('adminNextPage').addEventListener('click',()=>{page++;render()});
   $('adminCloseDetail').addEventListener('click',()=>{$('adminLearnerDetail').hidden=true});
   document.addEventListener('keydown',e=>{if(e.key==='/'&&$('adminLearnerDetail').hidden&&!document.querySelector('dialog[open]')&&!e.defaultPrevented&&!e.isComposing&&!/input|textarea|select/i.test(document.activeElement?.tagName)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(document.body.dataset.adminView!=='learners')location.hash='admin-learners';requestAnimationFrame(()=>$('adminSearch').focus())}});

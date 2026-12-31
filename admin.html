@@ -127,17 +127,37 @@ body.dalp-admin-page #brandSettingsForm .brand-actions button {min-height:44px}
 <div class="ac-analysis-footnote"><span aria-hidden="true">ⓘ</span> Analytics include only recorded activity accessible to your administrator account. No enrolment or completion figures are fabricated.</div>
 </section>
 <section aria-labelledby="acRosterHeading" class="ac-section ac-roster ac-admin-view" data-admin-panel="learners" id="admin-learners">
-<div class="ac-section-header"><div><h2 id="acRosterHeading">Learners &amp; Progress</h2><p>Search verified accounts and open individual learning records.</p></div><div class="dalp-admin-tools"><button aria-label="Refresh dashboard" id="adminReload" type="button"><span data-dl-icon="refresh" aria-hidden="true"></span> Refresh</button><button id="adminExport" type="button"><span data-dl-icon="download" aria-hidden="true"></span> Export results</button></div></div>
-<div class="ac-roster-summary" aria-label="Verified account and learning metrics">
-<article><span>Verified accounts</span><strong id="adminRosterTotal">—</strong><small>One Supabase directory</small></article>
-<article><span>Administrators</span><strong id="adminRosterAdmins">—</strong><small>Admin role, still counted when studying</small></article>
-<article><span>Learners</span><strong id="adminRosterLearners">—</strong><small>Standard learner role</small></article>
-<article><span>Learning engaged</span><strong id="adminRosterEngaged">—</strong><small>Accounts with recorded course activity</small></article>
+<header class="ac-section-header">
+  <div class="ac-roster-title">
+    <span class="ac-roster-mark" data-dl-icon="users" aria-hidden="true"></span>
+    <div><h2 id="acRosterHeading">Learners &amp; Progress</h2><p>Find an account and review its course progress and assessments.</p></div>
+  </div>
+</header>
+<div class="ac-roster-summary" role="group" aria-label="Verified account and learning metrics">
+  <article><span>Verified accounts</span><strong id="adminRosterTotal">—</strong></article>
+  <article><span>Learner accounts</span><strong id="adminRosterLearners">—</strong></article>
+  <article><span>Administrator accounts</span><strong id="adminRosterAdmins">—</strong></article>
+  <article title="Accounts with recorded course activity, including administrators"><span>Engaged in learning</span><strong id="adminRosterEngaged">—</strong></article>
 </div>
 <div class="ac-surface ac-roster-panel">
-<div class="dalp-admin-filters ac-roster-filters"><label for="adminSearch">Find an account<input autocomplete="off" id="adminSearch" placeholder="Search name, email or role…" type="search"/></label><label for="adminCourse">Course path<select id="adminCourse"><option value="all">All pathways</option><option value="introduction">Introduction</option><option value="excel">Excel</option><option value="sql">SQL</option><option value="powerbi">Power BI</option><option value="tableau">Tableau</option><option value="powerquery">Power Query</option><option value="statistics">Statistics</option><option value="ai">AI Integration</option><option value="python">Python</option></select></label><label for="adminRole">Account role<select id="adminRole"><option value="all">All accounts</option><option value="learner">Learner</option><option value="admin">Administrator</option></select></label><label for="adminStatus">Progress<select id="adminStatus"><option value="all">Any status</option><option value="active">Learning started</option><option value="new">Not started</option><option value="completed">Completed a course</option></select></label></div>
-<div class="dalp-admin-table-wrap" role="region" tabindex="0" aria-label="Verified learners and administrators"><table class="dalp-admin-table" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Account</th><th scope="col" role="columnheader">Role</th><th scope="col" role="columnheader">Courses</th><th scope="col" role="columnheader">Progress</th><th scope="col" role="columnheader">Last activity</th><th scope="col" role="columnheader">Details</th></tr></thead><tbody id="adminLearnerRows" role="rowgroup"><tr><td colspan="6">Loading learner records…</td></tr></tbody></table></div>
-<div class="ac-table-bottom"><p aria-live="polite" class="dalp-admin-count" id="adminRowCount"></p><div class="ac-pager"><button id="adminPrevPage" type="button">← Previous</button><span id="adminPageInfo">Page 1</span><button id="adminNextPage" type="button">Next →</button></div></div>
+  <div class="ac-roster-toolbar">
+    <h3>Account directory</h3>
+    <div class="dalp-admin-tools">
+      <button aria-label="Refresh dashboard" id="adminReload" type="button"><span data-dl-icon="refresh" aria-hidden="true"></span> Refresh</button>
+      <button id="adminExport" type="button" disabled><span data-dl-icon="download" aria-hidden="true"></span> Export CSV</button>
+    </div>
+  </div>
+  <div class="dalp-admin-filters ac-roster-filters" role="group" aria-label="Filter accounts">
+    <label class="ac-roster-search" for="adminSearch">Find an account<span class="ac-roster-search-field"><span data-dl-icon="search" aria-hidden="true"></span><input autocomplete="off" id="adminSearch" placeholder="Name, email or role" type="search"/></span></label>
+    <label for="adminCourse">Course path<select id="adminCourse"><option value="all">All pathways</option><option value="introduction">Introduction</option><option value="excel">Excel</option><option value="sql">SQL</option><option value="powerbi">Power BI</option><option value="tableau">Tableau</option><option value="powerquery">Power Query</option><option value="statistics">Statistics</option><option value="ai">AI Integration</option><option value="python">Python</option></select></label><label for="adminRole">Account role<select id="adminRole"><option value="all">All accounts</option><option value="learner">Learner</option><option value="admin">Administrator</option></select></label><label for="adminStatus">Progress<select id="adminStatus"><option value="all">Any status</option><option value="active">Learning started</option><option value="new">Not started</option><option value="completed">Completed a course</option></select></label>
+  </div>
+  <div class="ac-roster-results">
+    <p aria-live="polite" class="dalp-admin-count" id="adminRowCount">Loading accounts…</p>
+    <button id="adminResetFilters" type="button" disabled>Clear filters</button>
+  </div>
+  <p class="ac-roster-period" id="adminRosterPeriod" hidden></p>
+<div class="dalp-admin-table-wrap" role="region" tabindex="0" aria-label="Verified learners and administrators" aria-busy="true"><table class="dalp-admin-table" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Account</th><th scope="col" role="columnheader">Role</th><th scope="col" role="columnheader">Courses</th><th scope="col" role="columnheader">Progress</th><th scope="col" role="columnheader">Last activity</th><th scope="col" role="columnheader">Details</th></tr></thead><tbody id="adminLearnerRows" role="rowgroup"><tr><td colspan="6">Loading learner records…</td></tr></tbody></table></div>
+<div class="ac-table-bottom"><div class="ac-pager"><button id="adminPrevPage" type="button">← Previous</button><span id="adminPageInfo">Page 1</span><button id="adminNextPage" type="button">Next →</button></div></div>
 </div>
 </section>
 <section aria-labelledby="adminDetailName" aria-describedby="adminDetailEmail" aria-modal="true" class="dalp-admin-panel dalp-admin-detail ac-detail-sheet" hidden="" id="adminLearnerDetail" role="dialog" tabindex="-1"><div class="dalp-admin-panel-title"><div class="ac-detail-head-group"><span class="ac-detail-avatar" id="adminDetailInitial" aria-hidden="true">L</span><div class="ac-detail-head-text"><span class="ac-section-eyebrow">LEARNING PROFILE · PRIVATE RECORD</span><h2 id="adminDetailName">Learner</h2><p id="adminDetailEmail"></p></div></div><button class="ac-detail-close" aria-label="Close learner record" id="adminCloseDetail" type="button">✕</button></div><div class="ac-detail-content" id="adminDetailContent"></div></section><div class="ac-detail-backdrop" hidden="" id="adminDetailBackdrop"></div>

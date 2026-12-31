@@ -117,7 +117,7 @@ try{
   for(const [name,route] of pages){
    if(requestedRoutes&&!requestedRoutes.includes(name))continue;
    if(theme!=='light'&&[844,1920].includes(viewport.width))continue;
-   if(theme!=='light'&&viewport.width===320&&!['appearance','tutor','practice-hub','landing','quiz','account'].includes(name))continue;
+   if(theme!=='light'&&viewport.width===320&&!['appearance','tutor','practice-hub','landing','quiz','account','admin-learners'].includes(name))continue;
    if(theme==='system'&&![390,1366].includes(viewport.width))continue;
    attemptedRoutes.add(name);
    revision=1;palette=theme==='system'?'wood':'ocean';
@@ -214,13 +214,22 @@ try{
     await toggle.press('Enter');
     const close=sidebar.getByRole('button',{name:'Close workspace navigation'});
     assert(await close.evaluate(element=>element===document.activeElement),'Admin navigation focuses its close control');
-    assert.equal(await sidebar.getByRole('link',{name:'Public site'}).getAttribute('href'),'/');
+    assert.equal(await sidebar.getByRole('link',{name:'Public website'}).getAttribute('href'),'/');
+    assert.equal(await sidebar.getByRole('link',{name:'My Learning',exact:true}).getAttribute('href'),'/account.html');
+    const directoryLink=sidebar.getByRole('link',{name:'Learners & Progress'});
+    assert.equal(await directoryLink.getAttribute('href'),'admin.html#admin-learners');
     assert.equal(await sidebar.locator('[aria-current="page"]').innerText(),'Admin overview');
     const diagnostics=sidebar.getByText('Diagnostics',{exact:true});
     await diagnostics.click();
     assert(await sidebar.getByRole('link',{name:'Connection check'}).isVisible(),'Diagnostics are available on demand');
     await page.keyboard.press('Escape');
     assert(await toggle.evaluate(element=>element===document.activeElement),'Closing the admin sidebar restores focus');
+    await toggle.click();
+    await directoryLink.click();
+    await page.getByRole('heading',{name:'Account directory'}).waitFor();
+    assert.equal(await page.locator('#acSidebar [aria-current="page"]').textContent(),'Learners & Progress');
+    await page.goBack();
+    await page.waitForFunction(()=>document.body.dataset.adminView==='overview');
    }
    if(name==='admin-learners'&&viewport.width===390&&theme==='light'){
     const row=page.locator('#adminLearnerRows tr').first();
@@ -375,13 +384,23 @@ try{
     await page.evaluate(()=>{history.replaceState(null,'',location.pathname);window.dispatchEvent(new Event('hashchange'));document.activeElement?.blur();scrollTo(0,0);});
    }
    if(name==='admin-learners'&&viewport.width===390&&theme==='light'){
+    await page.locator('#adminFrom').evaluate(input=>{
+     input.value='2026-12-01';
+     input.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+    const period=page.locator('#adminRosterPeriod');
+    assert(await period.isVisible(),'The directory discloses the activity date filter from Course Analysis');
     const search=page.getByRole('searchbox',{name:'Find an account'});
     await search.focus();
     await page.keyboard.type('no matching account');
     await page.getByText('No accounts match your filters.',{exact:false}).waitFor({state:'visible'});
     assert.match(await page.locator('#adminRowCount').textContent(),/0 matching accounts/);
-    await page.keyboard.press('Control+a');
-    await page.keyboard.press('Backspace');
+    const reset=page.getByRole('button',{name:'Clear filters'});
+    await reset.click();
+    assert.equal(await search.inputValue(),'');
+    assert(await period.isHidden(),'Clearing filters also clears the inherited activity period');
+    assert(await search.evaluate(element=>element===document.activeElement),'Clearing filters returns focus to account search');
+    assert(await reset.isDisabled());
     const view=page.getByRole('button',{name:'View details'});
     await view.focus();
     await page.keyboard.press('Enter');

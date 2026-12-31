@@ -60,9 +60,11 @@
  const adminLinks=document.createElement('div');adminLinks.className='ac-more-links';
  adminMoreNav.forEach(item=>adminLinks.append(navLink(item)));adminTools.append(adminSummary,adminLinks);navEl.append(adminTools);
  if(adminWorkspace){
-  const publicLink=navLink(['Public site','/','portal']);
-  publicLink.classList.add('ac-academy-link','ac-admin-public-link');
-  navEl.append(publicLink);
+  appendGroup({caption:'VISIT',items:[
+   ['My Learning','/account.html','account'],
+   ['Public website','/','portal']
+  ]});
+  navEl.querySelector('[data-section="portal"]').classList.add('ac-academy-link');
  }
  // Keep expansion state in the current workspace; the active destination opens automatically.
  
