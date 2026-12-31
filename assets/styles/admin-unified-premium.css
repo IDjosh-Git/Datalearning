@@ -303,73 +303,73 @@ html[data-theme] body.dalp-admin-page.ac-ready #adminWorkspace .ac-performance-s
 }
 /* Administration-only sidebar refinement. Loaded after all existing themes. */
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-shell>.ac-sidebar{
-  --admin-nav-ink:#fff;--admin-nav-muted:var(--dl-brand-background,#F8FAFC);
-  background:linear-gradient(160deg,var(--dl-brand-secondary,#183047) 0%,var(--dl-brand-primary,#123B4A) 100%)!important;
-  color:var(--admin-nav-ink)!important;border-right:1px solid rgba(255,255,255,.11)!important;
+  --admin-nav-ink:var(--dl-nav-text);
+  --admin-nav-muted:var(--dl-hero-muted);
+  --admin-nav-line:color-mix(in srgb,var(--admin-nav-ink) 16%,transparent);
+  --admin-nav-hover:color-mix(in srgb,var(--admin-nav-ink) 11%,transparent);
+  background:var(--dl-nav-background)!important;
+  color:var(--admin-nav-ink)!important;border-right:1px solid var(--admin-nav-line)!important;
   box-shadow:12px 0 35px rgba(11,9,9,.10)!important;
 }
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-drawer-header{
-  padding-bottom:20px!important;margin-bottom:14px!important;border-bottom:1px solid rgba(255,255,255,.14)!important;
+  padding-bottom:20px!important;margin-bottom:14px!important;border-bottom:1px solid var(--admin-nav-line)!important;
 }
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-brand,
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-brand strong{
-  color:#F0EDDE!important;-webkit-text-fill-color:#F0EDDE!important;
+  color:var(--admin-nav-ink)!important;-webkit-text-fill-color:var(--admin-nav-ink)!important;
 }
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-brand small{
-  color:#D9BFA4!important;-webkit-text-fill-color:#D9BFA4!important;letter-spacing:.13em!important;font-weight:700!important;
+  color:var(--admin-nav-muted)!important;-webkit-text-fill-color:var(--admin-nav-muted)!important;letter-spacing:.13em!important;font-weight:700!important;
 }
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-side-label{
-  color:#D9BFA4!important;-webkit-text-fill-color:#D9BFA4!important;letter-spacing:.15em!important;font-size:10px!important;font-weight:800!important;
+  color:var(--admin-nav-muted)!important;-webkit-text-fill-color:var(--admin-nav-muted)!important;letter-spacing:.15em!important;font-size:10px!important;font-weight:800!important;
 }
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-side-nav a.ac-side-link{
   border:1px solid transparent!important;border-radius:13px!important;margin:3px 0!important;min-height:45px!important;
-  background:transparent!important;box-shadow:none!important;transition:background .18s ease,border-color .18s ease,transform .18s ease!important;
+  background:transparent!important;box-shadow:none!important;transition:background .18s ease,border-color .18s ease!important;
 }
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-side-nav a.ac-side-link :is(.ac-side-name,.ac-side-icon){
-  color:#F0EDDE!important;-webkit-text-fill-color:#F0EDDE!important;
+  color:var(--admin-nav-ink)!important;-webkit-text-fill-color:var(--admin-nav-ink)!important;
 }
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-side-nav a.ac-side-link:is(:hover,:focus-visible){
-  background:rgba(255,255,255,.105)!important;border-color:rgba(255,255,255,.14)!important;transform:translateX(2px);
+  background:var(--admin-nav-hover)!important;border-color:var(--admin-nav-line)!important;
 }
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-side-nav a.ac-side-link:is(.ac-selected,[aria-current="page"]){
-  background:var(--dl-brand-primary,#123B4A)!important;
-  border-color:rgba(217,191,164,.43)!important;box-shadow:inset 3px 0 0 var(--dl-brand-accent,#B66B42)!important;
+  background:var(--dl-nav-active-bg)!important;
+  border-color:var(--admin-nav-line)!important;box-shadow:inset 3px 0 0 var(--dl-nav-active-text)!important;
 }
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-side-nav a.ac-side-link:is(.ac-selected,[aria-current="page"]) :is(.ac-side-name,.ac-side-icon){
-  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+  color:var(--dl-nav-active-text)!important;-webkit-text-fill-color:var(--dl-nav-active-text)!important;
 }
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-side-nav :is(.ac-more-details>summary,.ac-admin-public-link){
-  border-radius:12px!important;color:#F0EDDE!important;-webkit-text-fill-color:#F0EDDE!important;
+  border-radius:12px!important;color:var(--admin-nav-ink)!important;-webkit-text-fill-color:var(--admin-nav-ink)!important;
 }
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-more-details>summary:hover{
-  background:rgba(255,255,255,.1)!important;
+  background:var(--admin-nav-hover)!important;
 }
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-admin-public-link{
-  margin-top:17px!important;border-top:1px solid rgba(255,255,255,.15)!important;padding-top:14px!important;
+  margin-top:17px!important;border-top:1px solid var(--admin-nav-line)!important;padding-top:14px!important;
 }
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-side-bottom{
-  border-top:1px solid rgba(255,255,255,.15)!important;padding-top:16px!important;
+  border-top:1px solid var(--admin-nav-line)!important;padding-top:16px!important;
 }
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-side-identity{
-  background:rgba(255,255,255,.075)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:14px!important;
+  background:var(--admin-nav-hover)!important;border:1px solid var(--admin-nav-line)!important;border-radius:14px!important;
 }
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-side-identity :is(.ac-identity-role,.ac-identity-email){
-  color:#F0EDDE!important;-webkit-text-fill-color:#F0EDDE!important;
+  color:var(--admin-nav-ink)!important;-webkit-text-fill-color:var(--admin-nav-ink)!important;
 }
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-logout{
-  background:rgba(255,255,255,.08)!important;color:#F0EDDE!important;-webkit-text-fill-color:#F0EDDE!important;
-  border:1px solid rgba(255,255,255,.18)!important;border-radius:12px!important;
+  background:var(--admin-nav-hover)!important;color:var(--admin-nav-ink)!important;-webkit-text-fill-color:var(--admin-nav-ink)!important;
+  border:1px solid var(--admin-nav-line)!important;border-radius:12px!important;
 }
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-logout:hover{
-  background:rgba(255,255,255,.16)!important;
+  background:var(--admin-nav-hover)!important;
 }
 html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar :is(a,button,summary):focus-visible{
-  outline:3px solid var(--dl-brand-accent,#B66B42)!important;outline-offset:3px!important;
+  outline:var(--dl-focus-width,2px) solid var(--dl-nav-focus)!important;outline-offset:3px!important;
 }
 @media(prefers-reduced-motion:reduce){html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-side-nav a.ac-side-link{transition:none!important;transform:none!important}}
-/* Keep sidebar labels legible while letting the selected border follow the appearance accent. */
-html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-shell>.ac-sidebar{--admin-nav-muted:#fff}
-html[data-theme] body:is(.dalp-admin-page,[data-admin-console="reviews"]).ac-ready .ac-sidebar .ac-side-nav a.ac-side-link:is(.ac-selected,[aria-current="page"]){border-color:var(--dl-brand-accent,#B66B42)!important}
 
 @layer dl-critical-contrast {
   html[data-brand-ready] body.dalp-admin-page .ac-courses-hero-link {

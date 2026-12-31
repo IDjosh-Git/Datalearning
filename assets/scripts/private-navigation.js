@@ -55,11 +55,15 @@
  const extraLinks=document.createElement('div');extraLinks.className='ac-more-links';
  if(!adminWorkspace){moreNav.forEach(item=>extraLinks.append(navLink(item)));extras.append(moreSummary,extraLinks);navEl.append(extras);}
  adminNav.forEach(group=>appendGroup(group,true));
- if(adminWorkspace){const publicLink=navLink(['Browse public site','index.html','portal']);publicLink.classList.add('ac-academy-link','ac-admin-public-link');navEl.append(publicLink);}
  const adminTools=document.createElement('details');adminTools.className='ac-more-details ac-admin-more-details';adminTools.dataset.adminOnly='';adminTools.hidden=true;
- const adminSummary=document.createElement('summary');adminSummary.textContent='Reports & admin tools';
+ const adminSummary=document.createElement('summary');adminSummary.textContent='Diagnostics';
  const adminLinks=document.createElement('div');adminLinks.className='ac-more-links';
  adminMoreNav.forEach(item=>adminLinks.append(navLink(item)));adminTools.append(adminSummary,adminLinks);navEl.append(adminTools);
+ if(adminWorkspace){
+  const publicLink=navLink(['Public site','/','portal']);
+  publicLink.classList.add('ac-academy-link','ac-admin-public-link');
+  navEl.append(publicLink);
+ }
  // Keep expansion state in the current workspace; the active destination opens automatically.
  
  aside.append(navEl);

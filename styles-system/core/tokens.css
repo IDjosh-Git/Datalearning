@@ -7,3 +7,9 @@
  --ds-gutter:clamp(16px,2.5vw,32px);--ds-page-padding:clamp(18px,2.8vw,36px);
  --ds-control-height:44px;
 }
+/* Keep boundaries quieter than the content and reserve stronger lines for controls. */
+html[data-brand-ready] body {
+  --ds-surface-line: color-mix(in srgb, var(--dl-card-text) 14%, var(--dl-card-bg));
+  --ds-surface-shadow: 0 2px 8px color-mix(in srgb, var(--dl-card-text) 5%, transparent);
+  --ds-workspace-gap: clamp(12px, 2vw, 22px);
+}

@@ -25,7 +25,6 @@
     ]],
     ["Practice Hub", "practice-hub.html", [
       ["Practice Arena", "practice.html"],
-      ["Question Bank", "questions.html"],
       ["Quizzes &amp; Assessments", "quiz.html"],
       ["Capstone Projects", "capstone.html"],
       ["Capstone Guide", "capstone-guide.html"]
@@ -118,8 +117,8 @@
     '</nav><div class="academy-actions">' + account + '</div>' +
     '<button type="button" class="academy-menu-button" aria-haspopup="dialog" aria-expanded="false" aria-controls="academy-menu" aria-label="Open navigation"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header>' +
     '<dialog class="academy-menu" id="academy-menu" aria-label="Academy navigation"><div class="academy-menu-head">' + brand +
-    '<button type="button" class="academy-menu-close" aria-label="Close navigation" autofocus><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke-linecap="round"/></svg></button></div><div class="academy-menu-intro"><span class="academy-menu-kicker">DATALEARNING / NAVIGATION</span><h2>'+(isPublic?'Explore the academy':'Your learning workspace')+'</h2><p>'+(isPublic?'Find your next step in data analytics.':'Continue learning, practise and grow.')+'</p></div><nav aria-label="Academy">' + mobile +
-    '</nav><div class="academy-menu-footer"><div class="academy-menu-footer-copy"><strong>'+(isPublic?'Ready to learn?':'Your account')+'</strong><small>'+(isPublic?'Access your personal learning workspace.':'Manage your profile and session.')+'</small></div>' + account + '</div></dialog>';
+    '<button type="button" class="academy-menu-close" aria-label="Close navigation" autofocus><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke-linecap="round"/></svg></button></div><nav aria-label="Academy">' + mobile +
+    '</nav><div class="academy-menu-footer">' + account + '<div class="academy-install-controls" data-pwa-install-controls><button type="button" class="academy-install-button" data-pwa-install aria-expanded="false" aria-controls="academy-install-help"><span data-dl-icon="smartphone" aria-hidden="true"></span>Install app</button><p id="academy-install-help" data-pwa-install-help role="status" hidden></p></div></div></dialog>';
 
   const menu = mount.querySelector('dialog');
   const open = mount.querySelector('.academy-menu-button');
@@ -204,7 +203,8 @@
     markLearningSection();
   });
   // Compact bottom navigation on signed-in mobile hub pages. Dedicated editors keep their full viewport.
-  const mobileHubRoutes=new Set(['/account','/courses','/practice-hub','/study-tools','/learning-coach','/reference','/prompt-library','/profile','/certificate','/career-setup']);
+  const mobileHubRoutes=new Set(['/account','/courses','/practice-hub','/study-tools','/learning-coach','/reference','/prompt-library','/profile','/certificate','/career-setup','/career-paths','/learning-lab','/capstone','/capstone-guide','/preview']);
+  const practiceRoutes = new Set(['/practice-hub','/capstone','/capstone-guide']);
   let bottomBar;
   function syncBottomNavigation(){
     const eligible=!isPublic&&mount.dataset.academySignedIn==='true'&&mobileHubRoutes.has(route(location.pathname));
@@ -212,7 +212,7 @@
     if(bottomBar)return;
     bottomBar=document.createElement('nav');bottomBar.className='ds-bottom-nav';bottomBar.setAttribute('aria-label','Quick learning navigation');
     const items=[['Learn','/account.html','book-open'],['Courses','/index.html#zaDiscoverCards','graduation-cap'],['Practice','/practice-hub.html','code-2'],['Tutor','/tutor.html','chat']];
-    for(const [label,href,iconName] of items){const anchor=document.createElement('a');anchor.href=href;const mark=document.createElement('span');mark.dataset.dlIcon=iconName;mark.setAttribute('aria-hidden','true');const caption=document.createElement('span');caption.textContent=label;anchor.append(mark,caption);if(route(href)===route(location.pathname))anchor.setAttribute('aria-current','page');bottomBar.append(anchor)}
+    for(const [label,href,iconName] of items){const anchor=document.createElement('a');anchor.href=href;const mark=document.createElement('span');mark.dataset.dlIcon=iconName;mark.setAttribute('aria-hidden','true');const caption=document.createElement('span');caption.textContent=label;anchor.append(mark,caption);const current = route(location.pathname);if(route(href)===current)anchor.setAttribute('aria-current','page');else if(label==='Practice'&&practiceRoutes.has(current))anchor.setAttribute('aria-current','location');bottomBar.append(anchor)}
     const more=document.createElement('button');more.type='button';more.setAttribute('aria-label','More navigation');const mark=document.createElement('span');mark.dataset.dlIcon='ellipsis';mark.setAttribute('aria-hidden','true');const caption=document.createElement('span');caption.textContent='More';more.append(mark,caption);more.addEventListener('click',()=>open.click());bottomBar.append(more);document.body.append(bottomBar);document.body.classList.add('ds-mobile-hub');window.DataLearningIcons?.refresh(bottomBar);
   }
   window.addEventListener('datalearning:navigation-session',syncBottomNavigation);

@@ -29,7 +29,6 @@
     ]],
     ['Practice and assessment', [
       ['Practice Arena', 'practice.html'],
-      ['Question Bank', 'questions.html'],
       ['Quizzes and assessments', 'quiz.html'],
       ['Capstone projects', 'capstone.html']
     ]],

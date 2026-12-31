@@ -1,0 +1,77 @@
+html[data-brand-ready] body main :is(
+  .mld-status,.mld-stat,.mld-resume,.progress-card,.dlx-hub-card,.dlx-tools-card,
+  .lab-card,.ss-setup,.ss-plan,.ss-recall,.dl-lib-workspace,.profile-card,
+  .cap-panel,.cap-side-panel,.za-mastery-course-card,.za-mastery-how > div,
+  .za-course-card,.dlc-overview-main,.cert-view-panel,.dlc-panel,.tutor-prompt-card
+) {
+  border-color: var(--ds-surface-line) !important;
+  box-shadow: var(--ds-surface-shadow) !important;
+}
+
+html[data-brand-ready] body main :is(.mld-stat-grid,.profile-grid,.dlx-hub-grid,.dlx-tools-grid) {
+  gap: var(--ds-workspace-gap) !important;
+}
+
+html[data-brand-ready] body main .dlx-tools-card-icon {
+  display: inline-grid;
+  place-items: center;
+  color: var(--dl-icon-ink,var(--dl-card-text)) !important;
+  background: var(--dl-icon-bg,var(--dl-soft)) !important;
+  border: 1px solid var(--ds-surface-line) !important;
+  border-radius: var(--dl-icon-radius,12px) !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 760px) {
+  html[data-brand-ready] body main :is(.dlx-tools-hero,.dlx-hub-hero,.dlst-hero,.profile-hero,.mld-hero) {
+    padding: clamp(16px,4.5vw,24px) !important;
+    min-height: 0 !important;
+  }
+
+  html[data-brand-ready] body main :is(.mld-hero,.dlst-hero,.dlx-tools-hero,.dlx-hub-hero,.profile-hero) h1 {
+    line-height: 1.1 !important;
+    text-wrap: balance;
+  }
+
+  html[data-brand-ready] body main :is(.mld-hero,.dlst-hero,.dlx-tools-hero,.dlx-hub-hero,.profile-hero) p {
+    line-height: 1.5 !important;
+  }
+
+  html[data-brand-ready] body main :is(.dlx-tools-card,.dlx-hub-card,.lab-card,.profile-card) {
+    padding: clamp(14px,4vw,19px) !important;
+  }
+
+  html[data-brand-ready] body .mld-hero .mld-hero-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    gap: 8px !important;
+  }
+
+  html[data-brand-ready] body .mld-hero .mld-hero-actions a {
+    flex: 1 1 130px;
+    min-width: 0;
+    width: auto !important;
+    justify-content: center;
+  }
+
+  html[data-brand-ready] body main .mld-hero .mld-hero-actions {
+    align-items: stretch !important;
+  }
+
+  html[data-brand-ready] body.dalp-account-page main .mld-hero-progress {
+    padding-block: 10px !important;
+  }
+
+  html[data-brand-ready] body.za-lesson main .za-course-main {
+    min-inline-size: 0;
+  }
+
+  html[data-brand-ready] body.za-lesson main .za-lesson-hero {
+    padding-block: clamp(14px,4vw,21px) !important;
+  }
+
+  html[data-brand-ready] body.za-lesson main .dlc-week-controls :is(a,button) {
+    min-height: 44px;
+  }
+}
